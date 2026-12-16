@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\ProductsExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
+use App\Imports\ProductsImport;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
@@ -13,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
 {
@@ -47,6 +51,29 @@ class ProductController extends Controller
             'products' => $products,
             'filters' => ['search' => $search],
         ]);
+    }
+
+    public function export(): BinaryFileResponse
+    {
+        Gate::authorize('viewAny', Product::class);
+
+        return Excel::download(new ProductsExport, 'products-'.now()->toDateString().'.xlsx');
+    }
+
+    public function import(Request $request, ProductsImport $import, ProductService $products): RedirectResponse
+    {
+        Gate::authorize('create', Product::class);
+
+        $request->validate(['file' => ['required', 'file', 'mimes:xlsx,csv', 'max:2048']]);
+
+        $result = $import->import($request->file('file'), $products);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __('products.import_done', $result),
+        ]);
+
+        return to_route('admin.products.index');
     }
 
     public function create(): Response

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\Product;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 class ProductRequest extends FormRequest
@@ -31,23 +32,15 @@ class ProductRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'uuid', Rule::exists('categories', 'id')->withoutTrashed()],
             'barcode' => [
-                'nullable',
-                'string',
-                'max:50',
+                ...self::sharedRules()['barcode'],
                 Rule::unique('products', 'barcode')->withoutTrashed()->ignore($product),
             ],
             'sku' => [
-                'nullable',
-                'string',
-                'max:50',
+                ...self::sharedRules()['sku'],
                 Rule::unique('products', 'sku')->withoutTrashed()->ignore($product),
             ],
-            'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'unit' => ['required', Rule::in(Product::UNITS)],
-            'price' => ['required', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'tax_rate' => ['required', 'decimal:0,2', 'min:0', 'max:100'],
-            'active' => ['required', 'boolean'],
+            ...Arr::except(self::sharedRules(), ['barcode', 'sku']),
             'store_prices' => ['sometimes', 'array'],
             'store_prices.*.store_id' => [
                 'required',
@@ -60,13 +53,39 @@ class ProductRequest extends FormRequest
     }
 
     /**
+     * Product field rules shared with the Excel import (uniqueness is added by each caller).
+     *
+     * @return array<string, array<mixed>>
+     */
+    public static function sharedRules(): array
+    {
+        return [
+            'barcode' => ['nullable', 'string', 'max:50'],
+            'sku' => ['nullable', 'string', 'max:50'],
+            'name' => ['required', 'string', 'max:255'],
+            'unit' => ['required', Rule::in(Product::UNITS)],
+            'price' => ['required', 'decimal:0,2', 'min:0', 'max:99999999.99'],
+            'tax_rate' => ['required', 'decimal:0,2', 'min:0', 'max:100'],
+            'active' => ['required', 'boolean'],
+        ];
+    }
+
+    /**
      * Validated product attributes with money in cents and tax in basis points.
      *
      * @return array<string, mixed>
      */
     public function productAttributes(): array
     {
-        $attributes = $this->validated();
+        return self::toAttributes($this->validated());
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes  Validated data with price/tax_rate in pesos/percent.
+     * @return array<string, mixed>
+     */
+    public static function toAttributes(array $attributes): array
+    {
         $price = $attributes['price'];
         $taxRate = $attributes['tax_rate'];
         unset($attributes['price'], $attributes['tax_rate'], $attributes['store_prices']);

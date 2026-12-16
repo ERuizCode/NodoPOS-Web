@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -61,6 +61,38 @@ const visit = useDebounceFn(() => {
 }, 300);
 
 watch(search, () => visit());
+
+const importOpen = ref(false);
+const importFile = ref<File | null>(null);
+const importErrors = ref<Record<string, string>>({});
+const importing = ref(false);
+
+// Errors come as file, file.0, file.1... (Inertia keeps one message per key).
+const importMessages = computed(() => Object.values(importErrors.value));
+
+const submitImport = () => {
+    router.post(
+        ProductController.import.url(),
+        { file: importFile.value },
+        {
+            forceFormData: true,
+            onStart: () => {
+                importing.value = true;
+                importErrors.value = {};
+            },
+            onError: (errors) => {
+                importErrors.value = errors;
+            },
+            onSuccess: () => {
+                importOpen.value = false;
+                importFile.value = null;
+            },
+            onFinish: () => {
+                importing.value = false;
+            },
+        },
+    );
+};
 </script>
 
 <template>
@@ -69,11 +101,72 @@ watch(search, () => visit());
     <div class="flex h-full flex-1 flex-col gap-4 p-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <Heading :title="$t('products.title')" />
-            <Button as-child>
-                <Link :href="ProductController.create()">
-                    {{ $t('products.new') }}
-                </Link>
-            </Button>
+            <div class="flex flex-wrap gap-2">
+                <Button variant="outline" as-child>
+                    <a :href="ProductController.export.url()">
+                        {{ $t('products.export') }}
+                    </a>
+                </Button>
+                <Dialog v-model:open="importOpen">
+                    <DialogTrigger as-child>
+                        <Button variant="outline">
+                            {{ $t('products.import') }}
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <form class="grid gap-4" @submit.prevent="submitImport">
+                            <DialogHeader>
+                                <DialogTitle>{{
+                                    $t('products.import_title')
+                                }}</DialogTitle>
+                                <DialogDescription>
+                                    {{ $t('products.import_help') }}
+                                </DialogDescription>
+                            </DialogHeader>
+                            <Input
+                                type="file"
+                                accept=".xlsx,.csv"
+                                required
+                                :aria-label="$t('products.import_file')"
+                                @change="
+                                    importFile =
+                                        ($event.target as HTMLInputElement)
+                                            .files?.[0] ?? null
+                                "
+                            />
+                            <ul
+                                v-if="importMessages.length"
+                                class="max-h-40 list-disc overflow-y-auto pl-5 text-sm text-destructive"
+                            >
+                                <li
+                                    v-for="message in importMessages"
+                                    :key="message"
+                                >
+                                    {{ message }}
+                                </li>
+                            </ul>
+                            <DialogFooter class="gap-2">
+                                <DialogClose as-child>
+                                    <Button type="button" variant="secondary">
+                                        {{ $t('common.cancel') }}
+                                    </Button>
+                                </DialogClose>
+                                <Button
+                                    type="submit"
+                                    :disabled="importing || !importFile"
+                                >
+                                    {{ $t('products.import_submit') }}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
+                <Button as-child>
+                    <Link :href="ProductController.create()">
+                        {{ $t('products.new') }}
+                    </Link>
+                </Button>
+            </div>
         </div>
 
         <Input

@@ -9,6 +9,7 @@ import {
     Store,
     Tags,
     Truck,
+    UserCog,
     Users,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -18,6 +19,7 @@ import ProductController from '@/actions/App/Http/Controllers/Admin/ProductContr
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
+import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -75,6 +77,12 @@ const mainNavItems: NavItem[] = [
         href: RegisterController.index(),
         icon: MonitorSmartphone,
         permission: 'manage registers',
+    },
+    {
+        title: 'nav.users',
+        href: UserController.index(),
+        icon: UserCog,
+        permission: 'manage users',
     },
 ];
 

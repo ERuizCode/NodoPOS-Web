@@ -18,3 +18,29 @@ export type Register = {
     name: string;
     active: boolean;
 };
+
+export type UserListItem = {
+    id: string;
+    name: string;
+    email: string;
+    active: boolean;
+    roles: string[];
+    stores: string[];
+    can_edit: boolean;
+    can_delete: boolean;
+};
+
+export type UserForm = {
+    id: string;
+    name: string;
+    email: string;
+    locale: string | null;
+    active: boolean;
+    roles: string[];
+    stores: string[];
+};
+
+export type RoleOption = {
+    name: string;
+    label: string;
+};

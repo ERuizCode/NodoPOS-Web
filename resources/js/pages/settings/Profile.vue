@@ -2,7 +2,6 @@
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
 import LanguageSelector from '@/components/LanguageSelector.vue';
 import InputError from '@/components/InputError.vue';
@@ -90,6 +89,4 @@ const user = computed(() => page.props.auth.user);
         />
         <LanguageSelector />
     </div>
-
-    <DeleteUser />
 </template>

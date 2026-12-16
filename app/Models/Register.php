@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Syncable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['store_id', 'code', 'name', 'active'])]
 class Register extends Model
 {
-    use HasUuids, SoftDeletes, Syncable;
+    use HasFactory, HasUuids, SoftDeletes, Syncable;
 
     protected function casts(): array
     {

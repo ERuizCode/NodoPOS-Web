@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid, Package, Tags } from '@lucide/vue';
+import {
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    Package,
+    Tags,
+    Truck,
+    Users,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
+import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
+import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -37,6 +47,18 @@ const mainNavItems: NavItem[] = [
         href: ProductController.index(),
         icon: Package,
         permission: 'manage products',
+    },
+    {
+        title: 'nav.customers',
+        href: CustomerController.index(),
+        icon: Users,
+        permission: 'manage customers',
+    },
+    {
+        title: 'nav.suppliers',
+        href: SupplierController.index(),
+        icon: Truck,
+        permission: 'manage suppliers',
     },
 ];
 

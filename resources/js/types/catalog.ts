@@ -29,6 +29,26 @@ export type ProductForm = {
     active: boolean;
 };
 
+export type Customer = {
+    id: string;
+    name: string;
+    tax_id: string | null;
+    email: string | null;
+    phone: string | null;
+    address: string | null;
+    notes: string | null;
+};
+
+export type Supplier = {
+    id: string;
+    name: string;
+    tax_id: string | null;
+    contact_name: string | null;
+    email: string | null;
+    phone: string | null;
+    address: string | null;
+};
+
 export type ProductStorePrice = {
     id: string;
     code: string;

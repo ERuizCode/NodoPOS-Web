@@ -1,0 +1,325 @@
+<script setup lang="ts">
+import { Form, Head, Link } from '@inertiajs/vue3';
+import { trans } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
+import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import type { Category, ProductForm, ProductStorePrice } from '@/types';
+
+const props = defineProps<{
+    product: ProductForm | null;
+    categories: Pick<Category, 'id' | 'name'>[];
+    units: string[];
+    canEditStorePrices: boolean;
+    stores?: ProductStorePrice[];
+}>();
+
+const title = computed(() =>
+    props.product ? 'products.edit' : 'products.new',
+);
+
+const form = computed(() =>
+    props.product
+        ? ProductController.update.form(props.product.id)
+        : ProductController.store.form(),
+);
+
+const categoryId = ref(
+    props.product?.category_id && props.product.category_id !== ''
+        ? props.product.category_id
+        : 'none',
+);
+const unit = ref(props.product?.unit ?? 'piece');
+const active = ref(props.product?.active ?? true);
+
+const categoryLabel = computed(() => {
+    if (categoryId.value === 'none') {
+        return trans('products.no_category');
+    }
+
+    return (
+        props.categories.find((category) => category.id === categoryId.value)
+            ?.name ?? ''
+    );
+});
+const unitLabel = computed(() => trans(`units.${unit.value}`));
+
+defineOptions({
+    layout: (props: { product: ProductForm | null }) => ({
+        breadcrumbs: [
+            {
+                title: 'products.title',
+                href: ProductController.index(),
+            },
+            {
+                title: props.product ? 'products.edit' : 'products.new',
+                href: props.product
+                    ? ProductController.edit.url(props.product.id)
+                    : ProductController.create.url(),
+            },
+        ],
+    }),
+});
+</script>
+
+<template>
+    <Head :title="$t(title)" />
+
+    <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <Heading :title="$t(title)" />
+
+        <Form
+            v-bind="form"
+            class="max-w-2xl space-y-6"
+            v-slot="{ errors, processing }"
+        >
+            <div class="grid gap-2">
+                <Label for="name">{{ $t('products.name') }}</Label>
+                <Input
+                    id="name"
+                    name="name"
+                    class="mt-1 block w-full"
+                    :default-value="product?.name ?? ''"
+                    required
+                    autocomplete="off"
+                />
+                <InputError class="mt-2" :message="errors.name" />
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="barcode">{{ $t('products.barcode') }}</Label>
+                    <Input
+                        id="barcode"
+                        name="barcode"
+                        :default-value="product?.barcode ?? ''"
+                        autocomplete="off"
+                    />
+                    <InputError class="mt-2" :message="errors.barcode" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="sku">{{ $t('products.sku') }}</Label>
+                    <Input
+                        id="sku"
+                        name="sku"
+                        :default-value="product?.sku ?? ''"
+                        autocomplete="off"
+                    />
+                    <InputError class="mt-2" :message="errors.sku" />
+                </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="category_id">{{
+                        $t('products.category')
+                    }}</Label>
+                    <Select v-model="categoryId">
+                        <SelectTrigger id="category_id" class="w-full">
+                            <SelectValue>{{ categoryLabel }}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="none">
+                                {{ $t('products.no_category') }}
+                            </SelectItem>
+                            <SelectItem
+                                v-for="category in categories"
+                                :key="category.id"
+                                :value="category.id"
+                            >
+                                {{ category.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <input
+                        type="hidden"
+                        name="category_id"
+                        :value="categoryId === 'none' ? '' : categoryId"
+                    />
+                    <InputError class="mt-2" :message="errors.category_id" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="unit">{{ $t('products.unit') }}</Label>
+                    <Select v-model="unit">
+                        <SelectTrigger id="unit" class="w-full">
+                            <SelectValue>{{ unitLabel }}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem
+                                v-for="unitOption in units"
+                                :key="unitOption"
+                                :value="unitOption"
+                            >
+                                {{ $t(`units.${unitOption}`) }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <input type="hidden" name="unit" :value="unit" />
+                    <InputError class="mt-2" :message="errors.unit" />
+                </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="price">{{ $t('products.price') }}</Label>
+                    <div class="relative">
+                        <span
+                            class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-muted-foreground"
+                        >
+                            $
+                        </span>
+                        <Input
+                            id="price"
+                            name="price"
+                            type="text"
+                            inputmode="decimal"
+                            class="pl-7"
+                            :default-value="product?.price ?? ''"
+                            required
+                            autocomplete="off"
+                        />
+                    </div>
+                    <InputError class="mt-2" :message="errors.price" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="tax_rate">{{ $t('products.tax_rate') }}</Label>
+                    <div class="relative">
+                        <Input
+                            id="tax_rate"
+                            name="tax_rate"
+                            type="text"
+                            inputmode="decimal"
+                            class="pr-7"
+                            :default-value="product?.tax_rate ?? '16'"
+                            required
+                            autocomplete="off"
+                        />
+                        <span
+                            class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-sm text-muted-foreground"
+                        >
+                            %
+                        </span>
+                    </div>
+                    <InputError class="mt-2" :message="errors.tax_rate" />
+                </div>
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="description">{{
+                    $t('products.description')
+                }}</Label>
+                <Textarea
+                    id="description"
+                    name="description"
+                    :default-value="product?.description ?? ''"
+                />
+                <InputError class="mt-2" :message="errors.description" />
+            </div>
+
+            <div class="grid gap-2">
+                <div class="flex items-center gap-2">
+                    <Switch id="active" v-model="active" />
+                    <Label for="active">{{ $t('products.active') }}</Label>
+                    <input
+                        type="hidden"
+                        name="active"
+                        :value="active ? '1' : '0'"
+                    />
+                </div>
+                <InputError class="mt-2" :message="errors.active" />
+            </div>
+
+            <section
+                v-if="canEditStorePrices && stores?.length"
+                class="space-y-4"
+            >
+                <div>
+                    <h2 class="text-base font-medium">
+                        {{ $t('products.store_prices') }}
+                    </h2>
+                    <p class="text-sm text-muted-foreground">
+                        {{ $t('products.store_prices_help') }}
+                    </p>
+                </div>
+
+                <div
+                    v-for="(store, index) in stores"
+                    :key="store.id"
+                    class="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_1fr] sm:items-end"
+                >
+                    <input
+                        type="hidden"
+                        :name="`store_prices[${index}][store_id]`"
+                        :value="store.id"
+                    />
+                    <div class="font-medium">
+                        {{ store.code }} {{ store.name }}
+                    </div>
+                    <div class="grid gap-2">
+                        <Label :for="`store-price-${store.id}`">
+                            {{ $t('products.price') }}
+                        </Label>
+                        <Input
+                            :id="`store-price-${store.id}`"
+                            :name="`store_prices[${index}][price]`"
+                            type="text"
+                            inputmode="decimal"
+                            :default-value="store.price ?? ''"
+                            :placeholder="$t('products.base_price')"
+                            autocomplete="off"
+                        />
+                        <InputError
+                            :message="errors[`store_prices.${index}.price`]"
+                        />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label :for="`store-min-stock-${store.id}`">
+                            {{ $t('products.min_stock') }}
+                        </Label>
+                        <Input
+                            :id="`store-min-stock-${store.id}`"
+                            :name="`store_prices[${index}][min_stock]`"
+                            type="text"
+                            inputmode="decimal"
+                            :default-value="store.min_stock"
+                            required
+                            autocomplete="off"
+                        />
+                        <InputError
+                            :message="errors[`store_prices.${index}.min_stock`]"
+                        />
+                    </div>
+                    <InputError
+                        class="sm:col-span-3"
+                        :message="errors[`store_prices.${index}.store_id`]"
+                    />
+                </div>
+            </section>
+
+            <div class="flex items-center gap-4">
+                <Button :disabled="processing">{{ $t('common.save') }}</Button>
+                <Button variant="secondary" as-child>
+                    <Link :href="ProductController.index()">
+                        {{ $t('common.cancel') }}
+                    </Link>
+                </Button>
+            </div>
+        </Form>
+    </div>
+</template>

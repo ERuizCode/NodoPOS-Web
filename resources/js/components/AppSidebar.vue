@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid, Tags } from '@lucide/vue';
+import { BookOpen, FolderGit2, LayoutGrid, Package, Tags } from '@lucide/vue';
 import { computed } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
+import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -29,6 +30,12 @@ const mainNavItems: NavItem[] = [
         title: 'nav.categories',
         href: CategoryController.index(),
         icon: Tags,
+        permission: 'manage products',
+    },
+    {
+        title: 'nav.products',
+        href: ProductController.index(),
+        icon: Package,
         permission: 'manage products',
     },
 ];

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Concerns\PasswordValidationRules;
 use App\Http\Middleware\SetLocale;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -73,6 +74,20 @@ class UserRequest extends FormRequest
     }
 
     /**
+     * Requested roles as stored in the database: MySQL matches names case-insensitively, so
+     * checks and assignment must both use these canonical names (e.g. 'ADMIN' is 'admin').
+     *
+     * @return array<int, string>
+     */
+    public function roleNames(): array
+    {
+        $roles = $this->input('roles', []);
+        $names = is_array($roles) ? array_values(array_filter($roles, 'is_string')) : [];
+
+        return $names === [] ? [] : Role::whereIn('name', $names)->pluck('name')->all();
+    }
+
+    /**
      * @return array<int, callable>
      */
     public function after(): array
@@ -81,9 +96,19 @@ class UserRequest extends FormRequest
             function (Validator $validator) {
                 $target = $this->route('user');
                 $actor = $this->user();
-                $roles = $this->input('roles', []);
-                $requestedRoles = is_array($roles) ? array_values(array_unique($roles)) : [];
+                $requestedRoles = $this->roleNames();
                 $newActive = $this->boolean('active');
+
+                // Non-admins can only assign roles whose permissions are all within their own.
+                if (! $actor->hasRole('admin') && $requestedRoles !== []) {
+                    $own = $actor->getAllPermissions()->pluck('name');
+                    $higher = Role::with('permissions')->whereIn('name', $requestedRoles)->get()
+                        ->contains(fn (Role $role) => $role->permissions->pluck('name')->diff($own)->isNotEmpty());
+
+                    if ($higher) {
+                        $validator->errors()->add('roles', __('users.cannot_assign_higher_role'));
+                    }
+                }
 
                 if (! $target instanceof User) {
                     if (in_array('admin', $requestedRoles, true) && ! $actor->hasRole('admin')) {

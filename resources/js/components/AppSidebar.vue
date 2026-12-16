@@ -6,6 +6,7 @@ import {
     LayoutGrid,
     MonitorSmartphone,
     Package,
+    ShieldCheck,
     Store,
     Tags,
     Truck,
@@ -17,6 +18,7 @@ import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryCon
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
+import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
@@ -83,6 +85,12 @@ const mainNavItems: NavItem[] = [
         href: UserController.index(),
         icon: UserCog,
         permission: 'manage users',
+    },
+    {
+        title: 'nav.roles',
+        href: RoleController.index(),
+        icon: ShieldCheck,
+        permission: 'manage roles',
     },
 ];
 

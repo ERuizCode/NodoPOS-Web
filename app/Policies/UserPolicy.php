@@ -19,13 +19,24 @@ class UserPolicy
     public function update(User $actor, User $target): bool
     {
         return $actor->can('manage users')
-            && (! $target->hasRole('admin') || $actor->hasRole('admin'));
+            && (! $target->hasRole('admin') || $actor->hasRole('admin'))
+            && ! $this->isAbove($actor, $target);
     }
 
     public function delete(User $actor, User $target): bool
     {
         return $actor->can('manage users')
             && $actor->id !== $target->id
-            && (! $target->hasRole('admin') || $actor->hasRole('admin'));
+            && (! $target->hasRole('admin') || $actor->hasRole('admin'))
+            && ! $this->isAbove($actor, $target);
+    }
+
+    /**
+     * A non-admin cannot manage a user who has permissions the actor lacks.
+     */
+    private function isAbove(User $actor, User $target): bool
+    {
+        return ! $actor->hasRole('admin')
+            && $target->getAllPermissions()->pluck('name')->diff($actor->getAllPermissions()->pluck('name'))->isNotEmpty();
     }
 }

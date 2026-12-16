@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\Store;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -22,11 +24,21 @@ class UserTest extends TestCase
         return User::factory()->create()->assignRole($role);
     }
 
+    /**
+     * A non-admin holding every permission, so only the escalation rules limit it.
+     */
     private function userWithPermission(string $permission): User
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        return User::factory()->create()->givePermissionTo($permission);
+        return User::factory()->create()->givePermissionTo(Permission::all());
+    }
+
+    private function limitedManager(string ...$permissions): User
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        return User::factory()->create()->givePermissionTo(['manage users', ...$permissions]);
     }
 
     /**
@@ -80,7 +92,7 @@ class UserTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
         $manager = User::factory()->create(['name' => 'Ana']);
-        $manager->givePermissionTo('manage users');
+        $manager->givePermissionTo(Permission::all());
         $store = Store::factory()->create(['code' => 'T01', 'name' => 'Central']);
         $cashier = User::factory()->create(['name' => 'Beto', 'email' => 'beto@example.com', 'active' => true]);
         $cashier->assignRole('cashier');
@@ -411,5 +423,86 @@ class UserTest extends TestCase
             ->assertRedirect(route('admin.users.index'));
 
         $this->assertSoftDeleted($target);
+    }
+
+    public function test_non_admin_cannot_assign_a_role_above_them(): void
+    {
+        $actor = $this->limitedManager('sell');
+
+        // The cashier role has permissions the actor lacks (open register, etc.).
+        $this->actingAs($actor)
+            ->post(route('admin.users.store'), $this->payload(['roles' => ['cashier']]))
+            ->assertSessionHasErrors('roles');
+
+        $this->assertDatabaseMissing('users', ['email' => 'new@example.com']);
+    }
+
+    public function test_non_admin_can_assign_a_role_within_their_permissions(): void
+    {
+        $actor = $this->limitedManager('sell');
+        Role::create(['name' => 'Seller', 'guard_name' => 'web'])->givePermissionTo('sell');
+
+        $this->actingAs($actor)
+            ->post(route('admin.users.store'), $this->payload(['roles' => ['Seller']]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(User::where('email', 'new@example.com')->firstOrFail()->hasRole('Seller'));
+    }
+
+    public function test_non_admin_cannot_edit_or_delete_a_user_above_them(): void
+    {
+        $actor = $this->limitedManager('sell');
+        $target = User::factory()->create()->assignRole('cashier');
+
+        $this->actingAs($actor)->get(route('admin.users.edit', $target))->assertForbidden();
+        $this->actingAs($actor)
+            ->put(route('admin.users.update', $target), $this->payload(['email' => $target->email]))
+            ->assertForbidden();
+        $this->actingAs($actor)->delete(route('admin.users.destroy', $target))->assertForbidden();
+
+        $this->actingAs($actor)
+            ->get(route('admin.users.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('users.data', fn ($users) => collect($users)->firstWhere('id', $target->id)['can_edit'] === false
+                    && collect($users)->firstWhere('id', $target->id)['can_delete'] === false));
+    }
+
+    public function test_non_admin_can_manage_a_user_with_equal_or_fewer_permissions(): void
+    {
+        $actor = $this->limitedManager('sell');
+        $target = User::factory()->create()->givePermissionTo('sell');
+
+        $this->actingAs($actor)->get(route('admin.users.edit', $target))->assertOk();
+        $this->actingAs($actor)->delete(route('admin.users.destroy', $target))->assertRedirect(route('admin.users.index'));
+    }
+
+    public function test_admin_can_assign_any_role(): void
+    {
+        $admin = $this->userWithRole('admin');
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), $this->payload(['roles' => ['cashier', 'warehouse']]))
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_non_admin_cannot_obtain_admin_role_with_different_case(): void
+    {
+        $actor = $this->limitedManager('sell');
+
+        $this->actingAs($actor)
+            ->post(route('admin.users.store'), $this->payload(['roles' => ['ADMIN']]))
+            ->assertSessionHasErrors();
+
+        $this->assertDatabaseMissing('users', ['email' => 'new@example.com']);
+    }
+
+    public function test_malformed_roles_payload_is_a_validation_error(): void
+    {
+        $actor = $this->limitedManager('sell');
+
+        $this->actingAs($actor)
+            ->post(route('admin.users.store'), $this->payload(['roles' => [['x']]]))
+            ->assertRedirect()
+            ->assertSessionHasErrors();
     }
 }

@@ -63,7 +63,7 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        $users->save(new User, $data, $data['stores'] ?? [], $data['roles'] ?? []);
+        $users->save(new User, $data, $data['stores'] ?? [], $request->roleNames());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('users.created')]);
 
@@ -81,7 +81,7 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        $users->save($user, $data, $data['stores'] ?? [], $data['roles'] ?? []);
+        $users->save($user, $data, $data['stores'] ?? [], $request->roleNames());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('users.updated')]);
 

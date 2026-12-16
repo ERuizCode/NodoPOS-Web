@@ -44,3 +44,28 @@ export type RoleOption = {
     name: string;
     label: string;
 };
+
+export type RoleListItem = {
+    id: string;
+    name: string;
+    label: string;
+    is_base: boolean;
+    users_count: number;
+    permissions_count: number;
+    can_edit: boolean;
+    can_delete: boolean;
+};
+
+export type RoleForm = {
+    id: string;
+    name: string;
+    label: string;
+    is_base: boolean;
+    permissions: string[];
+};
+
+export type PermissionModule = {
+    key: string;
+    label: string;
+    permissions: { name: string; label: string }[];
+};

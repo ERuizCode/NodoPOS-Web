@@ -1,0 +1,134 @@
+# NodoPOS Web
+
+**Every register is a node: works alone, syncs together.**
+
+[Leer en español](README.es.md)
+
+NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sale system for businesses with one or many stores. It handles sales, inventory, catalogs, users and multi-store reports from the browser, and exposes a sync API for desktop registers.
+
+> **Status:** under active development.
+>
+> The offline-first desktop register, **NodoPOS Desktop** (Tauri + Vue + SQLite), lives in its own repository and connects to this server through the sync API.
+
+---
+
+## Features
+
+- **Point of sale in the browser:** barcode and name search, cart, discounts, 16% VAT, multiple payment methods (cash, card, transfer), change calculation and printable receipts (PDF and thermal format).
+- **Multi-store and multi-register:** manage several stores, each with its own registers, prices and inventory. The web app works as one more register.
+- **Inventory control:** per-store stock based on inventory movements (entries, sales, adjustments, returns, transfers), with low-stock alerts.
+- **Cash register management:** opening and closing (cash count) per register and cashier.
+- **Catalogs:** products, categories, customers and suppliers, with Excel import and export.
+- **Dynamic roles and permissions:** built-in roles (admin, cashier, warehouse) plus custom roles created from the admin panel with granular permissions.
+- **Reports:** sales by day, store, cashier and product, exportable to Excel and PDF.
+- **Admin dashboard:** view all stores or filter by one; manage stores, registers, users, roles and linked devices.
+- **Sync API:** device pairing and push/pull endpoints for NodoPOS Desktop registers.
+
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| **Backend** | Laravel, PHP 8.3+, MySQL |
+| **Frontend** | Inertia.js, Vue 3, Tailwind CSS, Vite |
+| **Auth & roles** | Laravel Breeze, spatie/laravel-permission |
+| **API** | Laravel Sanctum (device tokens) |
+| **Documents** | barryvdh/laravel-dompdf, maatwebsite/excel, picqer/php-barcode-generator |
+
+## Getting started
+
+### Requirements
+
+- PHP 8.3+
+- Composer
+- Node.js 20+
+- MySQL
+- Git
+
+A local environment such as Laragon or Laravel Herd works well on Windows.
+
+### Installation
+
+```bash
+git clone https://github.com/<your-username>/nodopos-web.git
+cd nodopos-web
+
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
+```
+
+Set your database credentials in `.env`, then run:
+
+```bash
+php artisan migrate --seed
+npm run dev
+```
+
+In another terminal, start the server (skip this if you use Laragon or Herd):
+
+```bash
+php artisan serve
+```
+
+The seeder creates the base roles and permissions, one store, one register and an initial admin user (see `.env.example`).
+
+### Production build
+
+```bash
+npm run build
+php artisan optimize
+```
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| **Admin** | Everything: users, roles, stores, registers, products, prices, purchases, reports, settings, cancel sales, link devices |
+| **Cashier** | Open and close their register, sell, search products, register customers, reprint receipts |
+| **Warehouse** | Products, stock entries and inventory adjustments, no register access |
+
+Permissions are fixed and defined in code. Roles are dynamic: admins can create custom roles and assign permissions from the panel. The admin role is protected and cannot be deleted.
+
+## Architecture notes
+
+- **MVC with Service classes:** business logic (sales, inventory, cash register) lives in services shared by the web controllers and the sync API.
+- **UUID primary keys** on all business tables, so records created offline on different registers never collide.
+- **Money stored as integer cents** to avoid rounding errors and stay compatible with the SQLite database used by NodoPOS Desktop.
+- **Dates stored in UTC** and converted to local time only for display.
+- **Inventory as movements** instead of a single stock number, so concurrent offline sales merge safely.
+- **Per-register receipt numbers** (e.g. `T01-C02-000153`) so registers never repeat a number.
+- **Portable schema:** no triggers, stored procedures or MySQL-only features.
+
+## Sync API (overview)
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/devices/link` | Pair a desktop register using a code generated in the admin panel |
+| `POST /api/sync/push` | Upload sales, cash closings and inventory movements from a register |
+| `GET /api/sync/pull?since=N` | Download catalog, prices, users and roles changed after change number `N` |
+
+Authentication uses Sanctum device tokens. Sales and movements are always accepted; catalog data is owned by the server.
+
+## Roadmap
+
+- [ ] **Phase 1:** project setup, database schema, models, seeders, roles and permissions
+- [ ] **Phase 2:** catalog management and user/role management
+- [ ] **Phase 3:** sales screen, receipts, cash register opening/closing, inventory
+- [ ] **Phase 4:** reports and multi-store admin dashboard
+- [ ] **Phase 5:** sync API for NodoPOS Desktop
+
+## License
+
+NodoPOS Web is free and open source software released under the [BSD 3-Clause License](LICENSE).
+
+You are free to use, modify and distribute it, including for commercial purposes and in closed-source products, as long as you:
+
+1. Keep the copyright notice, the list of conditions and the disclaimer in the source code.
+2. Include the same notice in the documentation or other materials of any binary distribution.
+3. Do not use the name of the author or contributors to endorse or promote derived products without prior written permission.
+
+## Attribution
+
+NodoPOS is and will remain free. If you use it or build on it, please keep the **"Powered by NodoPOS"** credit in the footer and the About screen, so others know a free alternative exists. It is not required by the license, but it is greatly appreciated.

@@ -13,8 +13,8 @@ import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Log in to your account',
-        description: 'Enter your email and password below to log in',
+        title: 'auth.login.title',
+        description: 'auth.login.description',
     },
 });
 
@@ -25,7 +25,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Log in" />
+    <Head :title="$t('auth.login.head')" />
 
     <div
         v-if="status"
@@ -42,7 +42,7 @@ defineProps<{
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ $t('common.email_address') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -58,14 +58,14 @@ defineProps<{
 
             <div class="grid gap-2">
                 <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
+                    <Label for="password">{{ $t('common.password') }}</Label>
                     <TextLink
                         v-if="canResetPassword"
                         :href="request()"
                         class="text-sm"
                         :tabindex="5"
                     >
-                        Forgot your password?
+                        {{ $t('auth.login.forgot_password') }}
                     </TextLink>
                 </div>
                 <PasswordInput
@@ -74,7 +74,7 @@ defineProps<{
                     required
                     :tabindex="2"
                     autocomplete="current-password"
-                    placeholder="Password"
+                    :placeholder="$t('common.password')"
                 />
                 <InputError :message="errors.password" />
             </div>
@@ -82,7 +82,7 @@ defineProps<{
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Remember me</span>
+                    <span>{{ $t('auth.login.remember_me') }}</span>
                 </Label>
             </div>
 
@@ -94,7 +94,7 @@ defineProps<{
                 data-test="login-button"
             >
                 <Spinner v-if="processing" />
-                Log in
+                {{ $t('auth.login.button') }}
             </Button>
         </div>
     </Form>

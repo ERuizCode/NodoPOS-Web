@@ -18,7 +18,7 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 - **Multi-store and multi-register:** manage several stores, each with its own registers, prices and inventory. The web app works as one more register.
 - **Inventory control:** per-store stock based on inventory movements (entries, sales, adjustments, returns, transfers), with low-stock alerts.
 - **Cash register management:** opening and closing (cash count) per register and cashier.
-- **Catalogs:** products, categories, customers and suppliers, with Excel import and export.
+- **Catalogs:** products, categories, customers and suppliers, with Excel import and export of products.
 - **Dynamic roles and permissions:** built-in roles (admin, cashier, warehouse) plus custom roles created from the admin panel with granular permissions.
 - **Reports:** sales by day, store, cashier and product, exportable to Excel and PDF.
 - **Admin dashboard:** view all stores or filter by one; manage stores, registers, users, roles and linked devices.
@@ -115,7 +115,7 @@ Authentication uses Sanctum device tokens. Sales and movements are always accept
 ## Roadmap
 
 - [x] **Phase 1:** project setup, database schema, models, seeders, roles and permissions
-- [ ] **Phase 2:** catalog management and user/role management
+- [x] **Phase 2:** admin panel for categories, products (per-store prices, Excel import/export), customers, suppliers, stores, registers, users and roles
 - [ ] **Phase 3:** sales screen, receipts, cash register opening/closing, inventory
 - [ ] **Phase 4:** reports and multi-store admin dashboard
 - [ ] **Phase 5:** sync API for NodoPOS Desktop

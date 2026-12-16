@@ -60,6 +60,8 @@ In code, permissions are always checked (`@can`, `can()`, `permission:` middlewa
 ### Dynamic roles
 - The admin creates/edits/deletes roles, assigns permissions with checkboxes grouped by module and assigns roles to users. Requires `manage roles`.
 - A role with assigned users cannot be deleted. Roles created by the admin are shown with their name as is.
+- Base roles (admin, cashier, warehouse) cannot be renamed. Cashier and warehouse can have their permissions edited and be deleted by anyone with `manage roles`.
+- No privilege escalation: a non-admin can only grant permissions they hold, only assign roles within their own permissions, and cannot edit their own role, or roles and users above them. Nobody can change their own roles, deactivate or delete themselves, and the last active admin cannot lose the role.
 - Roles and permissions are synced (the server rules).
 
 ### Initial seeders
@@ -113,3 +115,11 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Spatie roles and permissions also with UUID (they are synced).
 - Sync counter: `change_number` column (indexed BIGINT) on each syncable table, taken from a counter table on save. No triggers.
 - Sanctum tokens belong to the `Device` model, not to the user.
+
+## Phase 2 decisions
+- Stores and registers are part of phase 2. Store codes and register codes (per store) are upper-cased and unique including soft-deleted rows, matching the database indexes.
+- Product barcode and SKU are unique among non-deleted products (validated in code). Prices are typed in pesos and stored in cents; tax rate typed in percent and stored in basis points.
+- The product's base price needs `manage products`; per-store prices and minimum stock also need `edit prices`.
+- Excel import/export only for products, with fixed English column keys (barcode, sku, name, category, unit, price, tax_rate, active) so an exported file can be edited and imported back. Import is all-or-nothing, matches by barcode then SKU and creates missing categories.
+- Users cannot delete their own account (removed from the profile). Inactive users cannot log in and are logged out when deactivated.
+- Role names are always compared as stored in the database, because MySQL compares them case-insensitively.

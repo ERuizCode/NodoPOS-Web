@@ -18,7 +18,7 @@ class RegisterFactory extends Factory
     {
         return [
             'store_id' => Store::factory(),
-            'code' => 'C'.fake()->numerify('##'),
+            'code' => 'C'.fake()->unique()->numerify('##'),
             'name' => fake()->words(2, true),
             'active' => true,
         ];

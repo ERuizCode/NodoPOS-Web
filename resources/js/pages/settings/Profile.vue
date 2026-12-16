@@ -85,8 +85,8 @@ const user = computed(() => page.props.auth.user);
     <div class="space-y-6">
         <Heading
             variant="small"
-            :title="$t('idioma.title')"
-            :description="$t('idioma.description')"
+            :title="$t('language.title')"
+            :description="$t('language.description')"
         />
         <LanguageSelector />
     </div>

@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Syncable;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property string $id
+ * @property string|null $category_id
+ * @property string|null $barcode
+ * @property string|null $sku
+ * @property string $name
+ * @property string|null $description
+ * @property string $unit
+ * @property int $price_cents
+ * @property int $tax_rate Basis points (1600 = 16 %).
+ * @property bool $active
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property int $change_number
+ */
+#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'unit', 'price_cents', 'tax_rate', 'active'])]
+class Product extends Model
+{
+    use HasUuids, SoftDeletes, Syncable;
+
+    public const UNITS = ['piece', 'kg', 'g', 'liter', 'meter', 'box'];
+
+    protected function casts(): array
+    {
+        return [
+            'price_cents' => 'integer',
+            'tax_rate' => 'integer',
+            'active' => 'boolean',
+        ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function storePrices(): HasMany
+    {
+        return $this->hasMany(ProductStore::class);
+    }
+
+    public function movements(): HasMany
+    {
+        return $this->hasMany(InventoryMovement::class);
+    }
+
+    /** Stock in thousandths: sum of the store's movements. */
+    public function stockAt(Store|string $store): int
+    {
+        // shortcut: sums on every call, cache when there are many movements
+        return (int) $this->movements()
+            ->where('store_id', $store instanceof Store ? $store->id : $store)
+            ->sum('quantity');
+    }
+}

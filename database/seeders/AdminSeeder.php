@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Tienda;
+use App\Models\Store;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use RuntimeException;
@@ -15,17 +15,17 @@ class AdminSeeder extends Seeder
         $password = env('ADMIN_PASSWORD');
 
         if (! $email || ! $password) {
-            throw new RuntimeException('Define ADMIN_EMAIL y ADMIN_PASSWORD en .env para crear el usuario admin.');
+            throw new RuntimeException('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env to create the admin user.');
         }
 
         if (app()->isProduction() && $password === 'password') {
-            throw new RuntimeException('ADMIN_PASSWORD no puede ser "password" en producción.');
+            throw new RuntimeException('ADMIN_PASSWORD cannot be "password" in production.');
         }
 
         $admin = User::withTrashed()->firstOrCreate(['email' => $email], [
             'name' => env('ADMIN_NAME', 'Administrador'),
             'password' => $password,
-            'idioma' => 'es',
+            'locale' => 'es',
             'email_verified_at' => now(),
         ]);
 
@@ -33,14 +33,14 @@ class AdminSeeder extends Seeder
             $admin->restore();
         }
 
-        $tienda = Tienda::where('codigo', 'T01')->first()
-            ?? throw new RuntimeException('Corre TiendaSeeder antes de AdminSeeder (falta la tienda T01).');
+        $store = Store::where('code', 'T01')->first()
+            ?? throw new RuntimeException('Run StoreSeeder before AdminSeeder (store T01 is missing).');
 
         $admin->assignRole('admin');
 
-        // Sin quitar tiendas asignadas después; solo marca cambio si de verdad se agregó.
-        if ($admin->tiendas()->syncWithoutDetaching([$tienda->id])['attached']) {
-            $admin->marcarCambio();
+        // Keeps stores assigned later; only marks a change if one was actually attached.
+        if ($admin->stores()->syncWithoutDetaching([$store->id])['attached']) {
+            $admin->markChanged();
         }
     }
 }

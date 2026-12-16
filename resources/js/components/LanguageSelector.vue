@@ -10,20 +10,20 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { update } from '@/routes/idioma';
+import { update } from '@/routes/locale';
 
 const page = usePage();
 
-const change = (idioma: string) =>
+const change = (locale: string) =>
     router.post(
         update(),
-        { idioma },
+        { locale },
         {
             preserveScroll: true,
             onSuccess: () => {
-                document.documentElement.lang = idioma;
+                document.documentElement.lang = locale;
 
-                return loadLanguageAsync(idioma);
+                return loadLanguageAsync(locale);
             },
         },
     );
@@ -34,7 +34,7 @@ const change = (idioma: string) =>
         <DropdownMenuTrigger as-child>
             <Button variant="ghost" size="sm" data-test="language-selector">
                 <Languages class="size-4" />
-                {{ $t(`idioma.${page.props.locale}`) }}
+                {{ $t(`language.${page.props.locale}`) }}
             </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -47,7 +47,7 @@ const change = (idioma: string) =>
                     :key="locale"
                     :value="locale"
                 >
-                    {{ $t(`idioma.${locale}`) }}
+                    {{ $t(`language.${locale}`) }}
                 </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
         </DropdownMenuContent>

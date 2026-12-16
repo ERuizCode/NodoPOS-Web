@@ -73,7 +73,7 @@ In another terminal, start the server (skip this if you use Laragon or Herd):
 php artisan serve
 ```
 
-The seeder creates the base roles and permissions, one store, one register and an initial admin user (see `.env.example`).
+The seeders (`RolesAndPermissionsSeeder`, `StoreSeeder`, `AdminSeeder`) create the base roles and permissions, one store, one register and an initial admin user (see `.env.example`).
 
 ### Production build
 

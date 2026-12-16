@@ -1,26 +1,26 @@
 # NodoPOS Web
 
-Servidor central y panel multitienda de NodoPOS (Laravel 13 + Inertia + Vue 3 TS + Tailwind). Expone API de sincronización para NodoPOS Desktop (otro repo, SQLite).
-Especificación completa, fases y decisiones: `docs/especificacion.md` (léela antes de planear una fase o pantalla nueva).
+Central server and multi-store panel for NodoPOS (Laravel 13 + Inertia + Vue 3 TS + Tailwind). Exposes a sync API for NodoPOS Desktop (another repo, SQLite).
+Full specification, phases and decisions: `docs/specification.md` (read it before planning a new phase or screen).
 
-## Entorno
-- Carpeta `C:\laragon\www\NodoPOS-Web`, rama de trabajo `develop`. Repo: https://github.com/ERuizCode/NodoPOS-Web (autor ERuizCode, BSD 3-Clause).
-- PHP y MySQL no están en el PATH de Claude: usar `C:\laragon\bin\php\php-8.5.13-Win32-vs17-x64\php.exe`, `C:\laragon\bin\composer\composer.phar`, `C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe`.
-- Base de datos MySQL `nodopos`.
+## Environment
+- Folder `C:\laragon\www\NodoPOS-Web`, working branch `develop`. Repo: https://github.com/ERuizCode/NodoPOS-Web (author ERuizCode, BSD 3-Clause).
+- PHP and MySQL are not in Claude's PATH: use `C:\laragon\bin\php\php-8.5.13-Win32-vs17-x64\php.exe`, `C:\laragon\bin\composer\composer.phar`, `C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe`.
+- MySQL database `nodopos`.
 
-## Reglas obligatorias
-- Esquema compatible con SQLite: UUID v7 como PK y FK (`HasUuids`); dinero en centavos BIGINT; fechas en UTC (mostrar en America/Mexico_City); sin triggers, procedimientos, ENUM ni funciones exclusivas de MySQL; estados como claves de texto validadas en código.
-- SoftDeletes en catálogos. Inventario como movimientos (`movimientos_inventario`), nunca stock fijo.
-- Registros operativos con `tienda_id` y `terminal_id`. Folios por caja `T01-C02-000153`. Ventas en `DB::transaction`.
-- Tablas sincronizables con `numero_cambio` del contador del servidor.
-- Lógica de negocio en Services (web y API). Form Requests. Autorización por permisos (spatie) y Policies; nunca por nombre de rol. Admin con `Gate::before`.
-- i18n: ningún texto visible fijo en código; claves por módulo en `lang/es.json` y `lang/en.json` (y PHP por módulo); siempre todos los idiomas. Tickets en idioma de la tienda. La API devuelve claves, no textos.
-- Datos del catálogo no se traducen.
-- Nunca subir `.env`; documentar en `.env.example`. `composer audit` / `npm audit` al instalar paquetes.
+## Mandatory rules
+- SQLite-compatible schema: UUID v7 as PK and FK (`HasUuids`); money in cents BIGINT; dates in UTC (display in America/Mexico_City); no triggers, procedures, ENUM or MySQL-only functions; statuses as text keys validated in code.
+- SoftDeletes on catalogs. Inventory as movements (`inventory_movements`), never a fixed stock.
+- Operational records carry `store_id` and `register_id`. Receipt numbers per register `T01-C02-000153`. Sales in `DB::transaction`.
+- Syncable tables carry `change_number` from the server counter.
+- Business logic in Services (web and API). Form Requests. Authorization by permissions (spatie) and Policies; never by role name. Admin with `Gate::before`.
+- i18n: no fixed visible text in code; keys per module in `lang/es.json` and `lang/en.json` (and PHP per module); always all languages. Receipts in the store's language. The API returns keys, not texts.
+- Catalog data is not translated.
+- Never commit `.env`; document it in `.env.example`. `composer audit` / `npm audit` when installing packages.
 
-## Forma de trabajar
-- Paso a paso, explicando brevemente (el usuario sabe PHP, MVC, SQL y Java; Vue y TS son nuevos).
-- Preguntar antes de decisiones grandes de diseño.
-- Commits en inglés al terminar cada paso; nunca push sin preguntar.
-- Dominio en español (tablas, modelos, variables). Actualizar README si cambia lo que describe.
-- Usar codebase-memory-mcp (indexar la carpeta) y la metodología Ponytail de las preferencias globales.
+## Way of working
+- Step by step, briefly explaining (the user knows PHP, MVC, SQL and Java; Vue and TS are new).
+- Ask before big design decisions.
+- Commits in English at the end of each step; never push without asking.
+- Domain and internals in English; UI translated es/en. Update README if what it describes changes.
+- Use codebase-memory-mcp (index the folder) and the Ponytail methodology from the global preferences.

@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property string $id
+ * @property string $sale_id
+ * @property string $product_id
+ * @property string $product_name
+ * @property int $quantity Thousandths.
+ * @property int $unit_price_cents
+ * @property int $discount_cents
+ * @property int $tax_rate
+ * @property int $tax_cents
+ * @property int $line_total_cents
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable([
+    'sale_id', 'product_id', 'product_name', 'quantity', 'unit_price_cents',
+    'discount_cents', 'tax_rate', 'tax_cents', 'line_total_cents',
+])]
+class SaleItem extends Model
+{
+    use HasUuids;
+
+    protected function casts(): array
+    {
+        return [
+            'quantity' => 'integer',
+            'unit_price_cents' => 'integer',
+            'discount_cents' => 'integer',
+            'tax_rate' => 'integer',
+            'tax_cents' => 'integer',
+            'line_total_cents' => 'integer',
+        ];
+    }
+
+    public function sale(): BelongsTo
+    {
+        return $this->belongsTo(Sale::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+}

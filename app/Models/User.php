@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\Sincronizable;
+use App\Models\Concerns\Syncable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -22,8 +22,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
- * @property string|null $idioma
- * @property bool $activo
+ * @property string|null $locale
+ * @property bool $active
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -31,14 +31,14 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
- * @property int $numero_cambio
+ * @property int $change_number
  */
-#[Fillable(['name', 'email', 'password', 'idioma', 'activo'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'numero_cambio'])]
+#[Fillable(['name', 'email', 'password', 'locale', 'active'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'change_number'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, HasUuids, Notifiable, Sincronizable, SoftDeletes;
+    use HasFactory, HasRoles, HasUuids, Notifiable, SoftDeletes, Syncable;
 
     /**
      * Get the attributes that should be cast.
@@ -50,21 +50,21 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'activo' => 'boolean',
+            'active' => 'boolean',
         ];
     }
 
-    public function tiendas(): BelongsToMany
+    public function stores(): BelongsToMany
     {
-        return $this->belongsToMany(Tienda::class)->withTimestamps();
+        return $this->belongsToMany(Store::class)->withTimestamps();
     }
 
-    /** Sincroniza las tiendas y sube el numero_cambio del usuario para que la pivote viaje en el pull. */
-    public function asignarTiendas(array $tiendaIds): void
+    /** Syncs the stores and bumps the user change_number so the pivot travels in the pull. */
+    public function assignStores(array $storeIds): void
     {
-        DB::transaction(function () use ($tiendaIds) {
-            $this->tiendas()->sync($tiendaIds);
-            $this->marcarCambio();
+        DB::transaction(function () use ($storeIds) {
+            $this->stores()->sync($storeIds);
+            $this->markChanged();
         });
     }
 }

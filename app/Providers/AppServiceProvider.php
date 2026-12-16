@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
-use App\Models\Compra;
-use App\Models\Dispositivo;
+use App\Models\Device;
+use App\Models\Purchase;
+use App\Models\Sale;
 use App\Models\User;
-use App\Models\Venta;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -31,15 +31,15 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        // Única excepción a "no revisar por nombre de rol" (ver especificación): admin lo puede todo.
+        // Only exception to "never check by role name" (see the specification): admin can do everything.
         Gate::before(fn ($user) => $user instanceof User && $user->hasRole('admin') ? true : null);
 
-        // Claves fijas en *_type (no nombres de clase): viajan al escritorio y no deben romperse al mover clases.
+        // Fixed keys in *_type (not class names): they travel to the desktop and must not break when classes move.
         Relation::enforceMorphMap([
             'user' => User::class,
-            'dispositivo' => Dispositivo::class,
-            'venta' => Venta::class,
-            'compra' => Compra::class,
+            'device' => Device::class,
+            'sale' => Sale::class,
+            'purchase' => Purchase::class,
         ]);
     }
 

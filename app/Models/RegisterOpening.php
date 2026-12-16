@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property string $id
+ * @property string $store_id
+ * @property string $register_id
+ * @property string $user_id
+ * @property int $opening_float_cents
+ * @property Carbon $opened_at
+ * @property string $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['store_id', 'register_id', 'user_id', 'opening_float_cents', 'opened_at', 'status'])]
+class RegisterOpening extends Model
+{
+    use HasUuids;
+
+    public const STATUSES = ['open', 'closed'];
+
+    protected function casts(): array
+    {
+        return [
+            'opening_float_cents' => 'integer',
+            'opened_at' => 'datetime',
+        ];
+    }
+
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(Store::class);
+    }
+
+    public function register(): BelongsTo
+    {
+        return $this->belongsTo(Register::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function closing(): HasOne
+    {
+        return $this->hasOne(RegisterClosing::class);
+    }
+
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Sale::class);
+    }
+}

@@ -10,36 +10,36 @@ use Symfony\Component\HttpFoundation\Response;
 class SetLocale
 {
     /** @var list<string>|null */
-    private static ?array $idiomas = null;
+    private static ?array $locales = null;
 
     /**
-     * Idiomas soportados: una subcarpeta en lang/ con su lang/<x>.json.
+     * Supported locales: a subfolder in lang/ with its lang/<x>.json.
      *
      * @return list<string>
      */
-    public static function idiomas(): array
+    public static function locales(): array
     {
-        return self::$idiomas ??= collect(glob(lang_path('*'), GLOB_ONLYDIR) ?: [])
+        return self::$locales ??= collect(glob(lang_path('*'), GLOB_ONLYDIR) ?: [])
             ->map('basename')
-            ->filter(fn ($idioma) => is_file(lang_path("$idioma.json")))
+            ->filter(fn ($locale) => is_file(lang_path("$locale.json")))
             ->values()
             ->all();
     }
 
     public function handle(Request $request, Closure $next): Response
     {
-        $soportados = self::idiomas();
+        $supported = self::locales();
 
-        // getPreferredLanguage() devuelve el primer soportado si nada coincide, por eso se recorre a mano.
-        $navegador = collect($request->getLanguages())
-            ->map(fn ($idioma) => strtolower(substr($idioma, 0, 2)));
+        // getPreferredLanguage() returns the first supported one if nothing matches, so we walk the list by hand.
+        $browser = collect($request->getLanguages())
+            ->map(fn ($locale) => strtolower(substr($locale, 0, 2)));
 
-        $elegido = collect([$request->user()?->idioma, $request->session()->get('idioma')])
-            ->merge($navegador)
-            ->first(fn ($idioma) => in_array($idioma, $soportados, true))
+        $chosen = collect([$request->user()?->locale, $request->session()->get('locale')])
+            ->merge($browser)
+            ->first(fn ($locale) => in_array($locale, $supported, true))
             ?? config('app.fallback_locale');
 
-        App::setLocale($elegido);
+        App::setLocale($chosen);
 
         return $next($request);
     }

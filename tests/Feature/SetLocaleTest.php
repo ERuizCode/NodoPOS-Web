@@ -20,17 +20,17 @@ class SetLocaleTest extends TestCase
 
     public function test_browser_language_falls_back_to_default()
     {
-        foreach ([[null, 'es'], ['fr-FR', 'es'], ['en-US', 'en']] as [$header, $esperado]) {
+        foreach ([[null, 'es'], ['fr-FR', 'es'], ['en-US', 'en']] as [$header, $expected]) {
             $this->flushSession();
             $this->withHeader('Accept-Language', $header ?? '')
                 ->get(route('login'))
-                ->assertInertia(fn (Assert $page) => $page->where('locale', $esperado));
+                ->assertInertia(fn (Assert $page) => $page->where('locale', $expected));
         }
     }
 
     public function test_user_language_wins_over_accept_language()
     {
-        $user = User::factory()->create(['idioma' => 'en']);
+        $user = User::factory()->create(['locale' => 'en']);
 
         $this->actingAs($user)
             ->withHeader('Accept-Language', 'es')
@@ -40,8 +40,8 @@ class SetLocaleTest extends TestCase
 
     public function test_unsupported_language_is_rejected()
     {
-        $this->post(route('idioma.update'), ['idioma' => 'fr'])
-            ->assertSessionHasErrors('idioma');
+        $this->post(route('locale.update'), ['locale' => 'fr'])
+            ->assertSessionHasErrors('locale');
     }
 
     public function test_language_is_saved_on_the_user()
@@ -49,9 +49,9 @@ class SetLocaleTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post(route('idioma.update'), ['idioma' => 'en'])
+            ->post(route('locale.update'), ['locale' => 'en'])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('en', $user->fresh()->idioma);
+        $this->assertSame('en', $user->fresh()->locale);
     }
 }

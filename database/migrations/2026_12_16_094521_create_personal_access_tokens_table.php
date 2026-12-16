@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('personal_access_tokens', function (Blueprint $table) {
             $table->id();
-            $table->uuidMorphs('tokenable'); // tokens del modelo Dispositivo (UUID)
+            $table->uuidMorphs('tokenable'); // tokens of the Device model (UUID)
             $table->text('name');
             $table->string('token', 64)->unique();
             $table->text('abilities')->nullable();

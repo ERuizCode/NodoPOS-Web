@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Tienda;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use RuntimeException;
@@ -32,6 +33,14 @@ class AdminSeeder extends Seeder
             $admin->restore();
         }
 
+        $tienda = Tienda::where('codigo', 'T01')->first()
+            ?? throw new RuntimeException('Corre TiendaSeeder antes de AdminSeeder (falta la tienda T01).');
+
         $admin->assignRole('admin');
+
+        // Sin quitar tiendas asignadas después; solo marca cambio si de verdad se agregó.
+        if ($admin->tiendas()->syncWithoutDetaching([$tienda->id])['attached']) {
+            $admin->marcarCambio();
+        }
     }
 }

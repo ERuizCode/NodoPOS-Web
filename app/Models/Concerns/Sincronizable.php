@@ -29,6 +29,15 @@ trait Sincronizable
         return DB::transaction(fn () => parent::save($options));
     }
 
+    /** Fuerza un nuevo numero_cambio (p. ej. cambió una pivote); touch() no sirve porque "saving" ignora updated_at. */
+    public function marcarCambio(): void
+    {
+        DB::transaction(function () {
+            $this->numero_cambio = ContadorCambio::siguiente();
+            $this->saveQuietly();
+        });
+    }
+
     public function delete()
     {
         return DB::transaction(fn () => parent::delete());

@@ -6,6 +6,7 @@ use App\Models\Permission;
 use App\Models\User;
 use Database\Seeders\AdminSeeder;
 use Database\Seeders\PermisosSeeder;
+use Database\Seeders\TiendaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -56,9 +57,11 @@ class PermisosTest extends TestCase
         putenv('ADMIN_EMAIL=admin@nodopos.test');
         putenv('ADMIN_PASSWORD=secreto');
         $this->seed(PermisosSeeder::class);
+        $this->seed(TiendaSeeder::class);
         $this->seed(AdminSeeder::class);
         User::where('email', 'admin@nodopos.test')->first()->delete();
 
+        $this->seed(TiendaSeeder::class);
         $this->seed(AdminSeeder::class);
 
         $admin = User::where('email', 'admin@nodopos.test')->first();

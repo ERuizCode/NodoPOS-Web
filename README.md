@@ -114,7 +114,7 @@ Authentication uses Sanctum device tokens. Sales and movements are always accept
 
 ## Roadmap
 
-- [ ] **Phase 1:** project setup, database schema, models, seeders, roles and permissions
+- [x] **Phase 1:** project setup, database schema, models, seeders, roles and permissions
 - [ ] **Phase 2:** catalog management and user/role management
 - [ ] **Phase 3:** sales screen, receipts, cash register opening/closing, inventory
 - [ ] **Phase 4:** reports and multi-store admin dashboard

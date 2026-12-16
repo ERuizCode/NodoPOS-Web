@@ -28,9 +28,10 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 
 | Area | Technologies |
 |---|---|
-| **Backend** | Laravel, PHP 8.3+, MySQL |
-| **Frontend** | Inertia.js, Vue 3, Tailwind CSS, Vite |
-| **Auth & roles** | Laravel Breeze, spatie/laravel-permission |
+| **Backend** | Laravel 13, PHP 8.5, MySQL 8.4 |
+| **Frontend** | Inertia.js, Vue 3 + TypeScript, Tailwind CSS, Vite (official Laravel Vue starter kit) |
+| **Auth & roles** | Laravel Fortify, spatie/laravel-permission |
+| **i18n** | laravel-lang, laravel-vue-i18n (Spanish and English) |
 | **API** | Laravel Sanctum (device tokens) |
 | **Documents** | barryvdh/laravel-dompdf, maatwebsite/excel, picqer/php-barcode-generator |
 
@@ -38,10 +39,10 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 
 ### Requirements
 
-- PHP 8.3+
+- PHP 8.5
 - Composer
 - Node.js 20+
-- MySQL
+- MySQL 8.4
 - Git
 
 A local environment such as Laragon or Laravel Herd works well on Windows.
@@ -49,8 +50,8 @@ A local environment such as Laragon or Laravel Herd works well on Windows.
 ### Installation
 
 ```bash
-git clone https://github.com/<your-username>/nodopos-web.git
-cd nodopos-web
+git clone https://github.com/ERuizCode/NodoPOS-Web.git
+cd NodoPOS-Web
 
 composer install
 npm install

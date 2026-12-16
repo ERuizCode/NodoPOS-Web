@@ -1,13 +1,12 @@
-# Diseño del esquema (Fase 1e): propuesta pendiente de aprobación
+# Diseño del esquema (Fase 1e): aprobado 2026-12-16
 
-> Estado: borrador para que lo revise el usuario. Todavía no hay migraciones escritas.
-> Las preguntas abiertas están al final, en "Decisiones a confirmar".
+> Estado: aprobado por el usuario el 2026-12-16. Las decisiones están al final.
 
 ## Convenciones comunes
 - `id` es UUID v7 (`HasUuids`; Laravel 13 ya genera v7). Las FKs usan `foreignUuid(...)->constrained()`.
 - `created_at` y `updated_at` en UTC (la app ya corre en UTC).
 - Dinero en columnas `*_centavos` BIGINT. Nunca DECIMAL ni FLOAT.
-- **Cantidades** en BIGINT, en milésimas (`1.5 kg = 1500`, `3 piezas = 3000`). Así los productos a granel son exactos sin DECIMAL. *(a confirmar)*
+- **Cantidades** en BIGINT, en milésimas (`1.5 kg = 1500`, `3 piezas = 3000`). Así los productos a granel son exactos sin DECIMAL. 
 - **IVA** como entero en puntos base (`1600 = 16 %`, `0 = exento`).
 - Estados y tipos: `string` corto con claves fijas validadas en código (constantes en el modelo), sin ENUM.
 - `numero_cambio` (BIGINT indexado) en las tablas que el escritorio **descarga** (pull):
@@ -26,7 +25,8 @@
 |---|---|
 | `tiendas` | `codigo` (`T01`, único), `nombre`, `direccion`?, `telefono`?, `rfc`?, `idioma` (`es`), `activo` |
 | `terminales` | `tienda_id`, `codigo` (`C02`, único por tienda), `nombre`, `activo`. Folio = `tienda.codigo-terminal.codigo-consecutivo` |
-| `users` | Las del kit (`name`, `email`, `password`…) más `idioma`?, `tienda_id`? (tienda por defecto; null = todas) y `activo` |
+| `users` | Las del kit (`name`, `email`, `password`…) más `idioma`? y `activo`. Tiendas asignadas en la pivote `tienda_user` |
+| `tienda_user` | `tienda_id`, `user_id` (PK compuesta). Un usuario puede trabajar en varias tiendas; al cambiarla se guarda el usuario para que suba su `numero_cambio`. |
 | `categorias` | `nombre`, `descripcion`? |
 | `productos` | `categoria_id`?, `codigo_barras`? (índice), `sku`? (índice), `nombre` (índice), `descripcion`?, `unidad` (`pieza`, `kg`, `g`, `litro`, `metro`, `caja`), `precio_centavos`, `tasa_iva` (puntos base), `activo` |
 | `producto_tienda` | `producto_id` y `tienda_id` (únicos juntos), `precio_centavos`? (null = precio base), `stock_minimo` (milésimas) |
@@ -55,16 +55,12 @@ Roles y permisos (spatie, ya con UUID) se mandan **completos** en cada pull, por
 
 `?` = nullable.
 
-## Decisiones a confirmar
-1. **Cantidades en milésimas (BIGINT)** en lugar de DECIMAL, para que el granel sea exacto y compatible con SQLite. ¿Va?
-2. **Precio con IVA incluido** (precio al público, como en las tiendas de México); el IVA se desglosa al vender. ¿O prefieres guardar el precio sin IVA?
-3. **Usuarios y tiendas.** Dos opciones:
-   - `users.tienda_id` nullable: una tienda por usuario; null = todas.
-   - Tabla pivote `tienda_user`: varias tiendas por usuario.
-
-   Propuesta: la columna simple por ahora.
-4. **`users.name`** se queda en inglés porque lo usan todo el kit y Fortify. El resto del dominio va en español. ¿Va?
-5. **`terminal_id` nullable** en compras y en movimientos hechos desde el panel, porque los ajustes de almacén no salen de una caja. La venta web sí usa una terminal "web" de la tienda.
-6. **Roles y permisos completos en cada pull**, sin `numero_cambio`.
-7. **Las ventas no bajan al escritorio**, solo suben. Si una venta se cancela en el panel, ¿la caja necesita enterarse? Propuesta: no en la Fase 1.
-8. **Eliminar cuenta** (página de perfil del kit): en un POS el usuario no debería poder borrarse a sí mismo. Propuesta: quitarla en la Fase 2, al hacer la gestión de usuarios.
+## Decisiones (aprobadas 2026-12-16)
+1. Cantidades en milésimas (BIGINT), sin DECIMAL.
+2. Precio con IVA incluido; el IVA se desglosa al vender.
+3. Usuarios y tiendas con tabla pivote `tienda_user` (varias tiendas por usuario).
+4. `users.name` se queda en inglés (lo usan el kit y Fortify); el resto del dominio en español.
+5. `terminal_id` nullable en compras y movimientos hechos desde el panel (no salen de una caja). Las ventas siempre llevan terminal.
+6. Roles y permisos completos en cada pull, sin `numero_cambio`.
+7. Pendiente (Fase 5): si las cancelaciones hechas en el panel deben bajar a las cajas.
+8. Pendiente (Fase 2): quitar "Eliminar cuenta" del perfil (el correo queda bloqueado por el borrado lógico).

@@ -73,7 +73,7 @@ class RoleRequest extends FormRequest
 
                 // MySQL compares names case-insensitively; SQLite does not, so check explicitly.
                 if (is_string($name) && Role::whereRaw('lower(name) = ?', [Str::lower($name)])
-                    ->when($role instanceof Role, fn ($query) => $query->whereKeyNot($role->getKey()))
+                    ->when($role instanceof Role ? $role->getKey() : null, fn ($query, $key) => $query->whereKeyNot($key))
                     ->exists()) {
                     $validator->errors()->add('name', __('validation.unique', ['attribute' => 'name']));
                 }

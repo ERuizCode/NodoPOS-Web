@@ -32,16 +32,19 @@ class PairingCode extends Model
         ];
     }
 
+    /** @return BelongsTo<Register, $this> */
     public function register(): BelongsTo
     {
         return $this->belongsTo(Register::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Device, $this> */
     public function device(): BelongsTo
     {
         return $this->belongsTo(Device::class);

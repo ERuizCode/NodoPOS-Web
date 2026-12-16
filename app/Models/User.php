@@ -54,12 +54,17 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return BelongsToMany<Store, $this> */
     public function stores(): BelongsToMany
     {
         return $this->belongsToMany(Store::class)->withTimestamps();
     }
 
-    /** Syncs the stores and bumps the user change_number so the pivot travels in the pull. */
+    /**
+     * Syncs the stores and bumps the user change_number so the pivot travels in the pull.
+     *
+     * @param  array<int, string>  $storeIds
+     */
     public function assignStores(array $storeIds): void
     {
         DB::transaction(function () use ($storeIds) {

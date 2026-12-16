@@ -54,8 +54,7 @@ class RolesAndPermissionsTest extends TestCase
     public function test_admin_seeder_restores_a_deleted_admin(): void
     {
         config(['app.env' => 'testing']);
-        putenv('ADMIN_EMAIL=admin@nodopos.test');
-        putenv('ADMIN_PASSWORD=secret');
+        config(['admin.email' => 'admin@nodopos.test', 'admin.password' => 'secret']);
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->seed(StoreSeeder::class);
         $this->seed(AdminSeeder::class);

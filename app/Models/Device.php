@@ -31,6 +31,7 @@ class Device extends Model
         ];
     }
 
+    /** @return BelongsTo<Register, $this> */
     public function register(): BelongsTo
     {
         return $this->belongsTo(Register::class);

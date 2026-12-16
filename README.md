@@ -26,14 +26,14 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 
 ## Tech stack
 
-| Area | Technologies |
-|---|---|
-| **Backend** | Laravel 13, PHP 8.5, MySQL 8.4 |
-| **Frontend** | Inertia.js, Vue 3 + TypeScript, Tailwind CSS, Vite (official Laravel Vue starter kit) |
-| **Auth & roles** | Laravel Fortify, spatie/laravel-permission |
-| **i18n** | laravel-lang, laravel-vue-i18n (Spanish and English) |
-| **API** | Laravel Sanctum (device tokens) |
-| **Documents** | barryvdh/laravel-dompdf, maatwebsite/excel, picqer/php-barcode-generator |
+| Area             | Technologies                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| **Backend**      | Laravel 13, PHP 8.5, MySQL 8.4                                                        |
+| **Frontend**     | Inertia.js, Vue 3 + TypeScript, Tailwind CSS, Vite (official Laravel Vue starter kit) |
+| **Auth & roles** | Laravel Fortify, spatie/laravel-permission                                            |
+| **i18n**         | laravel-lang, laravel-vue-i18n (Spanish and English)                                  |
+| **API**          | Laravel Sanctum (device tokens)                                                       |
+| **Documents**    | barryvdh/laravel-dompdf, maatwebsite/excel, picqer/php-barcode-generator              |
 
 ## Getting started
 
@@ -84,11 +84,11 @@ php artisan optimize
 
 ## Roles
 
-| Role | Can do |
-|---|---|
-| **Admin** | Everything: users, roles, stores, registers, products, prices, purchases, reports, settings, cancel sales, link devices |
-| **Cashier** | Open and close their register, sell, search products, register customers, reprint receipts |
-| **Warehouse** | Products, stock entries and inventory adjustments, no register access |
+| Role          | Can do                                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Admin**     | Everything: users, roles, stores, registers, products, prices, purchases, reports, settings, cancel sales, link devices |
+| **Cashier**   | Open and close their register, sell, search products, register customers, reprint receipts                              |
+| **Warehouse** | Products, stock entries and inventory adjustments, no register access                                                   |
 
 Permissions are fixed and defined in code. Roles are dynamic: admins can create custom roles and assign permissions from the panel. The admin role is protected and cannot be deleted.
 
@@ -104,10 +104,10 @@ Permissions are fixed and defined in code. Roles are dynamic: admins can create 
 
 ## Sync API (overview)
 
-| Endpoint | Purpose |
-|---|---|
-| `POST /api/devices/link` | Pair a desktop register using a code generated in the admin panel |
-| `POST /api/sync/push` | Upload sales, cash closings and inventory movements from a register |
+| Endpoint                     | Purpose                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `POST /api/devices/link`     | Pair a desktop register using a code generated in the admin panel         |
+| `POST /api/sync/push`        | Upload sales, cash closings and inventory movements from a register       |
 | `GET /api/sync/pull?since=N` | Download catalog, prices, users and roles changed after change number `N` |
 
 Authentication uses Sanctum device tokens. Sales and movements are always accepted; catalog data is owned by the server.

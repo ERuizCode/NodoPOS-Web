@@ -11,8 +11,8 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL');
-        $password = env('ADMIN_PASSWORD');
+        $email = config('admin.email');
+        $password = config('admin.password');
 
         if (! $email || ! $password) {
             throw new RuntimeException('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env to create the admin user.');
@@ -23,7 +23,7 @@ class AdminSeeder extends Seeder
         }
 
         $admin = User::withTrashed()->firstOrCreate(['email' => $email], [
-            'name' => env('ADMIN_NAME', 'Administrador'),
+            'name' => config('admin.name'),
             'password' => $password,
             'locale' => 'es',
             'email_verified_at' => now(),

@@ -4,7 +4,9 @@
 > Decisions taken at kickoff (2026-12-16) at the end of this file.
 
 ## Goal
+
 NodoPOS Web is the central server and admin panel of **NodoPOS**, a point of sale for businesses with one or several stores:
+
 - Manages sales, inventory, catalogs, users and multi-store reports from the browser.
 - Also sells directly, as one more register.
 - Exposes a **sync API** for **NodoPOS Desktop**: a local-first desktop app (Tauri + Vue + SQLite) in ANOTHER repository. It works offline and optionally pairs with this server using host URL + pairing code. The desktop is NOT programmed here; only the API and the compatible schema.
@@ -12,11 +14,13 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point of sal
 Supports **several stores and several registers per store**; **multilanguage** interface.
 
 ## Environment
+
 - Windows + Laragon, PHP 8.5 (latest patch), MySQL 8.4, Composer, Laravel 13 (PHP), Node 20+, Git.
 - Do not use PHP 8.6 until Laravel and the packages officially support it.
 - The folder is already a Git repo with `README.md` (English) and `LICENSE` (BSD 3-Clause): do not delete them or restart the repo. Laravel is created in a temporary folder and moved, keeping `.git`, `README.md` and `LICENSE` (Laravel's README is discarded).
 
 ## Stack
+
 - Laravel 13, MVC. Frontend: Inertia.js + Vue 3 + Tailwind CSS with Vite (official kit `laravel/vue-starter-kit`, TypeScript).
 - Auth: Fortify (included in the kit). Roles and permissions: spatie/laravel-permission. API: Sanctum (one token per device).
 - Translations: laravel-lang (validation/auth/pagination in es) and laravel-vue-i18n (Vue uses the same files as the backend).
@@ -24,6 +28,7 @@ Supports **several stores and several registers per store**; **multilanguage** i
 - Business logic in **Service** classes (`SaleService`, `InventoryService`, `RegisterService`) used by web and API. Validation with Form Requests. Authorization with permissions and Policies.
 
 ## Schema rules (compatible with NodoPOS Desktop's SQLite)
+
 - UUID (v7) as PK in business tables (`$table->uuid('id')->primary()` + `HasUuids`); UUID FKs.
 - Money in cents, BIGINT. Never FLOAT/DECIMAL. $15.50 = 1550.
 - Dates in UTC; converted to America/Mexico_City only when displayed.
@@ -36,12 +41,15 @@ Supports **several stores and several registers per store**; **multilanguage** i
 - Sync: incremental change counter on the server (not the PCs' clock) and a schema version table.
 
 ## Entities
+
 `stores` (includes `locale` for receipts), `registers`, `users` (includes `locale`), `categories`, `products` (indexed barcode, SKU, name, unit, base price in cents, tax), `product_store` (price and minimum stock per store), `customers`, `suppliers`, `purchases` + `purchase_items`, `sales` + `sale_items` + `sale_payments` (cash, card, transfer; change), `inventory_movements`, `register_openings` / `register_closings`, `devices` (token, assigned register, last sync), `pairing_codes` (single use, expire in 15 min).
 
 Indexes on barcode, product name, sale dates and FKs.
 
 ## Roles and permissions (spatie)
+
 ### Permissions (fixed, in code, created by seeder; internal keys, displayed translated)
+
 - sales: `sell`, `cancel sales`, `reprint receipts`, `apply discounts`
 - register: `open register`, `close register`
 - inventory: `view inventory`, `record stock entries`, `adjust inventory`
@@ -53,11 +61,13 @@ Indexes on barcode, product name, sale dates and FKs.
 In code, permissions are always checked (`@can`, `can()`, `permission:` middleware), never the role name.
 
 ### Base roles (seeder; names displayed translated)
+
 - **admin**: everything (via `Gate::before`), protected: cannot be deleted and its permissions cannot be edited.
 - **cashier**: open/close their register, sell, search products, register customers, reprint receipts. Cannot edit prices, cancel sales or see global reports.
 - **warehouse**: products, inventory entries and adjustments, no register.
 
 ### Dynamic roles
+
 - The admin creates/edits/deletes roles, assigns permissions with checkboxes grouped by module and assigns roles to users. Requires `manage roles`.
 - A role with assigned users cannot be deleted. Roles created by the admin are shown with their name as is.
 - Base roles (admin, cashier, warehouse) cannot be renamed. Cashier and warehouse can have their permissions edited and be deleted by anyone with `manage roles`.
@@ -65,9 +75,11 @@ In code, permissions are always checked (`@can`, `can()`, `permission:` middlewa
 - Roles and permissions are synced (the server rules).
 
 ### Initial seeders
+
 `RolesAndPermissionsSeeder` (permissions and base roles), `StoreSeeder` (one store and one register) and `AdminSeeder` (an admin user; test credentials in `.env.example`).
 
 ## Multilanguage (i18n)
+
 - Languages: es (default) and en. Adding one = just adding translation files.
 - No interface text written in code: keys in PHP (`__('...')`) and in Vue.
 - Files: `lang/es.json`, `lang/en.json` and PHP per module when convenient. laravel-lang for validation/auth/pagination.
@@ -79,6 +91,7 @@ In code, permissions are always checked (`@can`, `can()`, `permission:` middlewa
 - Keys per module (`sales.total`, `inventory.low_stock`, `register.open`); every new screen with translation in all languages.
 
 ## Features
+
 - Sales screen: barcode (focused input for USB reader), search by name with debounce, cart, quantities, discounts, 16% tax, multiple payments, change, PDF/thermal receipt in the store's language.
 - Register opening and closing. Inventory per store with low stock alert.
 - Reports by day, store, cashier and product; export to Excel and PDF (user's language).
@@ -86,6 +99,7 @@ In code, permissions are always checked (`@can`, `can()`, `permission:` middlewa
 - Credit: "Powered by NodoPOS" in the footer and "About" page (project, author ERuizCode, repo https://github.com/ERuizCode/NodoPOS-Web, BSD 3-Clause license).
 
 ## Sync API
+
 - `POST /api/devices/pair`: pairing code → long-lived Sanctum token + assigned store and register.
 - `POST /api/sync/push`: sales, closings and movements. Idempotent by UUID.
 - `GET /api/sync/pull?since=N`: catalog, prices, users, roles and soft deletes with change number > N.
@@ -94,14 +108,17 @@ In code, permissions are always checked (`@can`, `can()`, `permission:` middlewa
 - Responses and errors with keys, not translated texts.
 
 ## Security
+
 - PHP, Laravel and dependencies on the latest patch. `composer audit` and `npm audit` when installing; report vulnerabilities.
 - Never commit `.env`; variables documented in `.env.example`.
 - CSRF on web, rate limiting on login and API, password hashing by default.
 
 ## Performance
+
 Eager loading, pagination, indexes, cache for almost-fixed data (including translations), `npm run build` + `php artisan optimize` in production.
 
 ## Phases
+
 1. Environment, Laravel 13 project keeping repo/README/LICENSE, Inertia + Vue kit, MySQL `nodopos`, packages, multilanguage (SetLocale, es/en, selector), migrations, models, seeders, roles and permissions.
 2. Catalog CRUDs (start with categories), stores, registers, users and dynamic roles.
 3. Sales screen, receipts, register opening and closing, inventory.
@@ -109,6 +126,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 5. Sync API with Sanctum and paired device management.
 
 ## Decisions taken (2026-12-16)
+
 - Environment verified: PHP 8.5.13, Composer 2.10.3, MySQL 8.4.3, Node 26, Git 2.52; required extensions present. All stack packages have a version for Laravel 13 / PHP 8.5.
 - Official kit `laravel/vue-starter-kit` (main branch: Laravel ^13.17, TypeScript, Inertia 3, Fortify, Wayfinder, shadcn-vue). Breeze no longer applies. Its fixed English texts become translation keys.
 - Work happens in `C:\laragon\www\NodoPOS-Web`, branch `develop`.
@@ -117,6 +135,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Sanctum tokens belong to the `Device` model, not to the user.
 
 ## Phase 2 decisions
+
 - Stores and registers are part of phase 2. Store codes and register codes (per store) are upper-cased and unique including soft-deleted rows, matching the database indexes.
 - Product barcode and SKU are unique among non-deleted products (validated in code). Prices are typed in pesos and stored in cents; tax rate typed in percent and stored in basis points.
 - The product's base price needs `manage products`; per-store prices and minimum stock also need `edit prices`.

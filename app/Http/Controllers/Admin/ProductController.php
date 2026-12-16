@@ -169,7 +169,7 @@ class ProductController extends Controller
                         'price' => $current?->price_cents !== null
                             ? number_format($current->price_cents / 100, 2, '.', '')
                             : null,
-                        'min_stock' => number_format(($current?->min_stock ?? 0) / 1000, 3, '.', ''),
+                        'min_stock' => number_format(($current->min_stock ?? 0) / 1000, 3, '.', ''),
                     ];
                 })
                 ->all();

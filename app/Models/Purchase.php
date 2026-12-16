@@ -46,31 +46,37 @@ class Purchase extends Model
         ];
     }
 
+    /** @return BelongsTo<Store, $this> */
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
     }
 
+    /** @return BelongsTo<Register, $this> */
     public function register(): BelongsTo
     {
         return $this->belongsTo(Register::class);
     }
 
+    /** @return BelongsTo<Supplier, $this> */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<PurchaseItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(PurchaseItem::class);
     }
 
+    /** @return MorphMany<InventoryMovement, $this> */
     public function movements(): MorphMany
     {
         return $this->morphMany(InventoryMovement::class, 'source');

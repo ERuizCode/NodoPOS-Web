@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,8 +28,10 @@ use Illuminate\Support\Carbon;
 #[Fillable(['name', 'tax_id', 'email', 'phone', 'address', 'notes'])]
 class Customer extends Model
 {
+    /** @use HasFactory<CustomerFactory> */
     use HasFactory, HasUuids, SoftDeletes, Syncable;
 
+    /** @return HasMany<Sale, $this> */
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);

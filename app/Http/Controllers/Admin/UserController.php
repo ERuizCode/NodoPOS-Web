@@ -40,7 +40,7 @@ class UserController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'active' => $user->active,
-                'roles' => $user->roles->map(fn (Role $role) => $this->roleLabel($role->name))->all(),
+                'roles' => $user->roles->pluck('name')->map(fn (string $name) => $this->roleLabel($name))->all(),
                 'stores' => $user->stores->pluck('code')->all(),
                 'can_edit' => $actor->can('update', $user),
                 'can_delete' => $actor->can('delete', $user) && $actor->id !== $user->id,

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\RegisterController;
+use App\Http\Controllers\Admin\StoreController;
 use App\Http\Controllers\Admin\SupplierController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,4 +13,6 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::resource('products', ProductController::class)->except('show');
     Route::resource('customers', CustomerController::class)->except('show');
     Route::resource('suppliers', SupplierController::class)->except('show');
+    Route::resource('stores', StoreController::class)->except('show');
+    Route::resource('registers', RegisterController::class)->except('show');
 });

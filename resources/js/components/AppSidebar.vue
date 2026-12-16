@@ -4,7 +4,9 @@ import {
     BookOpen,
     FolderGit2,
     LayoutGrid,
+    MonitorSmartphone,
     Package,
+    Store,
     Tags,
     Truck,
     Users,
@@ -13,6 +15,8 @@ import { computed } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
+import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
+import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -59,6 +63,18 @@ const mainNavItems: NavItem[] = [
         href: SupplierController.index(),
         icon: Truck,
         permission: 'manage suppliers',
+    },
+    {
+        title: 'nav.stores',
+        href: StoreController.index(),
+        icon: Store,
+        permission: 'manage stores',
+    },
+    {
+        title: 'nav.registers',
+        href: RegisterController.index(),
+        icon: MonitorSmartphone,
+        permission: 'manage registers',
     },
 ];
 

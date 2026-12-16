@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import { Form, Head, Link } from '@inertiajs/vue3';
+import { trans } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
+import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import type { Register, Store } from '@/types';
+
+const props = defineProps<{
+    register: Register | null;
+    stores: Pick<Store, 'id' | 'code' | 'name'>[];
+}>();
+
+const title = computed(() =>
+    props.register ? 'registers.edit' : 'registers.new',
+);
+
+const form = computed(() =>
+    props.register
+        ? RegisterController.update.form(props.register.id)
+        : RegisterController.store.form(),
+);
+
+const storeId = ref(props.register?.store_id ?? '');
+const active = ref(props.register?.active ?? true);
+
+const storeLabel = computed(() => {
+    const store = props.stores.find((option) => option.id === storeId.value);
+
+    return store ? `${store.code} - ${store.name}` : trans('Select');
+});
+
+defineOptions({
+    layout: (props: { register: Register | null }) => ({
+        breadcrumbs: [
+            {
+                title: 'registers.title',
+                href: RegisterController.index(),
+            },
+            {
+                title: props.register ? 'registers.edit' : 'registers.new',
+                href: props.register
+                    ? RegisterController.edit.url(props.register.id)
+                    : RegisterController.create.url(),
+            },
+        ],
+    }),
+});
+</script>
+
+<template>
+    <Head :title="$t(title)" />
+
+    <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <Heading :title="$t(title)" />
+
+        <Form
+            v-bind="form"
+            class="max-w-xl space-y-6"
+            v-slot="{ errors, processing }"
+        >
+            <div class="grid gap-2">
+                <Label for="store_id">{{ $t('registers.store') }}</Label>
+                <Select v-model="storeId">
+                    <SelectTrigger id="store_id" class="w-full">
+                        <SelectValue>{{ storeLabel }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem
+                            v-for="store in stores"
+                            :key="store.id"
+                            :value="store.id"
+                        >
+                            {{ store.code }} - {{ store.name }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <input type="hidden" name="store_id" :value="storeId" />
+                <InputError class="mt-2" :message="errors.store_id" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="code">{{ $t('registers.code') }}</Label>
+                <Input
+                    id="code"
+                    name="code"
+                    class="mt-1 block w-full"
+                    :default-value="register?.code ?? ''"
+                    required
+                    autocomplete="off"
+                />
+                <InputError class="mt-2" :message="errors.code" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="name">{{ $t('registers.name') }}</Label>
+                <Input
+                    id="name"
+                    name="name"
+                    class="mt-1 block w-full"
+                    :default-value="register?.name ?? ''"
+                    required
+                    autocomplete="off"
+                />
+                <InputError class="mt-2" :message="errors.name" />
+            </div>
+
+            <div class="grid gap-2">
+                <div class="flex items-center gap-2">
+                    <Switch id="active" v-model="active" />
+                    <Label for="active">{{ $t('registers.active') }}</Label>
+                    <input
+                        type="hidden"
+                        name="active"
+                        :value="active ? '1' : '0'"
+                    />
+                </div>
+                <InputError class="mt-2" :message="errors.active" />
+            </div>
+
+            <div class="flex items-center gap-4">
+                <Button :disabled="processing">{{ $t('common.save') }}</Button>
+                <Button variant="secondary" as-child>
+                    <Link :href="RegisterController.index()">
+                        {{ $t('common.cancel') }}
+                    </Link>
+                </Button>
+            </div>
+        </Form>
+    </div>
+</template>

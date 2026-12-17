@@ -7,6 +7,7 @@ import {
     MonitorSmartphone,
     Package,
     ShieldCheck,
+    ShoppingCart,
     Store,
     Tags,
     Truck,
@@ -23,6 +24,7 @@ import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController'
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
+import PosController from '@/actions/App/Http/Controllers/PosController';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -45,6 +47,12 @@ const mainNavItems: NavItem[] = [
         title: 'nav.dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'pos.title',
+        href: PosController.index(),
+        icon: ShoppingCart,
+        permission: 'sell',
     },
     {
         title: 'register_sessions.title',

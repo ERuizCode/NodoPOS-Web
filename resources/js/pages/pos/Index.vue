@@ -1,0 +1,713 @@
+<script setup lang="ts">
+import { Head, router, usePage } from '@inertiajs/vue3';
+import { computed, nextTick, onMounted, ref } from 'vue';
+import PosController from '@/actions/App/Http/Controllers/PosController';
+import Heading from '@/components/Heading.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { formatCents } from '@/lib/money';
+import { lineTotals, saleTotals, toCents } from '@/lib/sale';
+import type {
+    CartItem,
+    DiscountType,
+    LastSale,
+    PaymentMethod,
+    PaymentRow,
+    PosCustomer,
+    PosProduct,
+    PosSession,
+} from '@/types';
+
+defineOptions({
+    layout: {
+        breadcrumbs: [{ title: 'pos.title', href: PosController.index() }],
+    },
+});
+
+const props = defineProps<{
+    session: PosSession;
+    results?: PosProduct[];
+    customers?: PosCustomer[];
+    canDiscount: boolean;
+    lastSale: LastSale | null;
+}>();
+
+const page = usePage();
+
+const format = (cents: number) => formatCents(cents, page.props.locale);
+
+const METHODS: PaymentMethod[] = ['cash', 'card', 'transfer'];
+const WHOLE_UNITS = ['piece', 'box'];
+
+const searchInput = ref<InstanceType<typeof Input> | null>(null);
+const search = ref('');
+const cart = ref<CartItem[]>([]);
+const customer = ref<PosCustomer | null>(null);
+const customerSearch = ref('');
+const dialogOpen = ref(false);
+const payments = ref<PaymentRow[]>([]);
+const errors = ref<Record<string, string>>({});
+const processing = ref(false);
+
+const focusSearch = () =>
+    nextTick(() =>
+        (searchInput.value?.$el as HTMLInputElement | undefined)?.focus(),
+    );
+
+onMounted(() => {
+    // Results are not part of the initial page load: restore them when the URL carries a search.
+    const initial = new URLSearchParams(window.location.search).get('search');
+
+    if (initial) {
+        search.value = initial;
+        runSearch();
+    }
+
+    focusSearch();
+});
+
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+
+const runSearch = (onDone?: () => void) => {
+    router.reload({
+        only: ['results'],
+        data: { search: search.value.trim() },
+        onSuccess: onDone,
+    });
+};
+
+const onSearchInput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 300);
+};
+
+const isExact = (product: PosProduct, code: string) =>
+    product.barcode === code || product.sku === code;
+
+// A scanner types the code and Enter: add the product when exactly one matches the code.
+const onEnter = () => {
+    clearTimeout(searchTimer);
+
+    const code = search.value.trim();
+
+    if (code === '') {
+        return;
+    }
+
+    runSearch(() => {
+        const exact = (props.results ?? []).filter((product) =>
+            isExact(product, code),
+        );
+
+        if (exact.length === 1) {
+            addToCart(exact[0]);
+        }
+    });
+};
+
+const addToCart = (product: PosProduct) => {
+    const existing = cart.value.find((item) => item.product.id === product.id);
+
+    if (existing) {
+        existing.quantity = String(Number(existing.quantity) + 1);
+    } else {
+        cart.value.push({
+            product,
+            quantity: '1',
+            discountType: 'percent',
+            discountValue: '',
+        });
+    }
+
+    search.value = '';
+    runSearch();
+    focusSearch();
+};
+
+const removeItem = (index: number) => {
+    cart.value.splice(index, 1);
+    focusSearch();
+};
+
+const quantityStep = (item: CartItem) =>
+    WHOLE_UNITS.includes(item.product.unit) ? '1' : '0.001';
+
+const isLowStock = (item: CartItem) =>
+    Math.round(Number(item.quantity) * 1000) > item.product.stock;
+
+const totals = computed(() => saleTotals(cart.value));
+
+const searchCustomers = () => {
+    router.reload({
+        only: ['customers'],
+        data: { customer_search: customerSearch.value.trim() },
+    });
+};
+
+const selectCustomer = (selected: PosCustomer) => {
+    customer.value = selected;
+    customerSearch.value = '';
+};
+
+const paid = computed(() =>
+    payments.value.reduce((sum, row) => sum + toCents(row.amount), 0),
+);
+
+const remaining = computed(() => totals.value.total - paid.value);
+
+const changeFor = (row: PaymentRow) =>
+    row.method === 'cash' && row.tendered !== ''
+        ? Math.max(0, toCents(row.tendered) - toCents(row.amount))
+        : 0;
+
+const totalChange = computed(() =>
+    payments.value.reduce((sum, row) => sum + changeFor(row), 0),
+);
+
+const openCharge = () => {
+    errors.value = {};
+    // A free sale (total 0) has no payments.
+    payments.value =
+        totals.value.total === 0
+            ? []
+            : [
+                  {
+                      method: 'cash',
+                      amount: (totals.value.total / 100).toFixed(2),
+                      tendered: '',
+                      reference: '',
+                  },
+              ];
+    dialogOpen.value = true;
+};
+
+const addPayment = () => {
+    payments.value.push({
+        method: payments.value.some((row) => row.method === 'cash')
+            ? 'card'
+            : 'cash',
+        amount: (Math.max(remaining.value, 0) / 100).toFixed(2),
+        tendered: '',
+        reference: '',
+    });
+};
+
+const confirmSale = () => {
+    router.post(
+        PosController.store.url(),
+        {
+            customer_id: customer.value?.id ?? null,
+            items: cart.value.map((item) => ({
+                product_id: item.product.id,
+                quantity: item.quantity,
+                discount_type:
+                    item.discountValue === '' ? null : item.discountType,
+                discount_value:
+                    item.discountValue === '' ? null : item.discountValue,
+            })),
+            payments: payments.value.map((row) => ({
+                method: row.method,
+                amount: row.amount,
+                tendered:
+                    row.method === 'cash' && row.tendered !== ''
+                        ? row.tendered
+                        : null,
+                reference:
+                    row.method !== 'cash' && row.reference !== ''
+                        ? row.reference
+                        : null,
+            })),
+        },
+        {
+            preserveScroll: true,
+            onStart: () => (processing.value = true),
+            onFinish: () => (processing.value = false),
+            onError: (bag) => {
+                errors.value = bag;
+
+                // Cart and customer errors are hidden behind the dialog.
+                if (
+                    Object.keys(bag).some(
+                        (key) =>
+                            key.startsWith('items.') || key === 'customer_id',
+                    )
+                ) {
+                    dialogOpen.value = false;
+                }
+            },
+            onSuccess: () => {
+                cart.value = [];
+                customer.value = null;
+                dialogOpen.value = false;
+                focusSearch();
+            },
+        },
+    );
+};
+</script>
+
+<template>
+    <Head :title="$t('pos.title')" />
+
+    <div class="flex h-full min-w-0 flex-1 flex-col gap-4 p-4 pb-28 lg:pb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <Heading :title="$t('pos.title')" />
+            <p class="text-sm text-muted-foreground">
+                {{ session.store }} · {{ session.register }}
+            </p>
+        </div>
+
+        <Card v-if="lastSale">
+            <CardHeader>
+                <CardTitle class="text-sm font-medium">
+                    {{ $t('pos.last_sale') }}: {{ lastSale.receipt_number }}
+                </CardTitle>
+            </CardHeader>
+            <CardContent class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <span
+                    >{{ $t('pos.total') }}:
+                    <strong>{{ format(lastSale.total_cents) }}</strong></span
+                >
+                <span
+                    >{{ $t('pos.change') }}:
+                    <strong>{{ format(lastSale.change_cents) }}</strong></span
+                >
+            </CardContent>
+        </Card>
+
+        <div class="grid min-w-0 flex-1 gap-4 lg:grid-cols-3">
+            <div class="min-w-0 space-y-4 lg:col-span-2">
+                <Input
+                    ref="searchInput"
+                    v-model="search"
+                    type="search"
+                    autofocus
+                    autocomplete="off"
+                    :aria-label="$t('pos.search_label')"
+                    :placeholder="$t('pos.search_placeholder')"
+                    @input="onSearchInput"
+                    @keydown.enter.prevent="onEnter"
+                />
+
+                <div
+                    v-if="search.trim() !== '' && results"
+                    class="rounded-md border"
+                >
+                    <p
+                        v-if="results.length === 0"
+                        class="p-3 text-sm text-muted-foreground"
+                    >
+                        {{ $t('pos.no_results') }}
+                    </p>
+                    <ul v-else class="divide-y">
+                        <li
+                            v-for="product in results"
+                            :key="product.id"
+                            class="flex items-center justify-between gap-2 p-2 text-sm"
+                        >
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate font-medium">
+                                    {{ product.name }}
+                                </div>
+                                <div
+                                    class="text-xs break-words text-muted-foreground"
+                                >
+                                    {{ product.barcode ?? product.sku }} ·
+                                    {{ format(product.price_cents) }} ·
+                                    {{ $t('pos.stock') }}:
+                                    {{ product.stock / 1000 }}
+                                </div>
+                            </div>
+                            <Button
+                                type="button"
+                                size="sm"
+                                class="shrink-0"
+                                @click="addToCart(product)"
+                            >
+                                {{ $t('pos.add') }}
+                            </Button>
+                        </li>
+                    </ul>
+                </div>
+
+                <p
+                    v-if="cart.length === 0"
+                    class="rounded-md border p-6 text-center text-sm text-muted-foreground"
+                >
+                    {{ $t('pos.empty_cart') }}
+                </p>
+
+                <ul v-else class="space-y-2">
+                    <li
+                        v-for="(item, index) in cart"
+                        :key="item.product.id"
+                        class="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_auto]"
+                    >
+                        <div class="min-w-0 space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-medium break-words">{{
+                                    item.product.name
+                                }}</span>
+                                <Badge
+                                    v-if="isLowStock(item)"
+                                    variant="destructive"
+                                >
+                                    {{ $t('pos.low_stock') }}
+                                </Badge>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <Input
+                                    v-model="item.quantity"
+                                    type="number"
+                                    min="0"
+                                    :step="quantityStep(item)"
+                                    :aria-label="`${$t('pos.quantity')}: ${item.product.name}`"
+                                    class="w-24"
+                                />
+                                <span class="text-sm text-muted-foreground">
+                                    × {{ format(item.product.price_cents) }}
+                                </span>
+                                <template v-if="canDiscount">
+                                    <Select
+                                        v-model="item.discountType"
+                                        @update:model-value="
+                                            (value) =>
+                                                (item.discountType =
+                                                    value as DiscountType)
+                                        "
+                                    >
+                                        <SelectTrigger
+                                            class="w-16"
+                                            :aria-label="`${$t('pos.discount_type')}: ${item.product.name}`"
+                                        >
+                                            <SelectValue>{{
+                                                item.discountType === 'percent'
+                                                    ? $t('pos.discount_percent')
+                                                    : $t('pos.discount_amount')
+                                            }}</SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="percent">{{
+                                                $t('pos.discount_percent')
+                                            }}</SelectItem>
+                                            <SelectItem value="amount">{{
+                                                $t('pos.discount_amount')
+                                            }}</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <Input
+                                        v-model="item.discountValue"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        :aria-label="`${$t('pos.discount')}: ${item.product.name}`"
+                                        :placeholder="$t('pos.discount')"
+                                        class="w-24"
+                                    />
+                                </template>
+                            </div>
+                            <p
+                                v-for="key in [
+                                    `items.${index}.quantity`,
+                                    `items.${index}.product_id`,
+                                    `items.${index}.discount_value`,
+                                ]"
+                                v-show="errors[key]"
+                                :key="key"
+                                class="text-xs text-red-600"
+                            >
+                                {{ errors[key] }}
+                            </p>
+                        </div>
+                        <div
+                            class="flex items-center justify-between gap-2 sm:flex-col sm:items-end"
+                        >
+                            <span class="text-lg font-semibold">{{
+                                format(lineTotals(item).total)
+                            }}</span>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                :aria-label="
+                                    $t('pos.remove_item', {
+                                        name: item.product.name,
+                                    })
+                                "
+                                @click="removeItem(index)"
+                            >
+                                {{ $t('pos.remove') }}
+                            </Button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="min-w-0 space-y-4">
+                <Card>
+                    <CardHeader>
+                        <CardTitle class="text-sm font-medium">
+                            {{ $t('pos.customer') }}
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent class="space-y-2">
+                        <div
+                            v-if="customer"
+                            class="flex items-center justify-between text-sm"
+                        >
+                            <span class="font-medium">{{ customer.name }}</span>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                @click="customer = null"
+                            >
+                                {{ $t('pos.remove') }}
+                            </Button>
+                        </div>
+                        <template v-else>
+                            <p class="text-sm text-muted-foreground">
+                                {{ $t('pos.no_customer') }}
+                            </p>
+                            <Input
+                                v-model="customerSearch"
+                                type="search"
+                                autocomplete="off"
+                                :aria-label="$t('pos.customer_search')"
+                                :placeholder="$t('pos.customer_search')"
+                                @input="searchCustomers"
+                            />
+                            <ul
+                                v-if="customerSearch.trim() !== ''"
+                                class="divide-y rounded-md border text-sm"
+                            >
+                                <li
+                                    v-for="found in customers ?? []"
+                                    :key="found.id"
+                                >
+                                    <button
+                                        type="button"
+                                        class="w-full p-2 text-left hover:bg-muted"
+                                        @click="selectCustomer(found)"
+                                    >
+                                        {{ found.name }}
+                                    </button>
+                                </li>
+                            </ul>
+                        </template>
+                        <p
+                            v-if="errors.customer_id"
+                            class="text-sm text-red-600"
+                        >
+                            {{ errors.customer_id }}
+                        </p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardContent class="space-y-2 pt-6">
+                        <dl class="grid gap-1 text-sm">
+                            <div class="flex justify-between">
+                                <dt>{{ $t('pos.subtotal') }}</dt>
+                                <dd>{{ format(totals.gross) }}</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt>{{ $t('pos.discount') }}</dt>
+                                <dd>-{{ format(totals.discount) }}</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt>{{ $t('pos.tax') }}</dt>
+                                <dd>{{ format(totals.tax) }}</dd>
+                            </div>
+                            <div
+                                class="flex justify-between text-2xl font-semibold"
+                            >
+                                <dt>{{ $t('pos.total') }}</dt>
+                                <dd>{{ format(totals.total) }}</dd>
+                            </div>
+                        </dl>
+                        <p v-if="errors.items" class="text-sm text-red-600">
+                            {{ errors.items }}
+                        </p>
+                        <Button
+                            type="button"
+                            class="hidden w-full lg:inline-flex"
+                            size="lg"
+                            :disabled="cart.length === 0"
+                            @click="openCharge"
+                        >
+                            {{ $t('pos.charge') }}
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+
+        <!-- Phones and tablets: total and charge button always visible. -->
+        <div
+            class="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background p-3 lg:hidden"
+        >
+            <div class="min-w-0">
+                <div class="text-xs text-muted-foreground">
+                    {{ $t('pos.total') }}
+                </div>
+                <div class="truncate text-2xl font-semibold">
+                    {{ format(totals.total) }}
+                </div>
+            </div>
+            <Button
+                type="button"
+                size="lg"
+                :disabled="cart.length === 0"
+                @click="openCharge"
+            >
+                {{ $t('pos.charge') }}
+            </Button>
+        </div>
+
+        <Dialog v-model:open="dialogOpen">
+            <DialogContent class="max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>{{ $t('pos.payment') }}</DialogTitle>
+                    <DialogDescription>
+                        {{ $t('pos.total') }}: {{ format(totals.total) }}
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div
+                    v-for="(row, index) in payments"
+                    :key="index"
+                    class="grid gap-2 rounded-md border p-3"
+                >
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <div class="grid gap-1">
+                            <Label>{{ $t('pos.method') }}</Label>
+                            <Select
+                                v-model="row.method"
+                                @update:model-value="
+                                    (value) =>
+                                        (row.method = value as PaymentMethod)
+                                "
+                            >
+                                <SelectTrigger class="w-full">
+                                    <SelectValue>{{
+                                        $t(`payment_methods.${row.method}`)
+                                    }}</SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem
+                                        v-for="method in METHODS"
+                                        :key="method"
+                                        :value="method"
+                                    >
+                                        {{ $t(`payment_methods.${method}`) }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div class="grid gap-1">
+                            <Label>{{ $t('pos.amount') }}</Label>
+                            <Input
+                                v-model="row.amount"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                            />
+                        </div>
+                    </div>
+                    <div v-if="row.method === 'cash'" class="grid gap-1">
+                        <Label>{{ $t('pos.tendered') }}</Label>
+                        <Input
+                            v-model="row.tendered"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            :placeholder="row.amount"
+                        />
+                    </div>
+                    <div v-else class="grid gap-1">
+                        <Label>{{ $t('pos.reference') }}</Label>
+                        <Input v-model="row.reference" maxlength="100" />
+                    </div>
+                    <p
+                        v-for="key in [
+                            `payments.${index}.amount`,
+                            `payments.${index}.tendered`,
+                            `payments.${index}.reference`,
+                            `payments.${index}.method`,
+                        ]"
+                        v-show="errors[key]"
+                        :key="key"
+                        class="text-sm text-red-600"
+                    >
+                        {{ errors[key] }}
+                    </p>
+                </div>
+
+                <Button
+                    v-if="payments.length > 0 && payments.length < 3"
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    @click="addPayment"
+                >
+                    {{ $t('pos.add_payment') }}
+                </Button>
+
+                <dl class="grid gap-1 text-sm">
+                    <div class="flex justify-between">
+                        <dt>{{ $t('pos.remaining') }}</dt>
+                        <dd :class="remaining !== 0 ? 'text-red-600' : ''">
+                            {{ format(remaining) }}
+                        </dd>
+                    </div>
+                    <div class="flex justify-between font-semibold">
+                        <dt>{{ $t('pos.change') }}</dt>
+                        <dd>{{ format(totalChange) }}</dd>
+                    </div>
+                </dl>
+
+                <p v-if="errors.payments" class="text-sm text-red-600">
+                    {{ errors.payments }}
+                </p>
+                <p v-if="errors.items" class="text-sm text-red-600">
+                    {{ errors.items }}
+                </p>
+
+                <DialogFooter class="gap-2">
+                    <DialogClose as-child>
+                        <Button type="button" variant="secondary">
+                            {{ $t('common.cancel') }}
+                        </Button>
+                    </DialogClose>
+                    <Button
+                        type="button"
+                        :disabled="processing || remaining !== 0"
+                        @click="confirmSale"
+                    >
+                        {{ $t('pos.confirm_sale') }}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    </div>
+</template>

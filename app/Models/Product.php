@@ -72,4 +72,14 @@ class Product extends Model
             ->where('store_id', $store instanceof Store ? $store->id : $store)
             ->sum('quantity');
     }
+
+    /** Effective price in cents at a store: the store override when set, otherwise the base price. */
+    public function priceAt(Store|string $store): int
+    {
+        $override = $this->storePrices()
+            ->where('store_id', $store instanceof Store ? $store->id : $store)
+            ->value('price_cents');
+
+        return $override !== null ? (int) $override : $this->price_cents;
+    }
 }

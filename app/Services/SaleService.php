@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Product;
+use App\Models\Register;
+use App\Models\RegisterOpening;
+use App\Models\Sale;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class SaleService
+{
+    /**
+     * Registers a completed sale. Money is in cents, quantities in thousandths, rates in basis points.
+     * Prices include tax. Stock is not checked: selling without stock is allowed.
+     *
+     * @param  array<int, array{product_id: string, quantity: int, discount_type: string|null, discount_value: int}>  $items
+     * @param  array<int, array{method: string, amount: int, tendered: int|null, reference: string|null}>  $payments
+     */
+    public function sell(User $user, RegisterOpening $opening, array $items, array $payments, ?string $customerId): Sale
+    {
+        return DB::transaction(function () use ($user, $opening, $items, $payments, $customerId) {
+            $opening = RegisterOpening::query()->whereKey($opening->id)->lockForUpdate()->firstOrFail();
+
+            if ($opening->status !== 'open' || $opening->user_id !== $user->id) {
+                throw ValidationException::withMessages(['items' => __('register_sessions.not_open')]);
+            }
+
+            // Serializes the receipt sequence of this register.
+            $register = Register::query()->withTrashed()->whereKey($opening->register_id)->lockForUpdate()->firstOrFail();
+            $store = $opening->store()->withTrashed()->firstOrFail();
+
+            if ($store->trashed() || ! $store->active || $register->trashed() || ! $register->active || ! $user->canAccessStore($store)) {
+                throw ValidationException::withMessages(['items' => __('register_sessions.store_not_allowed')]);
+            }
+
+            $products = Product::query()
+                ->whereIn('id', array_column($items, 'product_id'))
+                ->where('active', true)
+                ->get()
+                ->keyBy('id');
+
+            $lines = [];
+
+            foreach ($items as $index => $item) {
+                $product = $products->get($item['product_id']);
+
+                if ($product === null) {
+                    throw ValidationException::withMessages(["items.$index.product_id" => __('pos.product_unavailable')]);
+                }
+
+                if ($item['quantity'] <= 0 || $item['discount_value'] < 0) {
+                    throw ValidationException::withMessages(["items.$index.quantity" => __('pos.invalid_amount')]);
+                }
+
+                $unitPrice = $product->priceAt($store);
+                $gross = (int) round($unitPrice * $item['quantity'] / 1000);
+
+                $discount = match ($item['discount_type']) {
+                    'percent' => (int) round($gross * $item['discount_value'] / 10000),
+                    'amount' => $item['discount_value'],
+                    default => 0,
+                };
+
+                if ($discount > $gross) {
+                    throw ValidationException::withMessages(["items.$index.discount_value" => __('pos.discount_too_large')]);
+                }
+
+                $lineTotal = $gross - $discount;
+
+                $lines[] = [
+                    'product' => $product,
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $unitPrice,
+                    'gross' => $gross,
+                    'discount' => $discount,
+                    'tax_rate' => $product->tax_rate,
+                    'tax' => (int) round($lineTotal * $product->tax_rate / (10000 + $product->tax_rate)),
+                    'total' => $lineTotal,
+                ];
+            }
+
+            $total = array_sum(array_column($lines, 'total'));
+
+            if (array_sum(array_column($payments, 'amount')) !== $total) {
+                throw ValidationException::withMessages(['payments' => __('pos.payments_mismatch')]);
+            }
+
+            if (count(array_filter($payments, fn (array $payment) => $payment['method'] === 'cash')) > 1) {
+                throw ValidationException::withMessages(['payments' => __('pos.one_cash_payment')]);
+            }
+
+            foreach ($payments as $payment) {
+                if ($payment['amount'] <= 0) {
+                    throw ValidationException::withMessages(['payments' => __('pos.invalid_amount')]);
+                }
+            }
+
+            $paymentRows = [];
+
+            foreach ($payments as $payment) {
+                $isCash = $payment['method'] === 'cash';
+                $tendered = $isCash ? ($payment['tendered'] ?? $payment['amount']) : null;
+
+                if ($tendered !== null && $tendered < $payment['amount']) {
+                    throw ValidationException::withMessages(['payments' => __('pos.tendered_too_low')]);
+                }
+
+                $paymentRows[] = [
+                    'method' => $payment['method'],
+                    'amount_cents' => $payment['amount'],
+                    'tendered_cents' => $tendered,
+                    'change_cents' => $tendered === null ? 0 : $tendered - $payment['amount'],
+                    'reference' => $payment['reference'],
+                ];
+            }
+
+            $sequence = (int) Sale::query()->where('register_id', $register->id)->max('sequence') + 1;
+
+            $sale = Sale::create([
+                'store_id' => $store->id,
+                'register_id' => $register->id,
+                'user_id' => $user->id,
+                'customer_id' => $customerId,
+                'register_opening_id' => $opening->id,
+                'receipt_number' => Sale::receiptNumber($store, $register, $sequence),
+                'sequence' => $sequence,
+                'sold_at' => now(),
+                'subtotal_cents' => array_sum(array_column($lines, 'gross')),
+                'discount_cents' => array_sum(array_column($lines, 'discount')),
+                'tax_cents' => array_sum(array_column($lines, 'tax')),
+                'total_cents' => $total,
+                'status' => 'completed',
+            ]);
+
+            foreach ($lines as $line) {
+                $sale->items()->create([
+                    'product_id' => $line['product']->id,
+                    'product_name' => $line['product']->name,
+                    'quantity' => $line['quantity'],
+                    'unit_price_cents' => $line['unit_price'],
+                    'discount_cents' => $line['discount'],
+                    'tax_rate' => $line['tax_rate'],
+                    'tax_cents' => $line['tax'],
+                    'line_total_cents' => $line['total'],
+                ]);
+
+                $sale->movements()->create([
+                    'store_id' => $store->id,
+                    'register_id' => $register->id,
+                    'product_id' => $line['product']->id,
+                    'user_id' => $user->id,
+                    'type' => 'sale',
+                    'quantity' => -$line['quantity'],
+                    'occurred_at' => now(),
+                ]);
+            }
+
+            foreach ($paymentRows as $row) {
+                $sale->payments()->create($row);
+            }
+
+            return $sale->load(['items', 'payments']);
+        });
+    }
+}

@@ -141,3 +141,13 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Thin, rounded sidebar scrollbar without arrow buttons; the thumb only shows on hover. */
+[data-sidebar='content'] {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+[data-sidebar='content']:hover {
+    scrollbar-color: var(--sidebar-border) transparent;
+}

@@ -354,7 +354,7 @@ const confirmSale = () => {
                     @keydown.enter.prevent="onEnter"
                 />
 
-                <div class="flex gap-2 overflow-x-auto pb-1">
+                <div class="flex scrollbar-thin gap-2 overflow-x-auto pb-1">
                     <Button
                         type="button"
                         size="sm"
@@ -381,7 +381,7 @@ const confirmSale = () => {
 
                 <div
                     v-if="results.length > 0"
-                    class="grid max-h-[26rem] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4"
+                    class="grid max-h-[26rem] scrollbar-thin grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4"
                 >
                     <button
                         v-for="product in results"

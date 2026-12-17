@@ -142,12 +142,17 @@
     }
 }
 
-/* Thin, rounded sidebar scrollbar without arrow buttons; the thumb only shows on hover. */
-[data-sidebar='content'] {
+/* Thin, rounded scrollbars without arrow buttons (sidebar and .scrollbar-thin); the thumb only shows on hover. */
+[data-sidebar='content'],
+.scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
 }
 
 [data-sidebar='content']:hover {
     scrollbar-color: var(--sidebar-border) transparent;
+}
+
+.scrollbar-thin:hover {
+    scrollbar-color: var(--border) transparent;
 }

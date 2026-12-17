@@ -4,6 +4,9 @@ export type Store = {
     name: string;
     phone: string | null;
     tax_id: string | null;
+    legal_name?: string | null;
+    tax_regime?: string | null;
+    postal_code?: string | null;
     address: string | null;
     locale: string;
     active: boolean;

@@ -47,8 +47,23 @@ class StoreRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
             'tax_id' => ['nullable', 'string', 'max:20'],
+            'legal_name' => ['nullable', 'string', 'max:255'],
+            'tax_regime' => ['nullable', 'regex:/^\d{3}$/'],
+            'postal_code' => ['nullable', 'regex:/^\d{5}$/'],
             'locale' => ['required', Rule::in(SetLocale::locales())],
             'active' => ['required', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'legal_name' => __('cfdi.legal_name'),
+            'tax_regime' => __('cfdi.tax_regime'),
+            'postal_code' => __('cfdi.postal_code'),
         ];
     }
 }

@@ -133,6 +133,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 9. Transfers between stores (two steps). **Done.**
 10. Wholesale price and sale-level discount. **Done.**
 11. Customer credit (store account). **Done.**
+12. Fiscal data for CFDI 4.0 (no stamping yet). **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -226,3 +227,10 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Only users with the new permission `manage credit` (granted to no base role; added by migration) can change a limit. Payments ("abonos") are collected from the customers list by users with `manage customers` and `sell`, in cash at their open register session: they add to the expected cash and are stored in `register_closings.credit_payments_cents`. A payment cannot exceed the balance.
 - A return of a credit sale goes to the customer's balance first (up to the credit not yet returned, `sale_returns.credit_cents`) and only the rest is refunded from the drawer. Cancelling a sale reverses its credit.
 - Reports add credit sales per cashier and customer payments per closing (screen, Excel and PDF). Web only: the sync push rejects the `credit` method. Version 0.11.0.
+
+## Phase 12 decisions (2026-12-17)
+
+- Only the data needed to issue CFDI 4.0 invoices later; no PAC and no stamping yet (that needs choosing a provider and a sandbox account).
+- Products: `sat_product_code` (8 digits), `sat_unit_code` (2–3 characters, e.g. H87, KGM) and `ieps_rate` (basis points, 0–300 %). Prices keep including every tax: the stored VAT (`tax_cents`, `total × rate / (1 + rate)`) stays correct because VAT is charged on the price plus IEPS, and the IEPS of a line can be derived later as `(total − VAT) × ieps / (1 + ieps)`. Sale lines snapshot `ieps_rate` so past sales can be invoiced; no IEPS amount is stored or printed yet.
+- Customers: `legal_name`, `tax_regime` (3 digits), `tax_postal_code` (5 digits) and `cfdi_use` (e.g. G03) next to the existing `tax_id`. Stores: `legal_name`, `tax_regime` and `postal_code` (place of issue). Free text validated by format; the SAT catalogs come with the stamping phase.
+- Web only: the Excel product import/export and the sync pull do not carry these fields yet. Version 0.12.0.

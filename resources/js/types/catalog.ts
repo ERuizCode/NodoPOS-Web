@@ -30,6 +30,9 @@ export type ProductForm = {
     wholesale_price: string | null;
     wholesale_min_quantity: string | null;
     tax_rate: string;
+    sat_product_code: string | null;
+    sat_unit_code: string | null;
+    ieps_rate: string;
     active: boolean;
 };
 
@@ -37,6 +40,10 @@ export type Customer = {
     id: string;
     name: string;
     tax_id: string | null;
+    legal_name: string | null;
+    tax_regime: string | null;
+    tax_postal_code: string | null;
+    cfdi_use: string | null;
     email: string | null;
     phone: string | null;
     address: string | null;

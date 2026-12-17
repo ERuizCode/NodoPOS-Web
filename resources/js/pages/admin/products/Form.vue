@@ -396,6 +396,76 @@ defineOptions({
                     </p>
                 </div>
 
+                <fieldset class="grid gap-4 rounded-md border p-4">
+                    <legend class="px-1 text-sm font-medium">
+                        {{ $t('cfdi.section') }}
+                    </legend>
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div class="grid gap-2">
+                            <Label for="sat_product_code">{{
+                                $t('cfdi.sat_product_code')
+                            }}</Label>
+                            <Input
+                                id="sat_product_code"
+                                name="sat_product_code"
+                                inputmode="numeric"
+                                maxlength="8"
+                                placeholder="50202306"
+                                :default-value="product?.sat_product_code ?? ''"
+                                autocomplete="off"
+                            />
+                            <InputError
+                                class="mt-2"
+                                :message="errors.sat_product_code"
+                            />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="sat_unit_code">{{
+                                $t('cfdi.sat_unit_code')
+                            }}</Label>
+                            <Input
+                                id="sat_unit_code"
+                                name="sat_unit_code"
+                                maxlength="3"
+                                placeholder="H87"
+                                :default-value="product?.sat_unit_code ?? ''"
+                                autocomplete="off"
+                            />
+                            <InputError
+                                class="mt-2"
+                                :message="errors.sat_unit_code"
+                            />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="ieps_rate">{{
+                                $t('cfdi.ieps_rate')
+                            }}</Label>
+                            <div class="relative">
+                                <Input
+                                    id="ieps_rate"
+                                    name="ieps_rate"
+                                    type="text"
+                                    inputmode="decimal"
+                                    class="pr-7"
+                                    :default-value="product?.ieps_rate ?? '0'"
+                                    autocomplete="off"
+                                />
+                                <span
+                                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-sm text-muted-foreground"
+                                >
+                                    %
+                                </span>
+                            </div>
+                            <InputError
+                                class="mt-2"
+                                :message="errors.ieps_rate"
+                            />
+                        </div>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        {{ $t('cfdi.product_help') }}
+                    </p>
+                </fieldset>
                 <div class="grid gap-2">
                     <Label for="description">{{
                         $t('products.description')

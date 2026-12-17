@@ -116,6 +116,45 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
+                <Label for="legal_name">{{ $t('cfdi.legal_name') }}</Label>
+                <Input
+                    id="legal_name"
+                    name="legal_name"
+                    :default-value="store?.legal_name ?? ''"
+                    autocomplete="off"
+                />
+                <InputError class="mt-2" :message="errors.legal_name" />
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="tax_regime">{{ $t('cfdi.tax_regime') }}</Label>
+                    <Input
+                        id="tax_regime"
+                        name="tax_regime"
+                        :default-value="store?.tax_regime ?? ''"
+                        autocomplete="off"
+                        inputmode="numeric"
+                        maxlength="3"
+                        placeholder="601"
+                    />
+                    <InputError class="mt-2" :message="errors.tax_regime" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="postal_code">{{
+                        $t('cfdi.expedition_postal_code')
+                    }}</Label>
+                    <Input
+                        id="postal_code"
+                        name="postal_code"
+                        :default-value="store?.postal_code ?? ''"
+                        autocomplete="off"
+                        inputmode="numeric"
+                        maxlength="5"
+                    />
+                    <InputError class="mt-2" :message="errors.postal_code" />
+                </div>
+            </div>
+            <div class="grid gap-2">
                 <Label for="address">{{ $t('stores.address') }}</Label>
                 <Textarea
                     id="address"

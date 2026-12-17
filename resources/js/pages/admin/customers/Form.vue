@@ -112,6 +112,70 @@ defineOptions({
                 <InputError class="mt-2" :message="errors.address" />
             </div>
 
+            <fieldset class="grid gap-4 rounded-md border p-4">
+                <legend class="px-1 text-sm font-medium">
+                    {{ $t('cfdi.section') }}
+                </legend>
+                <p class="text-xs text-muted-foreground">
+                    {{ $t('cfdi.customer_help') }}
+                </p>
+                <div class="grid gap-2">
+                    <Label for="legal_name">{{ $t('cfdi.legal_name') }}</Label>
+                    <Input
+                        id="legal_name"
+                        name="legal_name"
+                        :default-value="customer?.legal_name ?? ''"
+                        autocomplete="off"
+                    />
+                    <InputError class="mt-2" :message="errors.legal_name" />
+                </div>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div class="grid gap-2">
+                        <Label for="tax_regime">{{
+                            $t('cfdi.tax_regime')
+                        }}</Label>
+                        <Input
+                            id="tax_regime"
+                            name="tax_regime"
+                            :default-value="customer?.tax_regime ?? ''"
+                            autocomplete="off"
+                            inputmode="numeric"
+                            maxlength="3"
+                            placeholder="616"
+                        />
+                        <InputError class="mt-2" :message="errors.tax_regime" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="tax_postal_code">{{
+                            $t('cfdi.postal_code')
+                        }}</Label>
+                        <Input
+                            id="tax_postal_code"
+                            name="tax_postal_code"
+                            :default-value="customer?.tax_postal_code ?? ''"
+                            autocomplete="off"
+                            inputmode="numeric"
+                            maxlength="5"
+                        />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.tax_postal_code"
+                        />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cfdi_use">{{ $t('cfdi.cfdi_use') }}</Label>
+                        <Input
+                            id="cfdi_use"
+                            name="cfdi_use"
+                            :default-value="customer?.cfdi_use ?? ''"
+                            autocomplete="off"
+                            maxlength="4"
+                            placeholder="G03"
+                        />
+                        <InputError class="mt-2" :message="errors.cfdi_use" />
+                    </div>
+                </div>
+            </fieldset>
             <div class="grid gap-2">
                 <Label for="notes">{{ $t('customers.notes') }}</Label>
                 <Textarea

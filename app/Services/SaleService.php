@@ -78,6 +78,7 @@ class SaleService
                     'gross' => $gross,
                     'discount' => $discount,
                     'tax_rate' => $product->tax_rate,
+                    'ieps_rate' => $product->ieps_rate,
                 ];
             }
 
@@ -161,6 +162,7 @@ class SaleService
                     'unit_price_cents' => $line['unit_price'],
                     'discount_cents' => $line['discount'],
                     'tax_rate' => $line['tax_rate'],
+                    'ieps_rate' => $line['ieps_rate'],
                     'tax_cents' => $line['tax'],
                     'line_total_cents' => $line['total'],
                 ]);

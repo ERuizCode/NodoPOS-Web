@@ -46,6 +46,9 @@ class ProductRequest extends FormRequest
             ...Arr::except(self::sharedRules(), ['barcode', 'sku']),
             'wholesale_price' => ['nullable', 'required_with:wholesale_min_quantity', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'wholesale_min_quantity' => ['nullable', 'required_with:wholesale_price', 'decimal:0,3', 'gt:0', 'max:999999'],
+            'sat_product_code' => ['nullable', 'regex:/^\d{8}$/'],
+            'sat_unit_code' => ['nullable', 'regex:/^[A-Z0-9]{2,3}$/'],
+            'ieps_rate' => ['nullable', 'decimal:0,2', 'min:0', 'max:300'],
             'store_prices' => ['sometimes', 'array'],
             'store_prices.*.store_id' => [
                 'required',
@@ -65,6 +68,9 @@ class ProductRequest extends FormRequest
         return [
             'wholesale_price' => __('products.wholesale_price'),
             'wholesale_min_quantity' => __('products.wholesale_min_quantity'),
+            'sat_product_code' => __('cfdi.sat_product_code'),
+            'sat_unit_code' => __('cfdi.sat_unit_code'),
+            'ieps_rate' => __('cfdi.ieps_rate'),
         ];
     }
 
@@ -116,6 +122,10 @@ class ProductRequest extends FormRequest
             unset($attributes['wholesale_price']);
         }
         $attributes['tax_rate'] = (int) round((float) $taxRate * 100);
+
+        if (array_key_exists('ieps_rate', $attributes)) {
+            $attributes['ieps_rate'] = (int) round((float) $attributes['ieps_rate'] * 100);
+        }
 
         return $attributes;
     }

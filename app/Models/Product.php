@@ -26,13 +26,16 @@ use Illuminate\Support\Carbon;
  * @property int|null $wholesale_price_cents
  * @property int|null $wholesale_min_quantity
  * @property int $tax_rate Basis points (1600 = 16 %).
+ * @property string|null $sat_product_code
+ * @property string|null $sat_unit_code
+ * @property int $ieps_rate Basis points, included in the price.
  * @property bool $active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  * @property int $change_number
  */
-#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'wholesale_price_cents', 'wholesale_min_quantity', 'tax_rate', 'active'])]
+#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'wholesale_price_cents', 'wholesale_min_quantity', 'tax_rate', 'sat_product_code', 'sat_unit_code', 'ieps_rate', 'active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -47,6 +50,7 @@ class Product extends Model
             'wholesale_price_cents' => 'integer',
             'wholesale_min_quantity' => 'integer',
             'tax_rate' => 'integer',
+            'ieps_rate' => 'integer',
             'active' => 'boolean',
         ];
     }

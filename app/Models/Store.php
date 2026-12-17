@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property int $change_number
  */
-#[Fillable(['code', 'name', 'address', 'phone', 'tax_id', 'locale', 'active'])]
+#[Fillable(['code', 'name', 'address', 'phone', 'tax_id', 'legal_name', 'tax_regime', 'postal_code', 'locale', 'active'])]
 class Store extends Model
 {
     /** @use HasFactory<StoreFactory> */

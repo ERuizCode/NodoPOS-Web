@@ -70,7 +70,7 @@ class CustomerController extends Controller
 
         return Inertia::render('admin/customers/Form', [
             'customer' => [
-                ...$customer->only(['id', 'name', 'tax_id', 'email', 'phone', 'address', 'notes']),
+                ...$customer->only(['id', 'name', 'tax_id', 'legal_name', 'tax_regime', 'tax_postal_code', 'cfdi_use', 'email', 'phone', 'address', 'notes']),
                 'credit_limit' => number_format($customer->credit_limit_cents / 100, 2, '.', ''),
             ],
             'canManageCredit' => $request->user()->can('manage credit'),

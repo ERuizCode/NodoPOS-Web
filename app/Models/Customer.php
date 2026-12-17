@@ -26,7 +26,7 @@ use Illuminate\Support\Carbon;
  * @property int $change_number
  * @property int $credit_limit_cents
  */
-#[Fillable(['name', 'tax_id', 'email', 'phone', 'address', 'notes', 'credit_limit_cents'])]
+#[Fillable(['name', 'tax_id', 'legal_name', 'tax_regime', 'tax_postal_code', 'cfdi_use', 'email', 'phone', 'address', 'notes', 'credit_limit_cents'])]
 class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */

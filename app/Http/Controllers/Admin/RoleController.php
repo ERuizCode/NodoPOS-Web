@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoleRequest;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -37,9 +39,9 @@ class RoleController extends Controller
                 'label' => $this->label($role->name),
                 'is_base' => $this->isBase($role->name),
                 'users_count' => $role->users_count,
-                'permissions_count' => $role->name === 'admin' ? $allPermissions : $role->permissions_count,
-                'can_edit' => $role->name !== 'admin' && $actor->can('update', $role),
-                'can_delete' => $role->name !== 'admin' && $actor->can('delete', $role),
+                'permissions_count' => $role->name === User::ADMIN_ROLE ? $allPermissions : $role->permissions_count,
+                'can_edit' => $role->name !== User::ADMIN_ROLE && $actor->can('update', $role),
+                'can_delete' => $role->name !== User::ADMIN_ROLE && $actor->can('delete', $role),
             ]);
 
         return Inertia::render('admin/roles/Index', [
@@ -59,8 +61,10 @@ class RoleController extends Controller
     {
         $data = $request->validated();
 
-        Role::create(['name' => $data['name'], 'guard_name' => 'web'])
-            ->syncPermissions($data['permissions'] ?? []);
+        DB::transaction(function () use ($data) {
+            Role::create(['name' => $data['name'], 'guard_name' => 'web'])
+                ->syncPermissions($data['permissions'] ?? []);
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('roles.created')]);
 
@@ -70,7 +74,7 @@ class RoleController extends Controller
     public function edit(Role $role): Response
     {
         // Gate::before lets admins bypass the policy, so the admin role is blocked explicitly.
-        abort_if($role->name === 'admin', 403);
+        abort_if($role->name === User::ADMIN_ROLE, 403);
         Gate::authorize('update', $role);
 
         return Inertia::render('admin/roles/Form', $this->formProps($role));
@@ -80,11 +84,13 @@ class RoleController extends Controller
     {
         $data = $request->validated();
 
-        if (! $this->isBase($role->name)) {
-            $role->update(['name' => $data['name']]);
-        }
+        DB::transaction(function () use ($data, $role) {
+            if (! $this->isBase($role->name)) {
+                $role->update(['name' => $data['name']]);
+            }
 
-        $role->syncPermissions($data['permissions'] ?? []);
+            $role->syncPermissions($data['permissions'] ?? []);
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('roles.updated')]);
 
@@ -93,7 +99,7 @@ class RoleController extends Controller
 
     public function destroy(Role $role): RedirectResponse
     {
-        abort_if($role->name === 'admin', 403);
+        abort_if($role->name === User::ADMIN_ROLE, 403);
         Gate::authorize('delete', $role);
 
         if ($role->users()->exists()) {

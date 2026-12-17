@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Role;
+use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -22,7 +23,7 @@ class RoleRequest extends FormRequest
 
         // Gate::before lets admins bypass the policy, so the admin role is blocked here too.
         return $role instanceof Role
-            ? $role->name !== 'admin' && $this->user()->can('update', $role)
+            ? $role->name !== User::ADMIN_ROLE && $this->user()->can('update', $role)
             : $this->user()->can('create', Role::class);
     }
 
@@ -64,7 +65,7 @@ class RoleRequest extends FormRequest
                 $requested = array_filter((array) $this->input('permissions', []), 'is_string');
 
                 // Non-admins cannot grant permissions they do not have themselves.
-                if (! $actor->hasRole('admin') && array_diff($requested, $actor->getAllPermissions()->pluck('name')->all()) !== []) {
+                if (! $actor->hasRole(User::ADMIN_ROLE) && array_diff($requested, $actor->getAllPermissions()->pluck('name')->all()) !== []) {
                     $validator->errors()->add('permissions', __('roles.cannot_grant_permission'));
                 }
 

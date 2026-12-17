@@ -42,6 +42,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, HasUuids, Notifiable, SoftDeletes, Syncable;
 
+    public const ADMIN_ROLE = 'admin';
+
     /**
      * Get the attributes that should be cast.
      *

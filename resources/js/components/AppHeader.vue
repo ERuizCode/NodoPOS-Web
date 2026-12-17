@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Folder, Info, LayoutGrid, Menu, Search } from '@lucide/vue';
+import { Folder, Info, LayoutGrid, Menu } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
@@ -198,17 +198,6 @@ const isExternal = (href: NavItem['href']) => /^https?:\/\//.test(toUrl(href));
 
                 <div class="ml-auto flex items-center space-x-2">
                     <div class="relative flex items-center space-x-1">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            class="group h-9 w-9 cursor-pointer"
-                            :aria-label="$t('nav.search')"
-                        >
-                            <Search
-                                class="size-5 opacity-80 group-hover:opacity-100"
-                            />
-                        </Button>
-
                         <div class="hidden space-x-1 lg:flex">
                             <template
                                 v-for="item in rightNavItems"
@@ -259,6 +248,7 @@ const isExternal = (href: NavItem['href']) => /^https?:\/\//.test(toUrl(href));
                                 variant="ghost"
                                 size="icon"
                                 class="relative size-10 w-auto rounded-full p-1 focus-within:ring-2 focus-within:ring-primary"
+                                :aria-label="$t('nav.user_menu')"
                             >
                                 <Avatar
                                     class="size-8 overflow-hidden rounded-full"

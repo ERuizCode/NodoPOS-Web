@@ -688,7 +688,9 @@ const confirmSale = () => {
                 >
                     <div class="grid gap-2 sm:grid-cols-2">
                         <div class="grid gap-1">
-                            <Label>{{ $t('pos.method') }}</Label>
+                            <Label :for="`payment-method-${index}`">{{
+                                $t('pos.method')
+                            }}</Label>
                             <Select
                                 v-model="row.method"
                                 @update:model-value="
@@ -696,7 +698,11 @@ const confirmSale = () => {
                                         (row.method = value as PaymentMethod)
                                 "
                             >
-                                <SelectTrigger class="w-full">
+                                <SelectTrigger
+                                    :id="`payment-method-${index}`"
+                                    class="w-full"
+                                    :aria-label="$t('pos.method')"
+                                >
                                     <SelectValue>{{
                                         $t(`payment_methods.${row.method}`)
                                     }}</SelectValue>
@@ -713,8 +719,11 @@ const confirmSale = () => {
                             </Select>
                         </div>
                         <div class="grid gap-1">
-                            <Label>{{ $t('pos.amount') }}</Label>
+                            <Label :for="`payment-amount-${index}`">{{
+                                $t('pos.amount')
+                            }}</Label>
                             <Input
+                                :id="`payment-amount-${index}`"
                                 v-model="row.amount"
                                 type="number"
                                 min="0"
@@ -723,8 +732,11 @@ const confirmSale = () => {
                         </div>
                     </div>
                     <div v-if="row.method === 'cash'" class="grid gap-1">
-                        <Label>{{ $t('pos.tendered') }}</Label>
+                        <Label :for="`payment-tendered-${index}`">{{
+                            $t('pos.tendered')
+                        }}</Label>
                         <Input
+                            :id="`payment-tendered-${index}`"
                             v-model="row.tendered"
                             type="number"
                             min="0"
@@ -733,8 +745,14 @@ const confirmSale = () => {
                         />
                     </div>
                     <div v-else class="grid gap-1">
-                        <Label>{{ $t('pos.reference') }}</Label>
-                        <Input v-model="row.reference" maxlength="100" />
+                        <Label :for="`payment-reference-${index}`">{{
+                            $t('pos.reference')
+                        }}</Label>
+                        <Input
+                            :id="`payment-reference-${index}`"
+                            v-model="row.reference"
+                            maxlength="100"
+                        />
                     </div>
                     <p
                         v-for="key in [

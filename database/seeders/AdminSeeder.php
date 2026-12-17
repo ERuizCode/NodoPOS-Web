@@ -36,7 +36,7 @@ class AdminSeeder extends Seeder
         $store = Store::where('code', 'T01')->first()
             ?? throw new RuntimeException('Run StoreSeeder before AdminSeeder (store T01 is missing).');
 
-        $admin->assignRole('admin');
+        $admin->assignRole(User::ADMIN_ROLE);
 
         // Keeps stores assigned later; only marks a change if one was actually attached.
         if ($admin->stores()->syncWithoutDetaching([$store->id])['attached']) {

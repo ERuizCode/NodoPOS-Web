@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         // Only exception to "never check by role name" (see the specification): admin can do everything.
-        Gate::before(fn ($user) => $user instanceof User && $user->hasRole('admin') ? true : null);
+        Gate::before(fn ($user) => $user instanceof User && $user->hasRole(User::ADMIN_ROLE) ? true : null);
 
         // Fixed keys in *_type (not class names): they travel to the desktop and must not break when classes move.
         Relation::enforceMorphMap([

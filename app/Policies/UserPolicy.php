@@ -19,7 +19,7 @@ class UserPolicy
     public function update(User $actor, User $target): bool
     {
         return $actor->can('manage users')
-            && (! $target->hasRole('admin') || $actor->hasRole('admin'))
+            && (! $target->hasRole(User::ADMIN_ROLE) || $actor->hasRole(User::ADMIN_ROLE))
             && ! $this->isAbove($actor, $target);
     }
 
@@ -27,7 +27,7 @@ class UserPolicy
     {
         return $actor->can('manage users')
             && $actor->id !== $target->id
-            && (! $target->hasRole('admin') || $actor->hasRole('admin'))
+            && (! $target->hasRole(User::ADMIN_ROLE) || $actor->hasRole(User::ADMIN_ROLE))
             && ! $this->isAbove($actor, $target);
     }
 
@@ -36,7 +36,7 @@ class UserPolicy
      */
     private function isAbove(User $actor, User $target): bool
     {
-        return ! $actor->hasRole('admin')
+        return ! $actor->hasRole(User::ADMIN_ROLE)
             && $target->getAllPermissions()->pluck('name')->diff($actor->getAllPermissions()->pluck('name'))->isNotEmpty();
     }
 }

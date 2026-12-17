@@ -366,7 +366,7 @@ class SyncPushService
     {
         $this->users[$userId] ??= User::query()->withTrashed()->whereKey($userId)
             ->where(fn ($q) => $q->whereHas('stores', fn ($s) => $s->whereKey($this->register->store_id))
-                ->orWhereHas('roles', fn ($roles) => $roles->where('name', 'admin')))
+                ->orWhereHas('roles', fn ($roles) => $roles->where('name', User::ADMIN_ROLE)))
             ->exists();
 
         if (! $this->users[$userId]) {

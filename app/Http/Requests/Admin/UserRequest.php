@@ -110,7 +110,7 @@ class UserRequest extends FormRequest
                 $newActive = $this->boolean('active');
 
                 // Non-admins can only assign roles whose permissions are all within their own.
-                if (! $actor->hasRole('admin') && $requestedRoles !== []) {
+                if (! $actor->hasRole(User::ADMIN_ROLE) && $requestedRoles !== []) {
                     $own = $actor->getAllPermissions()->pluck('name');
                     $higher = Role::with('permissions')->whereIn('name', $requestedRoles)->get()
                         ->contains(fn (Role $role) => $role->permissions->pluck('name')->diff($own)->isNotEmpty());
@@ -121,7 +121,7 @@ class UserRequest extends FormRequest
                 }
 
                 if (! $target instanceof User) {
-                    if (in_array('admin', $requestedRoles, true) && ! $actor->hasRole('admin')) {
+                    if (in_array(User::ADMIN_ROLE, $requestedRoles, true) && ! $actor->hasRole(User::ADMIN_ROLE)) {
                         $validator->errors()->add('roles', __('users.only_admin_grants_admin'));
                     }
 
@@ -145,15 +145,15 @@ class UserRequest extends FormRequest
                     }
                 }
 
-                $wasAdmin = in_array('admin', $currentRoles, true);
-                $isAdmin = in_array('admin', $requestedRoles, true);
+                $wasAdmin = in_array(User::ADMIN_ROLE, $currentRoles, true);
+                $isAdmin = in_array(User::ADMIN_ROLE, $requestedRoles, true);
 
-                if ($wasAdmin !== $isAdmin && ! $actor->hasRole('admin')) {
+                if ($wasAdmin !== $isAdmin && ! $actor->hasRole(User::ADMIN_ROLE)) {
                     $validator->errors()->add('roles', __('users.only_admin_grants_admin'));
                 }
 
                 if ($wasAdmin && $target->active && (! $isAdmin || ! $newActive)) {
-                    $anotherActiveAdmin = User::role('admin')
+                    $anotherActiveAdmin = User::role(User::ADMIN_ROLE)
                         ->where('active', true)
                         ->whereKeyNot($target->id)
                         ->exists();

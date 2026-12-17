@@ -46,7 +46,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
                 'can' => $user instanceof User
-                    ? ($user->hasRole('admin') ? Permission::pluck('name')->all() : $user->getAllPermissions()->pluck('name')->all())
+                    ? ($user->hasRole(User::ADMIN_ROLE) ? Permission::pluck('name')->all() : $user->getAllPermissions()->pluck('name')->all())
                     : [],
             ],
             // shortcut: runs one aggregate query on every Inertia request, cache it if it gets slow.

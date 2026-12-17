@@ -177,7 +177,7 @@ class SyncPullService
             $names = $roleNames[$user->id] ?? [];
             $isAssigned = in_array($user->id, $assigned, true);
             // Deleted or out-of-scope users only travel as a removal marker, so the register drops their PIN hash.
-            if ($user->deleted_at !== null || (! $isAssigned && ! in_array('admin', $names, true))) {
+            if ($user->deleted_at !== null || (! $isAssigned && ! in_array(User::ADMIN_ROLE, $names, true))) {
                 return ['id' => $user->id, 'change_number' => (int) $user->change_number, 'removed' => true];
             }
 

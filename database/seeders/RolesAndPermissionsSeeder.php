@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -22,7 +23,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
     /** Base roles and their permissions (admin can do everything via Gate::before). */
     public const ROLES = [
-        'admin' => [],
+        User::ADMIN_ROLE => [],
         'cashier' => ['sell', 'reprint receipts', 'open register', 'close register', 'manage customers', 'view inventory'],
         'warehouse' => ['manage products', 'view inventory', 'record stock entries', 'adjust inventory'],
     ];

@@ -17,7 +17,7 @@ use Inertia\Response;
 
 class UserController extends Controller
 {
-    private const BASE_ROLES = ['admin', 'cashier', 'warehouse'];
+    private const BASE_ROLES = [User::ADMIN_ROLE, 'cashier', 'warehouse'];
 
     public function index(Request $request): Response
     {
@@ -97,7 +97,7 @@ class UserController extends Controller
             abort(403);
         }
 
-        if ($user->hasRole('admin') && $user->active && ! User::role('admin')
+        if ($user->hasRole(User::ADMIN_ROLE) && $user->active && ! User::role(User::ADMIN_ROLE)
             ->where('active', true)
             ->whereKeyNot($user->id)
             ->exists()) {
@@ -139,7 +139,7 @@ class UserController extends Controller
             'stores' => Store::query()->orderBy('code')->get(['id', 'code', 'name']),
             'locales' => SetLocale::locales(),
             'isSelf' => $user !== null && $user->is($actor),
-            'actorIsAdmin' => $actor->hasRole('admin'),
+            'actorIsAdmin' => $actor->hasRole(User::ADMIN_ROLE),
         ];
     }
 

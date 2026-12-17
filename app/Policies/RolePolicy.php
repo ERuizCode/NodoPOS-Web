@@ -19,12 +19,12 @@ class RolePolicy
 
     public function update(User $user, Role $role): bool
     {
-        return $user->can('manage roles') && $role->name !== 'admin' && ! $this->isAboveOrOwn($user, $role);
+        return $user->can('manage roles') && $role->name !== User::ADMIN_ROLE && ! $this->isAboveOrOwn($user, $role);
     }
 
     public function delete(User $user, Role $role): bool
     {
-        return $user->can('manage roles') && $role->name !== 'admin' && ! $this->isAboveOrOwn($user, $role);
+        return $user->can('manage roles') && $role->name !== User::ADMIN_ROLE && ! $this->isAboveOrOwn($user, $role);
     }
 
     /**
@@ -32,7 +32,7 @@ class RolePolicy
      */
     private function isAboveOrOwn(User $user, Role $role): bool
     {
-        if ($user->hasRole('admin')) {
+        if ($user->hasRole(User::ADMIN_ROLE)) {
             return false;
         }
 

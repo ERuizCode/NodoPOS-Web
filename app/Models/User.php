@@ -6,6 +6,7 @@ use App\Models\Concerns\Syncable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -58,6 +59,35 @@ class User extends Authenticatable
     public function stores(): BelongsToMany
     {
         return $this->belongsToMany(Store::class)->withTimestamps();
+    }
+
+    // Whoever manages stores (admin through Gate::before) sees every store; the rest only their assigned ones.
+    public function canAccessAllStores(): bool
+    {
+        return $this->can('manage stores');
+    }
+
+    public function canAccessStore(Store|string $store): bool
+    {
+        if ($this->canAccessAllStores()) {
+            return true;
+        }
+
+        $storeId = $store instanceof Store ? $store->id : $store;
+
+        return $this->stores()->whereKey($storeId)->exists();
+    }
+
+    /**
+     * Active and trashed stores are not filtered here; callers do that.
+     *
+     * @return Builder<Store>
+     */
+    public function accessibleStores(): Builder
+    {
+        return $this->canAccessAllStores()
+            ? Store::query()
+            : Store::query()->whereIn('id', $this->stores()->select('stores.id'));
     }
 
     /**

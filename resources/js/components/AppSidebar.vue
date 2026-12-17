@@ -12,6 +12,7 @@ import {
     Truck,
     UserCog,
     Users,
+    Wallet,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
@@ -22,6 +23,7 @@ import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController'
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
+import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -43,6 +45,12 @@ const mainNavItems: NavItem[] = [
         title: 'nav.dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'register_sessions.title',
+        href: RegisterSessionController.show(),
+        icon: Wallet,
+        permission: ['open register', 'close register'],
     },
     {
         title: 'nav.categories',
@@ -99,7 +107,10 @@ const page = usePage();
 const visibleMainNavItems = computed(() =>
     mainNavItems.filter(
         (item) =>
-            !item.permission || page.props.auth.can.includes(item.permission),
+            !item.permission ||
+            [item.permission]
+                .flat()
+                .some((permission) => page.props.auth.can.includes(permission)),
     ),
 );
 

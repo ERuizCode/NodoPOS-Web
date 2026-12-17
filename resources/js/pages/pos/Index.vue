@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { ImageOff } from '@lucide/vue';
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
@@ -34,6 +34,7 @@ import type {
     LastSale,
     PaymentMethod,
     PaymentRow,
+    PosCategory,
     PosCustomer,
     PosProduct,
     PosSession,
@@ -47,7 +48,8 @@ defineOptions({
 
 const props = defineProps<{
     session: PosSession;
-    results?: PosProduct[];
+    results: PosProduct[];
+    categories: PosCategory[];
     customers?: PosCustomer[];
     canDiscount: boolean;
     lastSale: LastSale | null;
@@ -62,6 +64,7 @@ const WHOLE_UNITS = ['piece', 'box'];
 
 const searchInput = ref<InstanceType<typeof Input> | null>(null);
 const search = ref('');
+const category = ref('');
 const cart = ref<CartItem[]>([]);
 const customer = ref<PosCustomer | null>(null);
 const customerSearch = ref('');
@@ -76,8 +79,18 @@ const focusSearch = () =>
     );
 
 onMounted(() => {
-    // Results are not part of the initial page load: restore them when the URL carries a search.
-    const initial = new URLSearchParams(window.location.search).get('search');
+    // The initial list comes from the server: only reload it when the URL carries a search.
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('search');
+    const initialCategory = params.get('category');
+
+    // A category that no longer exists (deleted or emptied) falls back to all.
+    if (
+        initialCategory &&
+        props.categories.some((item) => item.id === initialCategory)
+    ) {
+        category.value = initialCategory;
+    }
 
     if (initial) {
         search.value = initial;
@@ -89,13 +102,34 @@ onMounted(() => {
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
-const runSearch = (onDone?: () => void) => {
+const runSearch = (onDone?: () => void, allCategories = false) => {
     router.reload({
-        only: ['results'],
-        data: { search: search.value.trim() },
+        only: ['results', 'categories'],
+        data: {
+            search: search.value.trim(),
+            category: allCategories ? '' : category.value,
+        },
         onSuccess: onDone,
     });
 };
+
+const selectCategory = (id: string) => {
+    category.value = id;
+    runSearch();
+};
+
+// A category can vanish (deleted or emptied elsewhere) after a reload: fall back to all.
+watch(
+    () => props.categories,
+    (list) => {
+        if (
+            category.value !== '' &&
+            !list.some((item) => item.id === category.value)
+        ) {
+            category.value = '';
+        }
+    },
+);
 
 const onSearchInput = () => {
     clearTimeout(searchTimer);
@@ -115,15 +149,16 @@ const onEnter = () => {
         return;
     }
 
+    // The scanned product may sit outside the selected category, so look in all of them.
     runSearch(() => {
-        const exact = (props.results ?? []).filter((product) =>
-            isExact(product, code),
-        );
+        const exact = props.results.filter((product) => isExact(product, code));
 
         if (exact.length === 1) {
             addToCart(exact[0]);
+        } else {
+            runSearch();
         }
-    });
+    }, true);
 };
 
 const addToCart = (product: PosProduct) => {
@@ -319,62 +354,90 @@ const confirmSale = () => {
                     @keydown.enter.prevent="onEnter"
                 />
 
-                <div
-                    v-if="search.trim() !== '' && results"
-                    class="rounded-md border"
-                >
-                    <p
-                        v-if="results.length === 0"
-                        class="p-3 text-sm text-muted-foreground"
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                    <Button
+                        type="button"
+                        size="sm"
+                        class="shrink-0"
+                        :variant="category === '' ? 'default' : 'outline'"
+                        :aria-pressed="category === ''"
+                        @click="selectCategory('')"
                     >
-                        {{ $t('pos.no_results') }}
-                    </p>
-                    <ul v-else class="divide-y">
-                        <li
-                            v-for="product in results"
-                            :key="product.id"
-                            class="flex items-center justify-between gap-2 p-2 text-sm"
-                        >
-                            <div class="flex min-w-0 flex-1 items-center gap-2">
-                                <img
-                                    v-if="product.image_url"
-                                    :src="product.image_url"
-                                    :alt="product.name"
-                                    loading="lazy"
-                                    class="size-10 shrink-0 rounded object-cover"
-                                />
-                                <div
-                                    v-else
-                                    class="flex size-10 shrink-0 items-center justify-center rounded bg-muted text-muted-foreground"
-                                    aria-hidden="true"
-                                >
-                                    <ImageOff class="size-5" />
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <div class="truncate font-medium">
-                                        {{ product.name }}
-                                    </div>
-                                    <div
-                                        class="text-xs break-words text-muted-foreground"
-                                    >
-                                        {{ product.barcode ?? product.sku }} ·
-                                        {{ format(product.price_cents) }} ·
-                                        {{ $t('pos.stock') }}:
-                                        {{ product.stock / 1000 }}
-                                    </div>
-                                </div>
-                            </div>
-                            <Button
-                                type="button"
-                                size="sm"
-                                class="shrink-0"
-                                @click="addToCart(product)"
-                            >
-                                {{ $t('pos.add') }}
-                            </Button>
-                        </li>
-                    </ul>
+                        {{ $t('pos.all_categories') }}
+                    </Button>
+                    <Button
+                        v-for="item in categories"
+                        :key="item.id"
+                        type="button"
+                        size="sm"
+                        class="shrink-0"
+                        :variant="category === item.id ? 'default' : 'outline'"
+                        :aria-pressed="category === item.id"
+                        @click="selectCategory(item.id)"
+                    >
+                        {{ item.name }}
+                    </Button>
                 </div>
+
+                <div
+                    v-if="results.length > 0"
+                    class="grid max-h-[26rem] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4"
+                >
+                    <button
+                        v-for="product in results"
+                        :key="product.id"
+                        type="button"
+                        class="flex flex-col overflow-hidden rounded-md border text-left transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        :aria-label="
+                            $t('pos.add_product', {
+                                name: product.name,
+                                price: format(product.price_cents),
+                                stock: String(product.stock / 1000),
+                            })
+                        "
+                        @click="addToCart(product)"
+                    >
+                        <img
+                            v-if="product.image_url"
+                            :src="product.image_url"
+                            :alt="product.name"
+                            loading="lazy"
+                            class="aspect-square w-full object-cover"
+                        />
+                        <div
+                            v-else
+                            class="flex aspect-square w-full items-center justify-center bg-muted text-muted-foreground"
+                            aria-hidden="true"
+                        >
+                            <ImageOff class="size-6" />
+                        </div>
+                        <div class="min-w-0 space-y-1 p-2 text-sm">
+                            <div class="line-clamp-2 font-medium">
+                                {{ product.name }}
+                            </div>
+                            <div class="font-semibold">
+                                {{ format(product.price_cents) }}
+                            </div>
+                            <div
+                                class="text-xs"
+                                :class="
+                                    product.stock <= 0
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground'
+                                "
+                            >
+                                {{ $t('pos.stock') }}:
+                                {{ product.stock / 1000 }}
+                            </div>
+                        </div>
+                    </button>
+                </div>
+                <p
+                    v-else-if="search.trim() !== ''"
+                    class="rounded-md border p-3 text-sm text-muted-foreground"
+                >
+                    {{ $t('pos.no_results') }}
+                </p>
 
                 <p
                     v-if="cart.length === 0"

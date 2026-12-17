@@ -46,6 +46,11 @@ export type PosProduct = {
     image_url: string | null;
 };
 
+export type PosCategory = {
+    id: string;
+    name: string;
+};
+
 export type PosCustomer = {
     id: string;
     name: string;

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductStore;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Services\SaleService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -115,7 +117,152 @@ class PosTest extends TestCase
                 ->where('results.0.stock', 5000)));
 
         $this->actingAs($user)->get(route('pos.index'))
-            ->assertInertia(fn (Assert $page) => $page->component('pos/Index')->missing('results')->where('canDiscount', false));
+            ->assertInertia(fn (Assert $page) => $page->component('pos/Index')
+                ->where('results.0.id', $product->id)
+                ->where('canDiscount', false));
+    }
+
+    public function test_grid_lists_active_products_by_name_with_store_price_and_stock(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $otherStore = Store::factory()->create(['code' => 'T02']);
+
+        $product = $this->product(['name' => 'AAA overridden', 'price_cents' => 1000]);
+        ProductStore::create(['product_id' => $product->id, 'store_id' => $this->store->id, 'price_cents' => 2500]);
+        $product->movements()->create([
+            'store_id' => $this->store->id, 'type' => 'receipt', 'quantity' => 5000, 'occurred_at' => now(),
+        ]);
+        $product->movements()->create([
+            'store_id' => $otherStore->id, 'type' => 'receipt', 'quantity' => 7000, 'occurred_at' => now(),
+        ]);
+
+        $this->product(['name' => 'Inactive', 'active' => false]);
+        $this->product(['name' => 'Trashed'])->delete();
+        foreach (range(1, 61) as $i) {
+            $this->product(['name' => sprintf('Product %02d', $i)]);
+        }
+
+        DB::enableQueryLog();
+        $response = $this->actingAs($user)->get(route('pos.index'));
+        $queries = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('pos/Index')
+            ->count('results', 60)
+            ->where('results.0.id', $product->id)
+            ->where('results.0.price_cents', 2500)
+            ->where('results.0.stock', 5000));
+
+        $this->assertLessThan(15, $queries);
+    }
+
+    public function test_grid_lists_exactly_the_active_products_by_name(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $water = $this->product(['name' => 'Water']);
+        $bread = $this->product(['name' => 'Bread']);
+        $this->product(['name' => 'Candy', 'active' => false]);
+        $this->product(['name' => 'Gone'])->delete();
+
+        $this->actingAs($user)->get(route('pos.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->count('results', 2)
+                ->where('results.0.id', $bread->id)
+                ->where('results.1.id', $water->id));
+    }
+
+    public function test_store_price_override_falls_back_to_base_price(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $otherStore = Store::factory()->create(['code' => 'T02']);
+
+        $base = $this->product(['name' => 'A base', 'price_cents' => 1000]);
+        $nullOverride = $this->product(['name' => 'B null override', 'price_cents' => 2000]);
+        ProductStore::create(['product_id' => $nullOverride->id, 'store_id' => $this->store->id]);
+        $trashedOverride = $this->product(['name' => 'C trashed override', 'price_cents' => 3000]);
+        ProductStore::create([
+            'product_id' => $trashedOverride->id, 'store_id' => $this->store->id, 'price_cents' => 9999,
+        ])->delete();
+        $otherStoreOverride = $this->product(['name' => 'D other store', 'price_cents' => 4000]);
+        ProductStore::create([
+            'product_id' => $otherStoreOverride->id, 'store_id' => $otherStore->id, 'price_cents' => 9999,
+        ]);
+
+        $this->actingAs($user)->get(route('pos.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->count('results', 4)
+                ->where('results.0.id', $base->id)
+                ->where('results.1.price_cents', 2000)
+                ->where('results.2.price_cents', 3000)
+                ->where('results.3.price_cents', 4000));
+    }
+
+    public function test_array_query_params_do_not_break_the_grid(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $product = $this->product(['name' => 'Solo']);
+
+        foreach (['category', 'search', 'customer_search'] as $key) {
+            $this->actingAs($user)->get(route('pos.index', [$key => ['x']]))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page->reloadOnly('results', fn (Assert $reloaded) => $reloaded
+                    ->count('results', 1)
+                    ->where('results.0.id', $product->id)));
+        }
+    }
+
+    public function test_categories_prop_lists_only_categories_with_active_products_by_name(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $drinks = Category::factory()->create(['name' => 'Drinks']);
+        $bakery = Category::factory()->create(['name' => 'Bakery']);
+        $empty = Category::factory()->create(['name' => 'AAA empty']);
+        $trashed = Category::factory()->create(['name' => 'AAA trashed']);
+
+        $this->product(['name' => 'Water', 'category_id' => $drinks->id]);
+        $this->product(['name' => 'Bread', 'category_id' => $bakery->id]);
+        $this->product(['name' => 'Inactive', 'category_id' => $empty->id, 'active' => false]);
+        $this->product(['name' => 'Gone', 'category_id' => $trashed->id]);
+        $trashed->delete();
+
+        $this->actingAs($user)->get(route('pos.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('pos/Index')
+                ->has('categories', 2)
+                ->where('categories.0.name', 'Bakery')
+                ->where('categories.1.name', 'Drinks'));
+    }
+
+    public function test_category_filter_combines_with_search_and_ignores_unknown_ids(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $drinks = Category::factory()->create(['name' => 'Drinks']);
+        $bakery = Category::factory()->create(['name' => 'Bakery']);
+        $soda = $this->product(['name' => 'Soda', 'category_id' => $drinks->id]);
+        $water = $this->product(['name' => 'Water bottle', 'category_id' => $drinks->id]);
+        $this->product(['name' => 'Water bread', 'category_id' => $bakery->id]);
+
+        $this->actingAs($user)->get(route('pos.index', ['category' => $drinks->id]))
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('results', fn (Assert $reloaded) => $reloaded
+                ->count('results', 2)
+                ->where('results.0.id', $soda->id)
+                ->where('results.1.id', $water->id)));
+
+        $this->actingAs($user)->get(route('pos.index', ['category' => $drinks->id, 'search' => 'Water']))
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('results', fn (Assert $reloaded) => $reloaded
+                ->count('results', 1)
+                ->where('results.0.id', $water->id)));
+
+        $this->actingAs($user)->get(route('pos.index', ['category' => 'not-a-category']))
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('results', fn (Assert $reloaded) => $reloaded
+                ->count('results', 3)));
     }
 
     public function test_sale_happy_path(): void

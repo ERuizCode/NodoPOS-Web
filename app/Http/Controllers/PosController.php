@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Pos\StoreSaleRequest;
+use App\Models\Category;
 use App\Models\Customer;
+use App\Models\InventoryMovement;
 use App\Models\Product;
+use App\Models\ProductStore;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\User;
@@ -31,15 +34,25 @@ class PosController extends Controller
         }
 
         $storeId = $opening->store_id;
-        $search = trim((string) $request->query('search'));
-        $customerSearch = trim((string) $request->query('customer_search'));
+        $search = $this->queryString($request, 'search');
+        $customerSearch = $this->queryString($request, 'customer_search');
+
+        // Tabs only for categories with something to sell; an unknown id falls back to all.
+        $categories = Category::query()
+            ->whereHas('products', fn ($query) => $query->where('active', true))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $requested = $this->queryString($request, 'category');
+        $category = $categories->contains('id', $requested) ? $requested : '';
 
         return Inertia::render('pos/Index', [
             'session' => [
                 'register' => "{$opening->register->code} - {$opening->register->name}",
                 'store' => "{$opening->store->code} - {$opening->store->name}",
             ],
-            'results' => Inertia::optional(fn () => $this->searchProducts($search, $storeId)),
+            'results' => $this->searchProducts($search, $storeId, $category),
+            'categories' => $categories,
             'customers' => Inertia::optional(fn () => Customer::query()
                 ->whereRaw("name like ? escape '!'", [$this->like($customerSearch)])
                 ->orderBy('name')
@@ -103,6 +116,14 @@ class PosController extends Controller
         return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value).'%';
     }
 
+    /** Array query params (?search[]=x) are ignored instead of failing the page. */
+    private function queryString(Request $request, string $key): string
+    {
+        $value = $request->query($key);
+
+        return is_string($value) ? trim($value) : '';
+    }
+
     private function noSession(): RedirectResponse
     {
         Inertia::flash('toast', ['type' => 'error', 'message' => __('pos.no_open_session')]);
@@ -111,35 +132,52 @@ class PosController extends Controller
     }
 
     /**
-     * Exact barcode or SKU matches first, then name matches.
+     * Active products for the grid: exact barcode or SKU first, then name matches.
      *
      * @return array<int, array<string, mixed>>
      */
-    private function searchProducts(string $search, string $storeId): array
+    private function searchProducts(string $search, string $storeId, string $category = ''): array
     {
-        if ($search === '') {
-            return [];
-        }
-
-        return Product::query()
+        // shortcut: first 60 products only; add paging when the catalog grows
+        $products = Product::query()
             ->where('active', true)
-            ->where(fn ($query) => $query
-                ->where('barcode', $search)
-                ->orWhere('sku', $search)
-                ->orWhereRaw("name like ? escape '!'", [$this->like($search)]))
-            ->orderByRaw('case when barcode = ? or sku = ? then 0 else 1 end', [$search, $search])
+            ->when($category !== '', fn ($query) => $query->where('category_id', $category))
+            ->when($search !== '', fn ($query) => $query
+                ->where(fn ($query) => $query
+                    ->where('barcode', $search)
+                    ->orWhere('sku', $search)
+                    ->orWhereRaw("name like ? escape '!'", [$this->like($search)]))
+                ->orderByRaw('case when barcode = ? or sku = ? then 0 else 1 end', [$search, $search]))
             ->orderBy('name')
-            ->limit(20)
+            ->limit(60)
+            ->get();
+
+        $ids = $products->pluck('id');
+
+        // Store overrides and stock in two queries instead of two per product.
+        $prices = ProductStore::query()
+            ->where('store_id', $storeId)
+            ->whereIn('product_id', $ids)
+            ->pluck('price_cents', 'product_id');
+
+        $stock = InventoryMovement::query()
+            ->where('store_id', $storeId)
+            ->whereIn('product_id', $ids)
+            ->groupBy('product_id')
+            ->selectRaw('product_id, sum(quantity) as total')
             ->get()
+            ->pluck('total', 'product_id');
+
+        return $products
             ->map(fn (Product $product) => [
                 'id' => $product->id,
                 'name' => $product->name,
                 'barcode' => $product->barcode,
                 'sku' => $product->sku,
                 'unit' => $product->unit,
-                'price_cents' => $product->priceAt($storeId),
+                'price_cents' => (int) ($prices[$product->id] ?? $product->price_cents),
                 'tax_rate' => $product->tax_rate,
-                'stock' => $product->stockAt($storeId),
+                'stock' => (int) ($stock[$product->id] ?? 0),
                 'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
             ])
             ->all();

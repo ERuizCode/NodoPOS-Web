@@ -64,6 +64,8 @@ class UserRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($this->route('user')),
             ],
             'password' => $passwordRules,
+            'pin' => ['nullable', 'string', 'regex:/^\d{4,6}\z/'],
+            'clear_pin' => ['sometimes', 'boolean'],
             'locale' => ['nullable', Rule::in(SetLocale::locales())],
             'active' => ['required', 'boolean'],
             'stores' => ['sometimes', 'array'],
@@ -71,6 +73,14 @@ class UserRequest extends FormRequest
             'roles' => ['sometimes', 'array'],
             'roles.*' => [Rule::exists('roles', 'name')],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['pin' => __('pin.pin')];
     }
 
     /**

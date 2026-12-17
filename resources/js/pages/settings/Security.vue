@@ -5,12 +5,14 @@ import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
 
 // oxfmt-ignore
 type Props = {
     passwordRules: string;
+    hasPin: boolean;
 };
 
 const props = defineProps<Props>();
@@ -103,6 +105,79 @@ defineOptions({
                     data-test="update-password-button"
                 >
                     {{ $t('common.save') }}
+                </Button>
+            </div>
+        </Form>
+
+        <Heading
+            variant="small"
+            :title="$t('pin.title')"
+            :description="$t('pin.description')"
+        />
+
+        <p class="text-sm text-muted-foreground">
+            {{ $t(props.hasPin ? 'pin.is_set' : 'pin.not_set') }}
+        </p>
+
+        <Form
+            v-bind="SecurityController.updatePin.form()"
+            :options="{
+                preserveScroll: true,
+            }"
+            reset-on-success
+            :reset-on-error="['pin', 'pin_confirmation', 'current_password']"
+            class="space-y-6"
+            v-slot="{ errors, processing }"
+        >
+            <div class="grid gap-2">
+                <Label for="pin_current_password">{{
+                    $t('pin.current_password')
+                }}</Label>
+                <PasswordInput
+                    id="pin_current_password"
+                    name="current_password"
+                    class="mt-1 block w-full"
+                    autocomplete="current-password"
+                    :placeholder="$t('pin.current_password')"
+                />
+                <InputError :message="errors.current_password" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="pin">{{ $t('pin.pin') }}</Label>
+                <Input
+                    id="pin"
+                    name="pin"
+                    type="password"
+                    inputmode="numeric"
+                    pattern="\d{4,6}"
+                    maxlength="6"
+                    class="mt-1 block w-full"
+                    autocomplete="off"
+                    :placeholder="$t('pin.hint')"
+                />
+                <InputError :message="errors.pin" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="pin_confirmation">{{
+                    $t('pin.pin_confirmation')
+                }}</Label>
+                <Input
+                    id="pin_confirmation"
+                    name="pin_confirmation"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="6"
+                    class="mt-1 block w-full"
+                    autocomplete="off"
+                />
+                <InputError :message="errors.pin_confirmation" />
+            </div>
+
+            <div class="flex items-center gap-4">
+                <Button :disabled="processing" data-test="update-pin-button">
+                    {{ $t('pin.save') }}
                 </Button>
             </div>
         </Form>

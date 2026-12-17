@@ -131,6 +131,7 @@ class UserController extends Controller
                 'email' => $user->email,
                 'locale' => $user->locale,
                 'active' => $user->active,
+                'has_pin' => $user->pin_hash !== null,
                 'roles' => $user->getRoleNames()->all(),
                 'stores' => $user->stores->pluck('id')->all(),
             ] : null,

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
@@ -20,6 +21,12 @@ class UserService
 
             if (! empty($attributes['password'])) {
                 $user->password = $attributes['password'];
+            }
+
+            if (! empty($attributes['pin'])) {
+                $user->pin_hash = Hash::make($attributes['pin']);
+            } elseif (! empty($attributes['clear_pin'])) {
+                $user->pin_hash = null;
             }
 
             $user->save();

@@ -152,6 +152,36 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
+                <Label for="pin">{{ $t('pin.title') }}</Label>
+                <Input
+                    id="pin"
+                    name="pin"
+                    type="password"
+                    inputmode="numeric"
+                    pattern="\d{4,6}"
+                    maxlength="6"
+                    class="mt-1 block w-full"
+                    autocomplete="new-password"
+                    :placeholder="$t('pin.hint')"
+                />
+                <p v-if="user" class="text-sm text-muted-foreground">
+                    {{ $t(user.has_pin ? 'pin.is_set' : 'pin.not_set') }}
+                </p>
+                <div v-if="user?.has_pin" class="flex items-center gap-2">
+                    <input
+                        id="clear_pin"
+                        name="clear_pin"
+                        type="checkbox"
+                        value="1"
+                    />
+                    <Label for="clear_pin" class="font-normal">
+                        {{ $t('pin.clear') }}
+                    </Label>
+                </div>
+                <InputError class="mt-2" :message="errors.pin" />
+            </div>
+
+            <div class="grid gap-2">
                 <Label for="locale">{{ $t('users.locale') }}</Label>
                 <Select v-model="locale">
                     <SelectTrigger id="locale" class="w-full">

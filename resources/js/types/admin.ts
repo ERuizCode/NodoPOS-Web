@@ -36,6 +36,7 @@ export type UserForm = {
     email: string;
     locale: string | null;
     active: boolean;
+    has_pin: boolean;
     roles: string[];
     stores: string[];
 };

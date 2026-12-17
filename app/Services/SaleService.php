@@ -56,7 +56,7 @@ class SaleService
                 }
 
                 $unitPrice = $product->priceAt($store);
-                $gross = (int) round($unitPrice * $item['quantity'] / 1000);
+                $gross = self::lineGross($unitPrice, $item['quantity']);
 
                 $discount = match ($item['discount_type']) {
                     'percent' => (int) round($gross * $item['discount_value'] / 10000),
@@ -77,7 +77,7 @@ class SaleService
                     'gross' => $gross,
                     'discount' => $discount,
                     'tax_rate' => $product->tax_rate,
-                    'tax' => (int) round($lineTotal * $product->tax_rate / (10000 + $product->tax_rate)),
+                    'tax' => self::lineTax($lineTotal, $product->tax_rate),
                     'total' => $lineTotal,
                 ];
             }
@@ -164,6 +164,18 @@ class SaleService
 
             return $sale->load(['items', 'payments']);
         });
+    }
+
+    /** Quantity in thousandths. Shared with the sync push so both apply the same rounding. */
+    public static function lineGross(int $unitPriceCents, int $quantity): int
+    {
+        return (int) round($unitPriceCents * $quantity / 1000);
+    }
+
+    /** Tax already included in a line total, rate in basis points. */
+    public static function lineTax(int $lineTotalCents, int $taxRate): int
+    {
+        return (int) round($lineTotalCents * $taxRate / (10000 + $taxRate));
     }
 
     /** Cancels a completed sale and returns its items to stock. */

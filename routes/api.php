@@ -8,4 +8,5 @@ Route::post('devices/pair', [PairingController::class, 'store'])->middleware('th
 
 Route::middleware(['throttle:sync-ip', 'auth:sanctum', 'device', 'throttle:sync'])->group(function () {
     Route::get('sync/status', [SyncController::class, 'status'])->name('api.sync.status');
+    Route::get('sync/pull', [SyncController::class, 'pull'])->name('api.sync.pull');
 });

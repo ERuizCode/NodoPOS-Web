@@ -16,6 +16,7 @@
                 <th class="right">{{ __('reports.cash') }}</th>
                 <th class="right">{{ __('reports.card') }}</th>
                 <th class="right">{{ __('reports.transfer') }}</th>
+                <th class="right">{{ __('reports.returns_amount') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -29,6 +30,7 @@
                     <td class="right">{{ Money::format($row['cash_cents']) }}</td>
                     <td class="right">{{ Money::format($row['card_cents']) }}</td>
                     <td class="right">{{ Money::format($row['transfer_cents']) }}</td>
+                    <td class="right">{{ Money::format($row['returns_cents']) }}</td>
                 </tr>
             @endforeach
             <tr class="totals">
@@ -39,6 +41,7 @@
                 <td class="right">{{ Money::format($t['cash_cents']) }}</td>
                 <td class="right">{{ Money::format($t['card_cents']) }}</td>
                 <td class="right">{{ Money::format($t['transfer_cents']) }}</td>
+                <td class="right">{{ Money::format($t['returns_cents']) }}</td>
             </tr>
         </tbody>
     </table>

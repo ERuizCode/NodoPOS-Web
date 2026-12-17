@@ -109,6 +109,19 @@ class Sale extends Model
         return $this->hasMany(SalePayment::class);
     }
 
+    /** @return HasMany<SaleReturn, $this> */
+    public function returns(): HasMany
+    {
+        return $this->hasMany(SaleReturn::class);
+    }
+
+    // Scoped route-model binding for {saleReturn} derives the relation name "saleReturns".
+    /** @return HasMany<SaleReturn, $this> */
+    public function saleReturns(): HasMany
+    {
+        return $this->returns();
+    }
+
     /** @return MorphMany<InventoryMovement, $this> */
     public function movements(): MorphMany
     {

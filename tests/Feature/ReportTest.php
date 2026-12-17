@@ -8,8 +8,10 @@ use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\Store;
 use App\Models\User;
+use App\Services\CashMovementService;
 use App\Services\RegisterService;
 use App\Services\ReportService;
+use App\Services\SaleReturnService;
 use App\Services\SaleService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -140,6 +142,7 @@ class ReportTest extends TestCase
         $this->assertSame([
             'date' => '2026-12-10', 'tickets' => 2, 'subtotal_cents' => 30700, 'discount_cents' => 2320,
             'tax_cents' => 2880, 'total_cents' => 28380, 'cancelled_count' => 1, 'cancelled_cents' => 11600,
+            'returns_count' => 0, 'returns_cents' => 0, 'net_cents' => 28380,
         ], $report['rows'][1]);
         $this->assertSame(0, $report['rows'][0]['tickets']);
         $this->assertSame(0, $report['rows'][2]['total_cents']);
@@ -190,7 +193,7 @@ class ReportTest extends TestCase
         $this->assertCount(2, $report['rows']);
         $this->assertSame([
             'store_code' => 'T01', 'store_name' => 'Main', 'cashier' => 'Anna', 'tickets' => 3, 'total_cents' => 33380,
-            'average_cents' => 11127, 'cash_cents' => 18380, 'card_cents' => 15000, 'transfer_cents' => 0,
+            'average_cents' => 11127, 'cash_cents' => 18380, 'card_cents' => 15000, 'transfer_cents' => 0, 'returns_cents' => 0,
         ], $report['rows'][0]);
         $this->assertSame('Ben', $report['rows'][1]['cashier']);
         $this->assertSame(10000, $report['rows'][1]['cash_cents']);
@@ -248,11 +251,66 @@ class ReportTest extends TestCase
         $this->assertSame(33380, $row['sales_total_cents']);
         $this->assertSame(18380, $row['cash_total_cents']);
         $this->assertSame(15000, $row['card_total_cents']);
+        $this->assertSame(0, $row['cash_in_cents']);
+        $this->assertSame(0, $row['cash_out_cents']);
+        $this->assertSame(0, $row['refunds_cents']);
         $this->assertSame('short', $row['notes']);
         $this->assertSame(-380, $report['totals']['difference_cents']);
 
         $empty = app(ReportService::class)->registerClosings($this->stores(), ...$this->range('2026-12-01', '2026-12-11'));
         $this->assertSame([], $empty['rows']);
+    }
+
+    public function test_returns_are_subtracted_from_net_product_cashier_and_closings_reports(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-10 18:00:00', 'UTC'));
+        $opening = app(RegisterService::class)->open($this->anna, $this->register, 0);
+        // 23200 total, widget tax included.
+        $sale = $this->sell($this->anna, $opening, $this->widget, 2000, [['method' => 'cash', 'amount' => 23200]]);
+
+        $this->travelTo(Carbon::parse('2026-12-11 18:00:00', 'UTC'));
+        app(SaleReturnService::class)->return($this->anna, $sale, [
+            ['sale_item_id' => $sale->items->firstOrFail()->id, 'quantity' => 1000],
+        ], 'damaged');
+        foreach ([['in', 5000], ['out', 2000]] as [$type, $amount]) {
+            app(CashMovementService::class)->record($this->anna, $opening, $type, $amount, 'test');
+        }
+        app(RegisterService::class)->close($this->anna, $opening, 14600, 'ok');
+
+        $byDay = app(ReportService::class)->salesByDay([$this->store->id], ...$this->range('2026-12-10', '2026-12-11'));
+        $this->assertSame(23200, $byDay['rows'][0]['net_cents']);
+        $this->assertSame(0, $byDay['rows'][0]['returns_count']);
+        $this->assertSame(0, $byDay['rows'][1]['tickets']);
+        $this->assertSame(1, $byDay['rows'][1]['returns_count']);
+        $this->assertSame(11600, $byDay['rows'][1]['returns_cents']);
+        $this->assertSame(-11600, $byDay['rows'][1]['net_cents']);
+        $this->assertSame(1, $byDay['totals']['returns_count']);
+        $this->assertSame(11600, $byDay['totals']['returns_cents']);
+        $this->assertSame(11600, $byDay['totals']['net_cents']);
+
+        $byProduct = app(ReportService::class)->salesByProduct([$this->store->id], ...$this->range('2026-12-10', '2026-12-11'));
+        $this->assertSame(1000, $byProduct['rows'][0]['quantity']);
+        $this->assertSame(11600, $byProduct['rows'][0]['amount_cents']);
+        $this->assertSame(10000, $byProduct['rows'][0]['share_bp']);
+        $this->assertSame(11600, $byProduct['totals']['amount_cents']);
+
+        $byCashier = app(ReportService::class)->salesByStoreAndCashier([$this->store->id], ...$this->range('2026-12-10', '2026-12-11'));
+        $this->assertSame(11600, $byCashier['rows'][0]['returns_cents']);
+        $this->assertSame(11600, $byCashier['totals']['returns_cents']);
+
+        $closings = app(ReportService::class)->registerClosings([$this->store->id], ...$this->range('2026-12-10', '2026-12-11'));
+        $this->assertSame(5000, $closings['rows'][0]['cash_in_cents']);
+        $this->assertSame(2000, $closings['rows'][0]['cash_out_cents']);
+        $this->assertSame(11600, $closings['rows'][0]['refunds_cents']);
+        $this->assertSame(14600, $closings['rows'][0]['expected_cash_cents']);
+
+        // The page keeps a day that only has returns.
+        $this->actingAs($this->viewer(['view reports']))
+            ->get(route('reports.index', ['from' => '2026-12-10', 'to' => '2026-12-11']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('data.rows', 2)
+                ->where('data.rows.0.date', '2026-12-11')
+                ->where('data.rows.0.returns_count', 1));
     }
 
     public function test_range_defaults_swaps_and_caps(): void

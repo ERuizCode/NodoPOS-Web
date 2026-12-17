@@ -26,7 +26,19 @@ export type RegisterSummary = {
     card_total_cents: number;
     transfer_total_cents: number;
     opening_float_cents: number;
+    cash_in_cents: number;
+    cash_out_cents: number;
+    refunds_cents: number;
     expected_cash_cents: number;
+};
+
+export type CashMovement = {
+    id: string;
+    type: 'in' | 'out';
+    amount_cents: number;
+    reason: string;
+    user: string;
+    occurred_at: string;
 };
 
 export type PosSession = {
@@ -132,6 +144,9 @@ export type SaleDetail = {
         name: string;
         unit: string | null;
         quantity: number;
+        returned_quantity: number;
+        returnable_quantity: number;
+        returnable_cents: number;
         unit_price_cents: number;
         discount_cents: number;
         line_total_cents: number;
@@ -144,4 +159,19 @@ export type SaleDetail = {
         change_cents: number;
         reference: string | null;
     }[];
+};
+
+export type SaleReturn = {
+    id: string;
+    returned_at: string;
+    user: string;
+    reason: string;
+    total_cents: number;
+    items: {
+        name: string;
+        quantity: number;
+        total_cents: number;
+    }[];
+    receipt_url: string;
+    can_print: boolean;
 };

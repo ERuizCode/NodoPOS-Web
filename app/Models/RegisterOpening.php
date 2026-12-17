@@ -65,4 +65,16 @@ class RegisterOpening extends Model
     {
         return $this->hasMany(Sale::class);
     }
+
+    /** @return HasMany<CashMovement, $this> */
+    public function cashMovements(): HasMany
+    {
+        return $this->hasMany(CashMovement::class);
+    }
+
+    /** @return HasMany<SaleReturn, $this> */
+    public function saleReturns(): HasMany
+    {
+        return $this->hasMany(SaleReturn::class);
+    }
 }

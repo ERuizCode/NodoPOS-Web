@@ -269,6 +269,10 @@ class SyncPushService
             throw new SyncException('sync.push.invalid_transition');
         }
 
+        if ($sale->returns()->exists()) {
+            throw new SyncException('sync.push.has_returns');
+        }
+
         $this->assertCancellation($r);
         $sale->update([
             'status' => 'cancelled',

@@ -75,7 +75,7 @@ class RoleTest extends TestCase
                 ->where('roles.data.0.name', 'admin')
                 ->where('roles.data.0.is_base', true)
                 ->where('roles.data.0.users_count', 1)
-                ->where('roles.data.0.permissions_count', 21)
+                ->where('roles.data.0.permissions_count', 23)
                 ->where('roles.data.0.can_edit', false)
                 ->where('roles.data.0.can_delete', false)
                 ->where('roles.data.1.label', __('roles.cashier'))

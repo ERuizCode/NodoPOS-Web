@@ -54,6 +54,7 @@ class ReportService
         $blank = [
             'tickets' => 0, 'subtotal_cents' => 0, 'discount_cents' => 0, 'tax_cents' => 0,
             'total_cents' => 0, 'cancelled_count' => 0, 'cancelled_cents' => 0,
+            'returns_count' => 0, 'returns_cents' => 0, 'net_cents' => 0,
         ];
 
         $rows = [];
@@ -91,6 +92,26 @@ class ReportService
             $rows[$key]['discount_cents'] += (int) $sale->discount_cents;
             $rows[$key]['tax_cents'] += (int) $sale->tax_cents;
             $rows[$key]['total_cents'] += (int) $sale->total_cents;
+        }
+
+        $returns = DB::table('sale_returns')
+            ->whereIn('store_id', $this->ids($storeIds))
+            ->whereBetween('returned_at', [$fromUtc, $toUtc])
+            ->get(['returned_at', 'total_cents']);
+
+        foreach ($returns as $return) {
+            $key = Carbon::parse($return->returned_at, 'UTC')->timezone($timezone)->format('Y-m-d');
+
+            if (! isset($rows[$key])) {
+                continue;
+            }
+
+            $rows[$key]['returns_count']++;
+            $rows[$key]['returns_cents'] += (int) $return->total_cents;
+        }
+
+        foreach ($rows as $key => $row) {
+            $rows[$key]['net_cents'] = $row['total_cents'] - $row['returns_cents'];
         }
 
         $rows = array_values($rows);
@@ -134,6 +155,37 @@ class ReportService
             $byMethod["{$payment->store_id}|{$payment->user_id}"][$payment->method] = (int) $payment->amount;
         }
 
+        $returns = DB::table('sale_returns')
+            ->join('stores', 'stores.id', '=', 'sale_returns.store_id')
+            ->join('users', 'users.id', '=', 'sale_returns.user_id')
+            ->whereIn('sale_returns.store_id', $ids)
+            ->whereBetween('sale_returns.returned_at', [$fromUtc, $toUtc])
+            ->groupBy('sale_returns.store_id', 'sale_returns.user_id', 'stores.code', 'stores.name', 'users.name')
+            ->get([
+                'sale_returns.store_id', 'sale_returns.user_id', 'stores.code as store_code', 'stores.name as store_name',
+                'users.name as cashier', DB::raw('SUM(sale_returns.total_cents) as total_cents'),
+            ]);
+
+        $byReturns = [];
+
+        foreach ($returns as $return) {
+            $byReturns["{$return->store_id}|{$return->user_id}"] = (int) $return->total_cents;
+        }
+
+        // A user who only made returns in the range still needs a row, or their refunds vanish from the totals.
+        $soldKeys = $groups->map(fn ($group) => "{$group->store_id}|{$group->user_id}")->all();
+
+        foreach ($returns as $return) {
+            if (! in_array("{$return->store_id}|{$return->user_id}", $soldKeys, true)) {
+                $groups->push((object) [
+                    'store_id' => $return->store_id, 'user_id' => $return->user_id, 'store_code' => $return->store_code,
+                    'store_name' => $return->store_name, 'cashier' => $return->cashier, 'tickets' => 0, 'total_cents' => 0,
+                ]);
+            }
+        }
+
+        $groups = $groups->sortBy([['store_code', 'asc'], ['cashier', 'asc']])->values();
+
         $rows = [];
 
         foreach ($groups as $group) {
@@ -151,10 +203,11 @@ class ReportService
                 'cash_cents' => $methods['cash'] ?? 0,
                 'card_cents' => $methods['card'] ?? 0,
                 'transfer_cents' => $methods['transfer'] ?? 0,
+                'returns_cents' => $byReturns["{$group->store_id}|{$group->user_id}"] ?? 0,
             ];
         }
 
-        $totals = $this->sum($rows, ['tickets', 'total_cents', 'cash_cents', 'card_cents', 'transfer_cents']);
+        $totals = $this->sum($rows, ['tickets', 'total_cents', 'cash_cents', 'card_cents', 'transfer_cents', 'returns_cents']);
         $totals['average_cents'] = $totals['tickets'] > 0 ? (int) round($totals['total_cents'] / $totals['tickets']) : 0;
 
         return ['rows' => $rows, 'totals' => $totals];
@@ -179,17 +232,42 @@ class ReportService
                 DB::raw('SUM(sale_items.quantity) as quantity'), DB::raw('SUM(sale_items.line_total_cents) as amount_cents'),
             ]);
 
-        $units = Product::query()->withTrashed()->whereIn('id', $items->pluck('product_id'))->pluck('unit', 'id');
-        $grand = (int) $items->sum('amount_cents');
+        $returned = DB::table('sale_return_items')
+            ->join('sale_returns', 'sale_returns.id', '=', 'sale_return_items.sale_return_id')
+            ->join('sale_items', 'sale_items.id', '=', 'sale_return_items.sale_item_id')
+            ->whereIn('sale_returns.store_id', $this->ids($storeIds))
+            ->whereBetween('sale_returns.returned_at', [$fromUtc, $toUtc])
+            ->groupBy('sale_items.product_id')
+            ->get([
+                'sale_items.product_id', DB::raw('MAX(sale_items.product_name) as name'),
+                DB::raw('SUM(sale_return_items.quantity) as quantity'),
+                DB::raw('SUM(sale_return_items.total_cents) as amount_cents'),
+            ])
+            ->keyBy('product_id');
 
-        $rows = $items->map(fn ($item) => [
-            'product_id' => $item->product_id,
-            'name' => $item->name,
-            'unit' => $units[$item->product_id] ?? null,
-            'quantity' => (int) $item->quantity,
-            'amount_cents' => (int) $item->amount_cents,
-            'share_bp' => $grand > 0 ? (int) round($item->amount_cents * 10000 / $grand) : 0,
-        ])->all();
+        // Products returned in the range but sold before it appear with negative values, so totals match the daily net.
+        $sold = $items->keyBy('product_id');
+        $productIds = $sold->keys()->merge($returned->keys())->unique();
+        $units = Product::query()->withTrashed()->whereIn('id', $productIds)->pluck('unit', 'id');
+
+        $rows = $productIds->map(function ($productId) use ($units, $sold, $returned) {
+            $item = $sold->get($productId);
+            $return = $returned->get($productId);
+
+            return [
+                'product_id' => $productId,
+                'name' => $item->name ?? $return->name,
+                'unit' => $units[$productId] ?? null,
+                'quantity' => (int) ($item->quantity ?? 0) - (int) ($return->quantity ?? 0),
+                'amount_cents' => (int) ($item->amount_cents ?? 0) - (int) ($return->amount_cents ?? 0),
+            ];
+        })->sortBy([['amount_cents', 'desc'], ['name', 'asc']])->values()->all();
+
+        $grand = (int) array_sum(array_column($rows, 'amount_cents'));
+
+        foreach ($rows as $index => $row) {
+            $rows[$index]['share_bp'] = $grand > 0 ? (int) round($row['amount_cents'] * 10000 / $grand) : 0;
+        }
 
         return ['rows' => $rows, 'totals' => $this->sum($rows, ['amount_cents', 'share_bp'])];
     }
@@ -212,7 +290,7 @@ class ReportService
                 'rc.id', 'rc.closed_at', 'stores.code as store_code', 'registers.code as register_code',
                 'users.name as cashier', 'ro.opening_float_cents', 'rc.expected_cash_cents', 'rc.counted_cash_cents',
                 'rc.difference_cents', 'rc.sales_total_cents', 'rc.cash_total_cents', 'rc.card_total_cents',
-                'rc.transfer_total_cents', 'rc.notes',
+                'rc.transfer_total_cents', 'rc.cash_in_cents', 'rc.cash_out_cents', 'rc.refunds_cents', 'rc.notes',
             ])
             ->map(fn ($row) => [
                 'id' => $row->id,
@@ -228,6 +306,9 @@ class ReportService
                 'cash_total_cents' => (int) $row->cash_total_cents,
                 'card_total_cents' => (int) $row->card_total_cents,
                 'transfer_total_cents' => (int) $row->transfer_total_cents,
+                'cash_in_cents' => (int) $row->cash_in_cents,
+                'cash_out_cents' => (int) $row->cash_out_cents,
+                'refunds_cents' => (int) $row->refunds_cents,
                 'notes' => $row->notes,
             ])
             ->all();
@@ -235,6 +316,7 @@ class ReportService
         return ['rows' => $rows, 'totals' => $this->sum($rows, [
             'opening_float_cents', 'expected_cash_cents', 'counted_cash_cents', 'difference_cents',
             'sales_total_cents', 'cash_total_cents', 'card_total_cents', 'transfer_total_cents',
+            'cash_in_cents', 'cash_out_cents', 'refunds_cents',
         ])];
     }
 

@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\CashMovement;
 use App\Models\Device;
 use App\Models\Register;
 use App\Models\RegisterClosing;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\SalePayment;
+use App\Models\SaleReturn;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -46,7 +48,7 @@ class RegisterService
     }
 
     /**
-     * @return array{sales_count: int, sales_total_cents: int, cash_total_cents: int, card_total_cents: int, transfer_total_cents: int, opening_float_cents: int, expected_cash_cents: int}
+     * @return array{sales_count: int, sales_total_cents: int, cash_total_cents: int, card_total_cents: int, transfer_total_cents: int, opening_float_cents: int, cash_in_cents: int, cash_out_cents: int, refunds_cents: int, expected_cash_cents: int}
      */
     public function summary(RegisterOpening $opening): array
     {
@@ -62,6 +64,16 @@ class RegisterService
 
         $cash = (int) ($byMethod['cash'] ?? 0);
 
+        $byMovement = CashMovement::query()
+            ->where('register_opening_id', $opening->id)
+            ->selectRaw('type, SUM(amount_cents) as total')
+            ->groupBy('type')
+            ->pluck('total', 'type');
+
+        $cashIn = (int) ($byMovement['in'] ?? 0);
+        $cashOut = (int) ($byMovement['out'] ?? 0);
+        $refunds = (int) SaleReturn::query()->where('register_opening_id', $opening->id)->sum('total_cents');
+
         return [
             'sales_count' => (clone $completed)->count(),
             'sales_total_cents' => (int) (clone $completed)->sum('total_cents'),
@@ -69,7 +81,10 @@ class RegisterService
             'card_total_cents' => (int) ($byMethod['card'] ?? 0),
             'transfer_total_cents' => (int) ($byMethod['transfer'] ?? 0),
             'opening_float_cents' => $opening->opening_float_cents,
-            'expected_cash_cents' => $opening->opening_float_cents + $cash,
+            'cash_in_cents' => $cashIn,
+            'cash_out_cents' => $cashOut,
+            'refunds_cents' => $refunds,
+            'expected_cash_cents' => $opening->opening_float_cents + $cash + $cashIn - $cashOut - $refunds,
         ];
     }
 
@@ -96,6 +111,9 @@ class RegisterService
                 'cash_total_cents' => $summary['cash_total_cents'],
                 'card_total_cents' => $summary['card_total_cents'],
                 'transfer_total_cents' => $summary['transfer_total_cents'],
+                'cash_in_cents' => $summary['cash_in_cents'],
+                'cash_out_cents' => $summary['cash_out_cents'],
+                'refunds_cents' => $summary['refunds_cents'],
                 'closed_at' => now(),
                 'notes' => $notes,
             ]);

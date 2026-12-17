@@ -12,8 +12,8 @@ class RolesAndPermissionsSeeder extends Seeder
 {
     /** Fixed permissions grouped by module. */
     public const MODULES = [
-        'sales' => ['sell', 'cancel sales', 'reprint receipts', 'apply discounts'],
-        'register' => ['open register', 'close register'],
+        'sales' => ['sell', 'cancel sales', 'return sales', 'reprint receipts', 'apply discounts'],
+        'register' => ['open register', 'close register', 'manage cash'],
         'inventory' => ['view inventory', 'record stock entries', 'adjust inventory'],
         'catalog' => ['manage products', 'edit prices', 'manage customers', 'manage suppliers'],
         'reports' => ['view reports', 'export reports'],
@@ -24,7 +24,7 @@ class RolesAndPermissionsSeeder extends Seeder
     /** Base roles and their permissions (admin can do everything via Gate::before). */
     public const ROLES = [
         User::ADMIN_ROLE => [],
-        'cashier' => ['sell', 'reprint receipts', 'open register', 'close register', 'manage customers', 'view inventory'],
+        'cashier' => ['sell', 'reprint receipts', 'open register', 'close register', 'manage cash', 'manage customers', 'view inventory'],
         'warehouse' => ['manage products', 'view inventory', 'record stock entries', 'adjust inventory'],
     ];
 

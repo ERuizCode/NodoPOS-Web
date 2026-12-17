@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Sale;
+use App\Models\SaleReturn;
 use Barryvdh\DomPDF\Facade\Pdf as PdfFacade;
 use Barryvdh\DomPDF\PDF;
 use Illuminate\Support\Facades\App;
@@ -21,6 +22,23 @@ class ReceiptService
 
         try {
             return PdfFacade::loadView('receipts.sale', ['sale' => $sale])
+                ->setPaper([0, 0, 226.77, $height]);
+        } finally {
+            App::setLocale($previous);
+        }
+    }
+
+    /** Renders the 80 mm return receipt in the store's locale. */
+    public function returnReceipt(SaleReturn $saleReturn): PDF
+    {
+        $saleReturn->load(['items.saleItem', 'sale.store', 'store', 'register', 'user']);
+
+        $height = 360 + 28 * $saleReturn->items->count();
+        $previous = App::getLocale();
+        App::setLocale($saleReturn->store->locale);
+
+        try {
+            return PdfFacade::loadView('receipts.return', ['saleReturn' => $saleReturn])
                 ->setPaper([0, 0, 226.77, $height]);
         } finally {
             App::setLocale($previous);

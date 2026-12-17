@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Device;
 use App\Models\Purchase;
 use App\Models\Sale;
+use App\Models\SaleReturn;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -43,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'device' => Device::class,
             'sale' => Sale::class,
+            'sale_return' => SaleReturn::class,
             'purchase' => Purchase::class,
         ]);
 

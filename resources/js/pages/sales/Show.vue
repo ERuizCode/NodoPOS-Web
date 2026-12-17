@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
@@ -17,16 +17,19 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
-import type { SaleDetail } from '@/types';
+import type { SaleDetail, SaleReturn } from '@/types';
 
 const props = defineProps<{
     sale: SaleDetail;
+    returns: SaleReturn[];
     canPrint: boolean;
     canCancel: boolean;
+    canReturn: boolean;
 }>();
 
 defineOptions({
@@ -59,6 +62,76 @@ const cancelSale = () => {
                 dialogOpen.value = false;
                 reason.value = '';
                 errors.value = {};
+            },
+        },
+    );
+};
+
+const returnOpen = ref(false);
+const returnReason = ref('');
+const returnQuantities = ref<Record<string, string>>({});
+const returnErrors = ref<Record<string, string>>({});
+const returnProcessing = ref(false);
+const submittedItems = ref<string[]>([]);
+
+const requestedQuantity = (itemId: string) =>
+    Math.round(Number(returnQuantities.value[itemId] ?? '') * 1000) || 0;
+
+const refundCents = computed(() =>
+    props.sale.items.reduce((sum, item) => {
+        const quantity = requestedQuantity(item.id);
+
+        // Over the maximum the server rejects the line, so it adds nothing to the preview.
+        if (quantity <= 0 || quantity > item.returnable_quantity) {
+            return sum;
+        }
+
+        // Same rule as SaleReturnService: returning the rest refunds the exact remainder.
+        return (
+            sum +
+            (quantity === item.returnable_quantity
+                ? item.returnable_cents
+                : Math.round(
+                      (item.line_total_cents * quantity) / item.quantity,
+                  ))
+        );
+    }, 0),
+);
+
+const stepFor = (unit: string | null) =>
+    unit === 'kg' || unit === 'g' ? '0.001' : unit ? '1' : 'any';
+
+const quantityError = (itemId: string) => {
+    const index = submittedItems.value.indexOf(itemId);
+
+    return index === -1
+        ? undefined
+        : returnErrors.value[`items.${index}.quantity`];
+};
+
+const returnSale = () => {
+    const items = props.sale.items
+        .filter((item) => requestedQuantity(item.id) > 0)
+        .map((item) => ({
+            sale_item_id: item.id,
+            quantity: returnQuantities.value[item.id] ?? '',
+        }));
+
+    submittedItems.value = items.map((item) => item.sale_item_id);
+
+    router.post(
+        SaleController.storeReturn.url(props.sale.id),
+        { reason: returnReason.value, items },
+        {
+            preserveScroll: true,
+            onStart: () => (returnProcessing.value = true),
+            onFinish: () => (returnProcessing.value = false),
+            onError: (bag) => (returnErrors.value = bag),
+            onSuccess: () => {
+                returnOpen.value = false;
+                returnReason.value = '';
+                returnQuantities.value = {};
+                returnErrors.value = {};
             },
         },
     );
@@ -137,6 +210,95 @@ const cancelSale = () => {
                                 @click="cancelSale"
                             >
                                 {{ $t('sales.cancel_sale') }}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+                <Dialog v-if="canReturn" v-model:open="returnOpen">
+                    <DialogTrigger as-child>
+                        <Button variant="outline">
+                            {{ $t('sale_returns.action') }}
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent class="max-h-[90vh] overflow-y-auto">
+                        <DialogHeader>
+                            <DialogTitle>{{
+                                $t('sale_returns.action')
+                            }}</DialogTitle>
+                            <DialogDescription>
+                                {{ $t('sales.confirm_return') }}
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div class="grid gap-4">
+                            <div
+                                v-for="item in sale.items.filter(
+                                    (row) => row.returnable_quantity > 0,
+                                )"
+                                :key="item.id"
+                                class="grid gap-1"
+                            >
+                                <Label :for="`return-${item.id}`">{{
+                                    item.name
+                                }}</Label>
+                                <p class="text-xs text-muted-foreground">
+                                    {{
+                                        $t('sale_returns.max', {
+                                            quantity: formatQuantity(
+                                                item.returnable_quantity,
+                                            ),
+                                        })
+                                    }}
+                                </p>
+                                <Input
+                                    :id="`return-${item.id}`"
+                                    v-model="returnQuantities[item.id]"
+                                    type="number"
+                                    min="0"
+                                    :max="item.returnable_quantity / 1000"
+                                    :step="stepFor(item.unit)"
+                                    inputmode="decimal"
+                                />
+                                <InputError
+                                    :message="
+                                        requestedQuantity(item.id) >
+                                        item.returnable_quantity
+                                            ? $t('sale_returns.too_many')
+                                            : quantityError(item.id)
+                                    "
+                                />
+                            </div>
+                            <InputError :message="returnErrors.items" />
+                            <div class="grid gap-2">
+                                <Label for="return-reason">{{
+                                    $t('sale_returns.reason')
+                                }}</Label>
+                                <Textarea
+                                    id="return-reason"
+                                    v-model="returnReason"
+                                    maxlength="500"
+                                    required
+                                />
+                                <InputError :message="returnErrors.reason" />
+                            </div>
+                            <p class="text-sm">
+                                {{ $t('sale_returns.refund') }}:
+                                <span class="font-semibold">{{
+                                    format(refundCents)
+                                }}</span>
+                            </p>
+                        </div>
+                        <DialogFooter class="gap-2">
+                            <DialogClose as-child>
+                                <Button type="button" variant="secondary">
+                                    {{ $t('common.cancel') }}
+                                </Button>
+                            </DialogClose>
+                            <Button
+                                type="button"
+                                :disabled="returnProcessing"
+                                @click="returnSale"
+                            >
+                                {{ $t('sale_returns.action') }}
                             </Button>
                         </DialogFooter>
                     </DialogContent>
@@ -256,6 +418,16 @@ const cancelSale = () => {
                                     }}
                                 </template>
                             </div>
+                            <div
+                                v-if="item.returned_quantity > 0"
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{
+                                    $t('sale_returns.returned_qty', {
+                                        quantity: `${formatQuantity(item.returned_quantity)}${item.unit ? ` ${$t(`units.${item.unit}`)}` : ''}`,
+                                    })
+                                }}
+                            </div>
                         </div>
                         <span class="shrink-0 font-semibold">{{
                             format(item.line_total_cents)
@@ -320,6 +492,70 @@ const cancelSale = () => {
                         <span class="font-semibold">{{
                             format(payment.amount_cents)
                         }}</span>
+                    </li>
+                </ul>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle class="text-sm font-medium">
+                    {{ $t('sale_returns.title') }}
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p
+                    v-if="returns.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
+                    {{ $t('sale_returns.no_returns') }}
+                </p>
+                <ul v-else class="divide-y text-sm">
+                    <li
+                        v-for="saleReturn in returns"
+                        :key="saleReturn.id"
+                        class="flex flex-wrap items-start justify-between gap-2 py-2"
+                    >
+                        <div class="min-w-0">
+                            <div class="font-medium">
+                                {{ formatDate(saleReturn.returned_at) }} ·
+                                {{ saleReturn.user }}
+                            </div>
+                            <div
+                                class="text-xs break-words text-muted-foreground"
+                            >
+                                {{ saleReturn.reason }}
+                            </div>
+                            <ul class="mt-1 text-xs text-muted-foreground">
+                                <li
+                                    v-for="(line, index) in saleReturn.items"
+                                    :key="index"
+                                >
+                                    {{ line.name }} ×
+                                    {{ formatQuantity(line.quantity) }} ·
+                                    {{ format(line.total_cents) }}
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="flex shrink-0 flex-col items-end gap-1">
+                            <span class="font-semibold">{{
+                                format(saleReturn.total_cents)
+                            }}</span>
+                            <Button
+                                v-if="saleReturn.can_print"
+                                variant="outline"
+                                size="sm"
+                                as-child
+                            >
+                                <a
+                                    :href="saleReturn.receipt_url"
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    {{ $t('sale_returns.receipt') }}
+                                </a>
+                            </Button>
+                        </div>
                     </li>
                 </ul>
             </CardContent>

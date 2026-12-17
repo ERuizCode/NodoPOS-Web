@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Form, Head, usePage } from '@inertiajs/vue3';
+import { Form, Head, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import OpenSessionsTable from '@/components/OpenSessionsTable.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -22,6 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCents } from '@/lib/money';
 import type {
+    CashMovement,
     OpenSession,
     RegisterOpeningDetail,
     RegisterSummary,
@@ -41,6 +43,8 @@ defineOptions({
 const props = defineProps<{
     opening: RegisterOpeningDetail;
     summary: RegisterSummary;
+    cashMovements: CashMovement[];
+    canManageCash: boolean;
     openSessions: OpenSession[];
 }>();
 
@@ -49,6 +53,39 @@ const page = usePage();
 const format = (cents: number) => formatCents(cents, page.props.locale);
 
 const counted = ref('');
+
+const movementOpen = ref(false);
+const movementType = ref<'in' | 'out'>('in');
+const movementAmount = ref('');
+const movementReason = ref('');
+const movementErrors = ref<Record<string, string>>({});
+const movementProcessing = ref(false);
+
+const openMovement = (type: 'in' | 'out') => {
+    movementType.value = type;
+    movementAmount.value = '';
+    movementReason.value = '';
+    movementErrors.value = {};
+    movementOpen.value = true;
+};
+
+const recordMovement = () => {
+    router.post(
+        RegisterSessionController.cashMovement.url(props.opening.id),
+        {
+            type: movementType.value,
+            amount: movementAmount.value,
+            reason: movementReason.value,
+        },
+        {
+            preserveScroll: true,
+            onStart: () => (movementProcessing.value = true),
+            onFinish: () => (movementProcessing.value = false),
+            onError: (bag) => (movementErrors.value = bag),
+            onSuccess: () => (movementOpen.value = false),
+        },
+    );
+};
 
 const countedCents = computed(() =>
     counted.value === '' ? null : Math.round(Number(counted.value) * 100),
@@ -82,6 +119,9 @@ const cards = computed(() => [
     ['register_sessions.cash', format(props.summary.cash_total_cents)],
     ['register_sessions.card', format(props.summary.card_total_cents)],
     ['register_sessions.transfer', format(props.summary.transfer_total_cents)],
+    ['register_sessions.cash_in', format(props.summary.cash_in_cents)],
+    ['register_sessions.cash_out', format(props.summary.cash_out_cents)],
+    ['register_sessions.refunds', format(props.summary.refunds_cents)],
     [
         'register_sessions.opening_float',
         format(props.summary.opening_float_cents),
@@ -146,6 +186,78 @@ const cards = computed(() => [
                 </CardContent>
             </Card>
         </div>
+
+        <div v-if="canManageCash" class="flex flex-wrap gap-2">
+            <Button type="button" @click="openMovement('in')">
+                {{ $t('cash_movements.add_in') }}
+            </Button>
+            <Button
+                type="button"
+                variant="outline"
+                @click="openMovement('out')"
+            >
+                {{ $t('cash_movements.add_out') }}
+            </Button>
+        </div>
+
+        <Card>
+            <CardHeader>
+                <CardTitle class="text-sm font-medium">
+                    {{ $t('cash_movements.title') }}
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p
+                    v-if="cashMovements.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
+                    {{ $t('cash_movements.empty') }}
+                </p>
+                <ul v-else class="divide-y text-sm">
+                    <li
+                        v-for="movement in cashMovements"
+                        :key="movement.id"
+                        class="flex flex-wrap items-start justify-between gap-2 py-2"
+                    >
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <Badge
+                                    :variant="
+                                        movement.type === 'out'
+                                            ? 'destructive'
+                                            : 'secondary'
+                                    "
+                                >
+                                    {{ $t(`cash_movements.${movement.type}`) }}
+                                </Badge>
+                                <span class="font-medium break-words">{{
+                                    movement.reason
+                                }}</span>
+                            </div>
+                            <div class="text-xs text-muted-foreground">
+                                {{ movement.user }} ·
+                                {{
+                                    new Date(
+                                        movement.occurred_at,
+                                    ).toLocaleString(page.props.locale)
+                                }}
+                            </div>
+                        </div>
+                        <span
+                            class="shrink-0 font-semibold"
+                            :class="
+                                movement.type === 'in'
+                                    ? 'text-green-600 dark:text-green-400'
+                                    : 'text-red-600 dark:text-red-400'
+                            "
+                        >
+                            {{ movement.type === 'in' ? '+' : '-'
+                            }}{{ format(movement.amount_cents) }}
+                        </span>
+                    </li>
+                </ul>
+            </CardContent>
+        </Card>
 
         <Form
             v-bind="RegisterSessionController.close.form(opening.id)"
@@ -240,5 +352,61 @@ const cards = computed(() => [
         </Form>
 
         <OpenSessionsTable :sessions="openSessions" />
+
+        <Dialog v-if="canManageCash" v-model:open="movementOpen">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{{
+                        $t(
+                            movementType === 'in'
+                                ? 'cash_movements.add_in'
+                                : 'cash_movements.add_out',
+                        )
+                    }}</DialogTitle>
+                </DialogHeader>
+                <div class="grid gap-2">
+                    <Label for="movement_amount">{{
+                        $t('cash_movements.amount')
+                    }}</Label>
+                    <Input
+                        id="movement_amount"
+                        v-model="movementAmount"
+                        type="number"
+                        min="0.01"
+                        max="9999999"
+                        step="0.01"
+                        inputmode="decimal"
+                        required
+                    />
+                    <InputError :message="movementErrors.amount" />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="movement_reason">{{
+                        $t('cash_movements.reason')
+                    }}</Label>
+                    <Textarea
+                        id="movement_reason"
+                        v-model="movementReason"
+                        maxlength="500"
+                        required
+                    />
+                    <InputError :message="movementErrors.reason" />
+                </div>
+                <DialogFooter class="gap-2">
+                    <DialogClose as-child>
+                        <Button type="button" variant="secondary">
+                            {{ $t('common.cancel') }}
+                        </Button>
+                    </DialogClose>
+                    <Button
+                        type="button"
+                        :disabled="movementProcessing"
+                        @click="recordMovement"
+                    >
+                        {{ $t('cash_movements.add') }}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>

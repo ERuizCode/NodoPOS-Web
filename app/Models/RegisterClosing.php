@@ -21,6 +21,9 @@ use Illuminate\Support\Carbon;
  * @property int $cash_total_cents
  * @property int $card_total_cents
  * @property int $transfer_total_cents
+ * @property int $cash_in_cents
+ * @property int $cash_out_cents
+ * @property int $refunds_cents
  * @property Carbon $closed_at
  * @property string|null $notes
  * @property Carbon|null $created_at
@@ -30,6 +33,7 @@ use Illuminate\Support\Carbon;
     'register_opening_id', 'store_id', 'register_id', 'user_id',
     'expected_cash_cents', 'counted_cash_cents', 'difference_cents',
     'sales_total_cents', 'cash_total_cents', 'card_total_cents', 'transfer_total_cents',
+    'cash_in_cents', 'cash_out_cents', 'refunds_cents',
     'closed_at', 'notes',
 ])]
 class RegisterClosing extends Model
@@ -46,6 +50,9 @@ class RegisterClosing extends Model
             'cash_total_cents' => 'integer',
             'card_total_cents' => 'integer',
             'transfer_total_cents' => 'integer',
+            'cash_in_cents' => 'integer',
+            'cash_out_cents' => 'integer',
+            'refunds_cents' => 'integer',
             'closed_at' => 'datetime',
         ];
     }

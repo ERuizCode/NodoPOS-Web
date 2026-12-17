@@ -80,7 +80,7 @@ class DashboardController extends Controller
         return array_values(array_filter([
             $user->can('sell') ? 'pos' : null,
             $this->canUseRegister($user) ? 'register' : null,
-            $user->can('sell') || $user->can('cancel sales') || $user->can('reprint receipts') ? 'sales' : null,
+            $user->can('sell') || $user->can('cancel sales') || $user->can('reprint receipts') || $user->can('return sales') ? 'sales' : null,
             $user->can('view inventory') ? 'inventory' : null,
             $user->can('record stock entries') ? 'purchases' : null,
         ]));

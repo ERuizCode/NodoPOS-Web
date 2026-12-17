@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Register\CloseRegisterRequest;
 use App\Http\Requests\Register\OpenRegisterRequest;
+use App\Http\Requests\Register\StoreCashMovementRequest;
+use App\Models\CashMovement;
 use App\Models\Register;
 use App\Models\RegisterOpening;
 use App\Models\User;
+use App\Services\CashMovementService;
 use App\Services\RegisterService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +20,7 @@ use Inertia\Response;
 
 class RegisterSessionController extends Controller
 {
-    public function __construct(private RegisterService $service) {}
+    public function __construct(private RegisterService $service, private CashMovementService $movements) {}
 
     public function show(Request $request): Response
     {
@@ -30,7 +33,7 @@ class RegisterSessionController extends Controller
         if ($own !== null) {
             abort_unless(Gate::forUser($user)->allows('close', $own), 403);
 
-            return $this->renderClose($own, $openSessions);
+            return $this->renderClose($user, $own, $openSessions);
         }
 
         $canOpen = $user->can('open', RegisterOpening::class);
@@ -86,7 +89,7 @@ class RegisterSessionController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        return $this->renderClose($opening, $this->closableSessions($user));
+        return $this->renderClose($user, $opening, $this->closableSessions($user));
     }
 
     public function close(CloseRegisterRequest $request, RegisterOpening $opening): RedirectResponse
@@ -101,6 +104,21 @@ class RegisterSessionController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('register_sessions.closed')]);
 
         return to_route('register.show');
+    }
+
+    public function cashMovement(StoreCashMovementRequest $request, RegisterOpening $opening): RedirectResponse
+    {
+        $this->movements->record(
+            $request->user(),
+            $opening,
+            (string) $request->validated('type'),
+            $request->amountCents(),
+            (string) $request->validated('reason'),
+        );
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('cash_movements.recorded')]);
+
+        return back();
     }
 
     /**
@@ -129,7 +147,7 @@ class RegisterSessionController extends Controller
     /**
      * @param  Collection<int, array{id: string, register: string, user: string, opened_at: string}>  $openSessions
      */
-    private function renderClose(RegisterOpening $opening, Collection $openSessions): Response
+    private function renderClose(User $user, RegisterOpening $opening, Collection $openSessions): Response
     {
         $opening->load(['register:id,code,name', 'store:id,code,name', 'user:id,name']);
 
@@ -143,6 +161,20 @@ class RegisterSessionController extends Controller
                 'opening_float_cents' => $opening->opening_float_cents,
             ],
             'summary' => $this->service->summary($opening),
+            'cashMovements' => $opening->cashMovements()
+                ->with('user:id,name')
+                ->orderBy('occurred_at')
+                ->get()
+                ->map(fn (CashMovement $movement) => [
+                    'id' => $movement->id,
+                    'type' => $movement->type,
+                    'amount_cents' => $movement->amount_cents,
+                    'reason' => $movement->reason,
+                    'user' => $movement->user->name,
+                    'occurred_at' => $movement->occurred_at->toIso8601String(),
+                ])
+                ->all(),
+            'canManageCash' => $user->can('manage cash') && $opening->user_id === $user->id,
             'openSessions' => $openSessions->where('id', '!=', $opening->id)->values(),
         ]);
     }

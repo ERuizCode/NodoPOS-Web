@@ -50,8 +50,8 @@ Indexes on barcode, product name, sale dates and FKs.
 
 ### Permissions (fixed, in code, created by seeder; internal keys, displayed translated)
 
-- sales: `sell`, `cancel sales`, `reprint receipts`, `apply discounts`
-- register: `open register`, `close register`
+- sales: `sell`, `cancel sales`, `return sales`, `reprint receipts`, `apply discounts`
+- register: `open register`, `close register`, `manage cash`
 - inventory: `view inventory`, `record stock entries`, `adjust inventory`
 - catalog: `manage products`, `edit prices`, `manage customers`, `manage suppliers`
 - reports: `view reports`, `export reports`
@@ -63,7 +63,7 @@ In code, permissions are always checked (`@can`, `can()`, `permission:` middlewa
 ### Base roles (seeder; names displayed translated)
 
 - **admin**: everything (via `Gate::before`), protected: cannot be deleted and its permissions cannot be edited.
-- **cashier**: open/close their register, sell, search products, register customers, reprint receipts. Cannot edit prices, cancel sales or see global reports.
+- **cashier**: open/close their register, sell, cash in/out, search products, register customers, reprint receipts. Cannot edit prices, cancel or return sales, or see global reports.
 - **warehouse**: products, inventory entries and adjustments, no register.
 
 ### Dynamic roles
@@ -127,6 +127,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 3. Sales screen, receipts, register opening and closing, inventory.
 4. Reports, multi-store admin panel, "About" and footer credit.
 5. Sync API with Sanctum and paired device management. **Done.**
+6. Cash movements and partial returns (web only). **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -179,3 +180,12 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Customers are pushed too, with server-wins: an existing id is never updated.
 - Rate limits: pairing 5/min and 10/h per IP; sync 120/min per IP and 60/min per device.
 - Version 0.5.0.
+
+## Phase 6 decisions (2026-12-17)
+
+- Cash movements (`manage cash`): `in` or `out` with a required reason, only in the user's own open session. Expected cash = float + cash sales + cash in − cash out − refunds; the closing stores `cash_in_cents`, `cash_out_cents` and `refunds_cents` (default 0 for closings pushed by Desktop).
+- Partial returns (`return sales` + store access): only completed sales; the refund is paid in cash from the returning user's open session in the sale's store and is booked in that session. Per line, quantity up to sold minus already returned; refund = `round(line_total × qty / sold_qty)`, and returning the rest refunds the exact remaining total and tax. Each line creates a positive `return` movement whose source is the return. An 80 mm return slip prints in the store's language; its author may print it while their session is open, later prints need `reprint receipts`.
+- A sale with returns cannot be cancelled (`sales.has_returns`); a pushed cancellation of one is rejected with `sync.push.has_returns`. Returns and cash movements are web only for now; push support comes when Desktop implements them.
+- Users with `return sales` see all sales of their stores. Reports subtract returns by return date: sales by day adds returns and net, by product nets returned quantity and amount (a product only returned in the range shows negative values), by store and cashier adds the refunds of whoever returned, closings show cash in/out and refunds.
+- The two permissions are added by a migration (cashier gets `manage cash`), so existing databases never re-run the seeder, which would reset edited roles.
+- Version 0.6.0.

@@ -13,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('register/open', [RegisterSessionController::class, 'open'])->name('register.open');
     Route::get('register/{opening}/close', [RegisterSessionController::class, 'closeView'])->name('register.close.form');
     Route::post('register/{opening}/close', [RegisterSessionController::class, 'close'])->name('register.close');
+    Route::post('register/{opening}/cash-movements', [RegisterSessionController::class, 'cashMovement'])->name('register.cash-movements.store');
 
     Route::get('pos', [PosController::class, 'index'])->name('pos.index');
     Route::post('pos/sales', [PosController::class, 'store'])->name('pos.sales.store');
@@ -21,6 +22,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
     Route::get('sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
     Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
+    Route::post('sales/{sale}/returns', [SaleController::class, 'storeReturn'])->name('sales.returns.store');
+    Route::get('sales/{sale}/returns/{saleReturn}/receipt', [SaleController::class, 'returnReceipt'])
+        ->scopeBindings()
+        ->name('sales.returns.receipt');
 
     Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
     Route::post('inventory/adjustments', [InventoryController::class, 'adjust'])->name('inventory.adjustments.store');

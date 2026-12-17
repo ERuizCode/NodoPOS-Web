@@ -11,6 +11,7 @@ use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\SalePayment;
+use App\Models\SaleReturn;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\InventoryService;
@@ -207,6 +208,30 @@ class SyncPushTest extends TestCase
         $this->assertSame(4480, $report['totals']['tax_cents']);
         $this->assertSame(1, $report['totals']['cancelled_count']);
         $this->assertSame(10000, $report['totals']['cancelled_cents']);
+    }
+
+    public function test_cancelling_a_sale_that_already_has_returns_is_rejected(): void
+    {
+        $opening = ['register_opening_id' => $this->openingId];
+        $sale = $this->sale(1, $this->gadget, 2000, [['cash', 10000]], 0, $opening);
+
+        $this->push([
+            'register_openings' => [['id' => $this->openingId, 'user_id' => $this->cashier->id, 'opening_float_cents' => 0, 'opened_at' => '2026-12-10T14:00:00Z']],
+            'sales' => [$sale],
+        ])->assertOk();
+
+        SaleReturn::create([
+            'sale_id' => $sale['id'], 'store_id' => $this->store->id, 'register_id' => $this->register->id,
+            'register_opening_id' => $this->openingId, 'user_id' => $this->cashier->id,
+            'returned_at' => now(), 'reason' => 'damaged', 'total_cents' => 2500, 'tax_cents' => 0,
+        ]);
+
+        $cancelled = array_replace($sale, ['status' => 'cancelled', 'cancelled_at' => '2026-12-10T20:00:00Z', 'cancelled_by' => $this->cashier->id, 'cancellation_reason' => 'mistake']);
+        $response = $this->push(['sales' => [$cancelled]])->assertOk();
+
+        $this->assertSame(['rejected'], $this->statuses($response, 'sales'));
+        $response->assertJsonPath('results.sales.0.error', 'sync.push.has_returns');
+        $this->assertSame('completed', Sale::find($sale['id'])->status);
     }
 
     public function test_repushing_the_same_payload_is_all_duplicate(): void

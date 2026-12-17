@@ -188,6 +188,10 @@ class SaleService
                 throw ValidationException::withMessages(['reason' => __('sales.already_cancelled')]);
             }
 
+            if ($sale->returns()->exists()) {
+                throw ValidationException::withMessages(['reason' => __('sales.has_returns')]);
+            }
+
             $sale->update([
                 'status' => 'cancelled',
                 'cancelled_at' => now(),

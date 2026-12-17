@@ -126,9 +126,9 @@ class ReportController extends Controller
 
         [$keys, $map, $totals] = match ($report) {
             'by_store_cashier' => [
-                ['store', 'cashier', 'tickets', 'total', 'average', 'cash', 'card', 'transfer'],
-                fn (array $r) => ["{$r['store_code']} - {$r['store_name']}", $r['cashier'], $r['tickets'], $m($r['total_cents']), $m($r['average_cents']), $m($r['cash_cents']), $m($r['card_cents']), $m($r['transfer_cents'])],
-                [$label, '', $t['tickets'], $m($t['total_cents']), $m($t['average_cents']), $m($t['cash_cents']), $m($t['card_cents']), $m($t['transfer_cents'])],
+                ['store', 'cashier', 'tickets', 'total', 'average', 'cash', 'card', 'transfer', 'returns_amount'],
+                fn (array $r) => ["{$r['store_code']} - {$r['store_name']}", $r['cashier'], $r['tickets'], $m($r['total_cents']), $m($r['average_cents']), $m($r['cash_cents']), $m($r['card_cents']), $m($r['transfer_cents']), $m($r['returns_cents'])],
+                [$label, '', $t['tickets'], $m($t['total_cents']), $m($t['average_cents']), $m($t['cash_cents']), $m($t['card_cents']), $m($t['transfer_cents']), $m($t['returns_cents'])],
             ],
             'by_product' => [
                 ['product', 'quantity', 'unit', 'amount', 'share'],
@@ -136,14 +136,14 @@ class ReportController extends Controller
                 [$label, '', '', $m($t['amount_cents']), $t['share_bp'] / 100],
             ],
             'closings' => [
-                ['closed_at', 'register', 'cashier', 'opening_float', 'expected', 'counted', 'difference', 'sales_total', 'cash', 'card', 'transfer', 'notes'],
-                fn (array $r) => [Carbon::parse((string) $r['closed_at'])->timezone($zone)->format('Y-m-d H:i'), "{$r['store_code']} / {$r['register_code']}", $r['cashier'], $m($r['opening_float_cents']), $m($r['expected_cash_cents']), $m($r['counted_cash_cents']), $m($r['difference_cents']), $m($r['sales_total_cents']), $m($r['cash_total_cents']), $m($r['card_total_cents']), $m($r['transfer_total_cents']), $r['notes']],
-                [$label, '', '', $m($t['opening_float_cents']), $m($t['expected_cash_cents']), $m($t['counted_cash_cents']), $m($t['difference_cents']), $m($t['sales_total_cents']), $m($t['cash_total_cents']), $m($t['card_total_cents']), $m($t['transfer_total_cents']), ''],
+                ['closed_at', 'register', 'cashier', 'opening_float', 'expected', 'counted', 'difference', 'sales_total', 'cash', 'card', 'transfer', 'cash_in', 'cash_out', 'refunds', 'notes'],
+                fn (array $r) => [Carbon::parse((string) $r['closed_at'])->timezone($zone)->format('Y-m-d H:i'), "{$r['store_code']} / {$r['register_code']}", $r['cashier'], $m($r['opening_float_cents']), $m($r['expected_cash_cents']), $m($r['counted_cash_cents']), $m($r['difference_cents']), $m($r['sales_total_cents']), $m($r['cash_total_cents']), $m($r['card_total_cents']), $m($r['transfer_total_cents']), $m($r['cash_in_cents']), $m($r['cash_out_cents']), $m($r['refunds_cents']), $r['notes']],
+                [$label, '', '', $m($t['opening_float_cents']), $m($t['expected_cash_cents']), $m($t['counted_cash_cents']), $m($t['difference_cents']), $m($t['sales_total_cents']), $m($t['cash_total_cents']), $m($t['card_total_cents']), $m($t['transfer_total_cents']), $m($t['cash_in_cents']), $m($t['cash_out_cents']), $m($t['refunds_cents']), ''],
             ],
             default => [
-                ['date', 'tickets', 'subtotal', 'discount', 'tax', 'total', 'cancelled', 'cancelled_amount'],
-                fn (array $r) => [$r['date'], $r['tickets'], $m($r['subtotal_cents']), $m($r['discount_cents']), $m($r['tax_cents']), $m($r['total_cents']), $r['cancelled_count'], $m($r['cancelled_cents'])],
-                [$label, $t['tickets'], $m($t['subtotal_cents']), $m($t['discount_cents']), $m($t['tax_cents']), $m($t['total_cents']), $t['cancelled_count'], $m($t['cancelled_cents'])],
+                ['date', 'tickets', 'subtotal', 'discount', 'tax', 'total', 'cancelled', 'cancelled_amount', 'returns_count', 'returns_amount', 'net'],
+                fn (array $r) => [$r['date'], $r['tickets'], $m($r['subtotal_cents']), $m($r['discount_cents']), $m($r['tax_cents']), $m($r['total_cents']), $r['cancelled_count'], $m($r['cancelled_cents']), $r['returns_count'], $m($r['returns_cents']), $m($r['net_cents'])],
+                [$label, $t['tickets'], $m($t['subtotal_cents']), $m($t['discount_cents']), $m($t['tax_cents']), $m($t['total_cents']), $t['cancelled_count'], $m($t['cancelled_cents']), $t['returns_count'], $m($t['returns_cents']), $m($t['net_cents'])],
             ],
         };
 
@@ -172,7 +172,7 @@ class ReportController extends Controller
      */
     private function activeDays(array $report): array
     {
-        $rows = array_filter($report['rows'], fn (array $row) => $row['tickets'] > 0 || $row['cancelled_count'] > 0);
+        $rows = array_filter($report['rows'], fn (array $row) => $row['tickets'] > 0 || $row['cancelled_count'] > 0 || $row['returns_count'] > 0);
 
         return ['rows' => array_reverse(array_values($rows)), 'totals' => $report['totals']];
     }

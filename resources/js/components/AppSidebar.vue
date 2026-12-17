@@ -79,7 +79,12 @@ const mainNavGroups: NavGroup[] = [
                 title: 'sales.title',
                 href: SaleController.index(),
                 icon: Receipt,
-                permission: ['sell', 'cancel sales', 'reprint receipts'],
+                permission: [
+                    'sell',
+                    'cancel sales',
+                    'reprint receipts',
+                    'return sales',
+                ],
             },
             {
                 title: 'reports.title',

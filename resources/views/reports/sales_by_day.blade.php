@@ -17,6 +17,9 @@
                 <th class="right">{{ __('reports.total') }}</th>
                 <th class="right">{{ __('reports.cancelled') }}</th>
                 <th class="right">{{ __('reports.cancelled_amount') }}</th>
+                <th class="right">{{ __('reports.returns_count') }}</th>
+                <th class="right">{{ __('reports.returns_amount') }}</th>
+                <th class="right">{{ __('reports.net') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -30,6 +33,9 @@
                     <td class="right">{{ Money::format($row['total_cents']) }}</td>
                     <td class="right">{{ $row['cancelled_count'] }}</td>
                     <td class="right">{{ Money::format($row['cancelled_cents']) }}</td>
+                    <td class="right">{{ $row['returns_count'] }}</td>
+                    <td class="right">{{ Money::format($row['returns_cents']) }}</td>
+                    <td class="right">{{ Money::format($row['net_cents']) }}</td>
                 </tr>
             @endforeach
             <tr class="totals">
@@ -41,6 +47,9 @@
                 <td class="right">{{ Money::format($t['total_cents']) }}</td>
                 <td class="right">{{ $t['cancelled_count'] }}</td>
                 <td class="right">{{ Money::format($t['cancelled_cents']) }}</td>
+                <td class="right">{{ $t['returns_count'] }}</td>
+                <td class="right">{{ Money::format($t['returns_cents']) }}</td>
+                <td class="right">{{ Money::format($t['net_cents']) }}</td>
             </tr>
         </tbody>
     </table>

@@ -96,6 +96,9 @@ const columnSets: Record<ReportKey, Column[]> = {
         cents('total_cents', 'reports.total'),
         counter('cancelled_count', 'reports.cancelled'),
         cents('cancelled_cents', 'reports.cancelled_amount'),
+        counter('returns_count', 'reports.returns_count'),
+        cents('returns_cents', 'reports.returns_amount'),
+        cents('net_cents', 'reports.net'),
     ],
     by_store_cashier: [
         {
@@ -114,6 +117,7 @@ const columnSets: Record<ReportKey, Column[]> = {
         cents('cash_cents', 'reports.cash'),
         cents('card_cents', 'reports.card'),
         cents('transfer_cents', 'reports.transfer'),
+        cents('returns_cents', 'reports.returns_amount'),
     ],
     by_product: [
         { key: 'name', label: 'reports.product', cell: (row) => num(row.name) },
@@ -165,6 +169,9 @@ const columnSets: Record<ReportKey, Column[]> = {
         cents('cash_total_cents', 'reports.cash'),
         cents('card_total_cents', 'reports.card'),
         cents('transfer_total_cents', 'reports.transfer'),
+        cents('cash_in_cents', 'reports.cash_in'),
+        cents('cash_out_cents', 'reports.cash_out'),
+        cents('refunds_cents', 'reports.refunds'),
         { key: 'notes', label: 'reports.notes', cell: (row) => num(row.notes) },
     ],
 };

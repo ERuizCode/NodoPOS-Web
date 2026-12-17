@@ -35,6 +35,8 @@ class RolesAndPermissionsTest extends TestCase
         $cashier = $this->userWithRole('cashier');
 
         $this->assertTrue($cashier->can('sell'));
+        $this->assertTrue($cashier->can('manage cash'));
+        $this->assertFalse($cashier->can('return sales'));
         $this->assertFalse($cashier->can('edit prices'));
     }
 
@@ -48,7 +50,7 @@ class RolesAndPermissionsTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        $this->assertSame(21, Permission::count());
+        $this->assertSame(23, Permission::count());
     }
 
     public function test_admin_seeder_restores_a_deleted_admin(): void

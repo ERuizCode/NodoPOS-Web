@@ -15,7 +15,8 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 - **Point of sale in the browser:** barcode and name search, cart, discounts, 16% VAT, multiple payment methods (cash, card, transfer), change calculation and printable receipts (PDF and thermal format).
 - **Multi-store and multi-register:** manage several stores, each with its own registers, prices and inventory. The web app works as one more register.
 - **Inventory control:** per-store stock based on inventory movements (entries, sales, adjustments, returns, transfers), with low-stock alerts.
-- **Cash register management:** opening and closing (cash count) per register and cashier.
+- **Cash register management:** opening and closing (cash count) per register and cashier, with cash in/out movements.
+- **Partial returns:** return some units of a sale, refunded in cash from the open session, with a printed return slip.
 - **Catalogs:** products, categories, customers and suppliers, with Excel import and export of products.
 - **Dynamic roles and permissions:** built-in roles (admin, cashier, warehouse) plus custom roles created from the admin panel with granular permissions.
 - **Reports:** sales by day, by store and cashier (per payment method), by product and register closings, exportable to Excel and PDF.
@@ -87,7 +88,7 @@ php artisan optimize
 | Role          | Can do                                                                                                                  |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | **Admin**     | Everything: users, roles, stores, registers, products, prices, purchases, reports, settings, cancel sales, link devices |
-| **Cashier**   | Open and close their register, sell, search products, register customers, reprint receipts                              |
+| **Cashier**   | Open and close their register, sell, cash in/out, search products, register customers, reprint receipts                 |
 | **Warehouse** | Products, stock entries and inventory adjustments, no register access                                                   |
 
 Permissions are fixed and defined in code. Roles are dynamic: admins can create custom roles and assign permissions from the panel. The admin role is protected and cannot be deleted.
@@ -120,6 +121,7 @@ Authentication uses Sanctum device tokens, one device per register. Push is idem
 - [x] **Phase 3:** register opening/closing, point of sale (discounts, mixed payments), 80 mm PDF receipts, sales history and cancellation, inventory with adjustments, purchases
 - [x] **Phase 4:** reports (sales by day, store and cashier, product, register closings) with Excel/PDF export, dashboard with a 30-day sales chart, About page
 - [x] **Phase 5:** sync API for NodoPOS Desktop (pairing, pull, push), devices screen and per-user register PIN
+- [x] **Phase 6:** cash in/out during a register session and partial returns with refunds, return slips and report columns (web only)
 
 ## License
 

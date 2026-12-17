@@ -107,9 +107,9 @@ class ReportExportTest extends TestCase
     public function test_xlsx_rows_are_decimals_with_totals_and_scoped_to_accessible_stores(): void
     {
         $totals = '@totals';
-        $own = [['2026-12-10', 1, 174, 0, 24, 174, 0, 0], [$totals, 1, 174, 0, 24, 174, 0, 0]];
-        $foreign = [['2026-12-10', 1, 348, 0, 48, 348, 0, 0], [$totals, 1, 348, 0, 48, 348, 0, 0]];
-        $all = [['2026-12-10', 2, 522, 0, 72, 522, 0, 0], [$totals, 2, 522, 0, 72, 522, 0, 0]];
+        $own = [['2026-12-10', 1, 174, 0, 24, 174, 0, 0, 0, 0, 174], [$totals, 1, 174, 0, 24, 174, 0, 0, 0, 0, 174]];
+        $foreign = [['2026-12-10', 1, 348, 0, 48, 348, 0, 0, 0, 0, 348], [$totals, 1, 348, 0, 48, 348, 0, 0, 0, 0, 348]];
+        $all = [['2026-12-10', 2, 522, 0, 72, 522, 0, 0, 0, 0, 522], [$totals, 2, 522, 0, 72, 522, 0, 0, 0, 0, 522]];
 
         // A foreign store id is ignored: only the user's store is exported.
         $this->assertRows('sales_by_day', $own, $this->exporter(), ['store_id' => $this->other->id]);
@@ -132,9 +132,9 @@ class ReportExportTest extends TestCase
         app(SaleService::class)->sell($cashier, $opening, [['product_id' => $widget->id, 'quantity' => 1000, 'discount_type' => null, 'discount_value' => 0]], [['method' => 'cash', 'amount' => 11600, 'tendered' => null, 'reference' => null]], null);
 
         $this->assertRows('sales_by_day', [
-            ['2026-12-10', 1, 174, 0, 24, 174, 0, 0],
-            ['2026-12-12', 1, 116, 0, 16, 116, 0, 0],
-            ['@totals', 2, 290, 0, 40, 290, 0, 0],
+            ['2026-12-10', 1, 174, 0, 24, 174, 0, 0, 0, 0, 174],
+            ['2026-12-12', 1, 116, 0, 16, 116, 0, 0, 0, 0, 116],
+            ['@totals', 2, 290, 0, 40, 290, 0, 0, 0, 0, 290],
         ], $this->exporter());
     }
 
@@ -144,13 +144,13 @@ class ReportExportTest extends TestCase
 
         // 18:00 UTC is 12:00 in the display timezone.
         $this->assertRows('closings', [
-            ['2026-12-10 12:00', 'T01 / C01', 'Anna', 10, 184, 184, 0, 174, 174, 0, 0, 'ok'],
-            [$totals, '', '', 10, 184, 184, 0, 174, 174, 0, 0, ''],
+            ['2026-12-10 12:00', 'T01 / C01', 'Anna', 10, 184, 184, 0, 174, 174, 0, 0, 0, 0, 0, 'ok'],
+            [$totals, '', '', 10, 184, 184, 0, 174, 174, 0, 0, 0, 0, 0, ''],
         ], $this->exporter());
 
         $this->assertRows('by_store_cashier', [
-            ['T01 - Main', 'Anna', 1, 174, 174, 174, 0, 0],
-            [$totals, '', 1, 174, 174, 174, 0, 0],
+            ['T01 - Main', 'Anna', 1, 174, 174, 174, 0, 0, 0],
+            [$totals, '', 1, 174, 174, 174, 0, 0, 0],
         ], $this->exporter());
     }
 
@@ -200,8 +200,8 @@ class ReportExportTest extends TestCase
         app()->setLocale('en');
 
         $data = [
-            'rows' => [['date' => '2026-12-10', 'tickets' => 1, 'subtotal_cents' => 12345, 'discount_cents' => 0, 'tax_cents' => 0, 'total_cents' => 12345, 'cancelled_count' => 0, 'cancelled_cents' => 0]],
-            'totals' => ['tickets' => 1, 'subtotal_cents' => 12345, 'discount_cents' => 0, 'tax_cents' => 0, 'total_cents' => 12345, 'cancelled_count' => 0, 'cancelled_cents' => 0],
+            'rows' => [['date' => '2026-12-10', 'tickets' => 1, 'subtotal_cents' => 12345, 'discount_cents' => 0, 'tax_cents' => 0, 'total_cents' => 12345, 'cancelled_count' => 0, 'cancelled_cents' => 0, 'returns_count' => 0, 'returns_cents' => 0, 'net_cents' => 12345]],
+            'totals' => ['tickets' => 1, 'subtotal_cents' => 12345, 'discount_cents' => 0, 'tax_cents' => 0, 'total_cents' => 12345, 'cancelled_count' => 0, 'cancelled_cents' => 0, 'returns_count' => 0, 'returns_cents' => 0, 'net_cents' => 12345],
         ];
         $base = ['title' => 'T', 'from' => '2026-12-01', 'to' => '2026-12-31', 'generatedAt' => '2026-12-31 10:00', 'userName' => 'Viewer'];
 

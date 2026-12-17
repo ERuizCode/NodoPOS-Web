@@ -26,6 +26,9 @@ export type SalesByDayRow = {
     total_cents: number;
     cancelled_count: number;
     cancelled_cents: number;
+    returns_count: number;
+    returns_cents: number;
+    net_cents: number;
 };
 
 export type StoreCashierRow = {
@@ -38,6 +41,7 @@ export type StoreCashierRow = {
     cash_cents: number;
     card_cents: number;
     transfer_cents: number;
+    returns_cents: number;
 };
 
 export type ProductRow = {
@@ -63,6 +67,9 @@ export type ClosingRow = {
     cash_total_cents: number;
     card_total_cents: number;
     transfer_total_cents: number;
+    cash_in_cents: number;
+    cash_out_cents: number;
+    refunds_cents: number;
     notes: string | null;
 };
 

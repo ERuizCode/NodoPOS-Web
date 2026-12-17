@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\CashMovement;
 use App\Models\Register;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\SalePayment;
+use App\Models\SaleReturn;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\RegisterService;
@@ -390,8 +392,44 @@ class RegisterSessionTest extends TestCase
             'card_total_cents' => 0,
             'transfer_total_cents' => 0,
             'opening_float_cents' => 1000,
+            'cash_in_cents' => 0,
+            'cash_out_cents' => 0,
+            'refunds_cents' => 0,
             'expected_cash_cents' => 3000,
         ], app(RegisterService::class)->summary($opening));
+    }
+
+    public function test_close_saves_cash_movements_and_refunds_in_the_expected_cash(): void
+    {
+        $store = Store::factory()->create();
+        $cashier = $this->cashier($store);
+        $opening = $this->openFor($cashier, Register::factory()->for($store)->create(), 10000);
+        $sale = $this->sale($opening, 5000, ['cash' => 5000]);
+
+        foreach ([['in', 2000], ['out', 500]] as [$type, $amount]) {
+            CashMovement::create([
+                'store_id' => $store->id, 'register_id' => $opening->register_id, 'register_opening_id' => $opening->id,
+                'user_id' => $cashier->id, 'type' => $type, 'amount_cents' => $amount, 'reason' => 'test', 'occurred_at' => now(),
+            ]);
+        }
+        SaleReturn::create([
+            'sale_id' => $sale->id, 'store_id' => $store->id, 'register_id' => $opening->register_id,
+            'register_opening_id' => $opening->id, 'user_id' => $cashier->id, 'returned_at' => now(),
+            'reason' => 'test', 'total_cents' => 1500, 'tax_cents' => 0,
+        ]);
+
+        $this->actingAs($cashier)->post(route('register.close', $opening), ['counted_cash' => '150.00'])
+            ->assertRedirect(route('register.show'));
+
+        // 100.00 float + 50.00 cash sale + 20.00 in - 5.00 out - 15.00 refunds.
+        $this->assertDatabaseHas('register_closings', [
+            'register_opening_id' => $opening->id,
+            'cash_in_cents' => 2000,
+            'cash_out_cents' => 500,
+            'refunds_cents' => 1500,
+            'expected_cash_cents' => 15000,
+            'difference_cents' => 0,
+        ]);
     }
 
     /**

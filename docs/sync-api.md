@@ -70,6 +70,7 @@ Per-record push rejections (inside `results`, not HTTP errors):
 | `sync.push.payments_short`          | Payments add up to less than the total.                                                             |
 | `sync.push.conflict`                | The id exists with different data or belongs to another register; or the opening is already closed. |
 | `sync.push.invalid_transition`      | Only `completed` to `cancelled` may change on an existing sale.                                     |
+| `sync.push.has_returns`             | A sale with returns cannot be cancelled.                                                            |
 | `sync.push.cancellation_incomplete` | Cancelled sale without `cancelled_at`, `cancelled_by` or `cancellation_reason`.                     |
 | `sync.push.type_not_allowed`        | Movement type other than `sale`, `return`, `adjustment`.                                            |
 | `sync.push.invalid_quantity`        | `sale` movement with positive quantity, or `return` with negative.                                  |
@@ -269,7 +270,7 @@ Each result has `status`:
 
 ### Idempotency and updates
 
-Pushing the same record again returns `duplicate`. If an id exists but belongs to another register, or its immutable data differs, the result is `rejected` with `sync.push.conflict`. The only allowed update is a sale going from `completed` to `cancelled` (send the full sale with status `cancelled` and the cancellation fields); the id, receipt number, sequence, subtotal and total must match the stored sale. Any other status change is `sync.push.invalid_transition`.
+Pushing the same record again returns `duplicate`. If an id exists but belongs to another register, or its immutable data differs, the result is `rejected` with `sync.push.conflict`. The only allowed update is a sale going from `completed` to `cancelled` (send the full sale with status `cancelled` and the cancellation fields); the id, receipt number, sequence, subtotal and total must match the stored sale. Any other status change is `sync.push.invalid_transition`. A sale that already has returns on the server cannot be cancelled: it is rejected with `sync.push.has_returns`.
 
 A closing marks its opening as closed. Several openings may be open for one register; the server does not enforce "one open per register".
 

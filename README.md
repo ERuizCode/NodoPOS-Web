@@ -20,8 +20,8 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 - **Cash register management:** opening and closing (cash count) per register and cashier.
 - **Catalogs:** products, categories, customers and suppliers, with Excel import and export of products.
 - **Dynamic roles and permissions:** built-in roles (admin, cashier, warehouse) plus custom roles created from the admin panel with granular permissions.
-- **Reports:** sales by day, store, cashier and product, exportable to Excel and PDF.
-- **Admin dashboard:** view all stores or filter by one; manage stores, registers, users, roles and linked devices.
+- **Reports:** sales by day, by store and cashier (per payment method), by product and register closings, exportable to Excel and PDF.
+- **Dashboard:** today's sales, tickets, open registers and low stock, a 30-day sales chart and top products, for all stores or one. Stores, registers, users and roles are managed from the admin panel; linked devices come with the sync API.
 - **Sync API:** device pairing and push/pull endpoints for NodoPOS Desktop registers.
 
 ## Tech stack
@@ -117,7 +117,7 @@ Authentication uses Sanctum device tokens. Sales and movements are always accept
 - [x] **Phase 1:** project setup, database schema, models, seeders, roles and permissions
 - [x] **Phase 2:** admin panel for categories, products (per-store prices, Excel import/export), customers, suppliers, stores, registers, users and roles
 - [x] **Phase 3:** register opening/closing, point of sale (discounts, mixed payments), 80 mm PDF receipts, sales history and cancellation, inventory with adjustments, purchases
-- [ ] **Phase 4:** reports and multi-store admin dashboard
+- [x] **Phase 4:** reports (sales by day, store and cashier, product, register closings) with Excel/PDF export, dashboard with a 30-day sales chart, About page
 - [ ] **Phase 5:** sync API for NodoPOS Desktop
 
 ## License

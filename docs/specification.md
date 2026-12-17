@@ -155,4 +155,13 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Inventory is the sum of movements per store; low stock means `min_stock > 0` and stock below it. Adjustments are signed, need a reason and `adjust inventory`.
 - Stock entries are purchases (`record stock entries`): optional supplier, invoice, date, lines with quantity and unit cost; each line creates a positive `receipt` movement. Cancelling reverses them with `adjustment` movements linked to the purchase; who/when/why is read back from those movements (no extra columns).
 - Dates are stored in UTC and shown in `APP_DISPLAY_TIMEZONE` (default America/Mexico_City); day filters are days in that timezone.
-- Out of scope for now: transfers between stores, sale-level discounts, reports (phase 4), sync API (phase 5).
+- Out of scope for now: transfers between stores, sale-level discounts, sync API and devices (phase 5).
+
+## Phase 4 decisions
+
+- Reports need `view reports`; exporting also needs `export reports`. Four reports: sales by day, by store and cashier (amount per payment method), by product, and register closings. They cover only the user's stores; a foreign `store_id` is ignored.
+- Only completed sales count in totals; cancelled sales are shown apart. Days are days in `APP_DISPLAY_TIMEZONE`, bucketed in PHP so the queries stay portable to SQLite; the range defaults to the current month and is capped at 366 days. The daily report page and exports list only days with activity.
+- Excel exports have numeric money and quantity cells and a totals row; every text cell is written as a string so names never become formulas. PDFs are letter size in the user's language.
+- The dashboard shows numbers only to users with `view reports` (low stock also needs `view inventory`); others get shortcuts to the screens they can open. The chart is plain CSS, with no chart library.
+- About page (version in `config('app.version')`) and a "Powered by NodoPOS" credit in the sidebar and on the login screen replace the starter kit's links.
+- Linked devices move to phase 5 together with the sync API.

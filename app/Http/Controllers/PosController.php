@@ -12,6 +12,7 @@ use App\Services\SaleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -139,6 +140,7 @@ class PosController extends Controller
                 'price_cents' => $product->priceAt($storeId),
                 'tax_rate' => $product->tax_rate,
                 'stock' => $product->stockAt($storeId),
+                'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
             ])
             ->all();
     }

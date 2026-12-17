@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
+import { ImageOff } from '@lucide/vue';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
@@ -334,17 +335,33 @@ const confirmSale = () => {
                             :key="product.id"
                             class="flex items-center justify-between gap-2 p-2 text-sm"
                         >
-                            <div class="min-w-0 flex-1">
-                                <div class="truncate font-medium">
-                                    {{ product.name }}
-                                </div>
+                            <div class="flex min-w-0 flex-1 items-center gap-2">
+                                <img
+                                    v-if="product.image_url"
+                                    :src="product.image_url"
+                                    :alt="product.name"
+                                    loading="lazy"
+                                    class="size-10 shrink-0 rounded object-cover"
+                                />
                                 <div
-                                    class="text-xs break-words text-muted-foreground"
+                                    v-else
+                                    class="flex size-10 shrink-0 items-center justify-center rounded bg-muted text-muted-foreground"
+                                    aria-hidden="true"
                                 >
-                                    {{ product.barcode ?? product.sku }} ·
-                                    {{ format(product.price_cents) }} ·
-                                    {{ $t('pos.stock') }}:
-                                    {{ product.stock / 1000 }}
+                                    <ImageOff class="size-5" />
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="truncate font-medium">
+                                        {{ product.name }}
+                                    </div>
+                                    <div
+                                        class="text-xs break-words text-muted-foreground"
+                                    >
+                                        {{ product.barcode ?? product.sku }} ·
+                                        {{ format(product.price_cents) }} ·
+                                        {{ $t('pos.stock') }}:
+                                        {{ product.stock / 1000 }}
+                                    </div>
                                 </div>
                             </div>
                             <Button

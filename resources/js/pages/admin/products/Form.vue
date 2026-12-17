@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { ImageOff } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -56,6 +58,55 @@ const categoryLabel = computed(() => {
     );
 });
 const unitLabel = computed(() => trans(`units.${unit.value}`));
+
+const removeImage = ref(false);
+const selectedImageUrl = ref<string | null>(null);
+const imageInputRef = useTemplateRef('imageInputRef');
+
+const imagePreviewUrl = computed(() => {
+    if (selectedImageUrl.value) {
+        return selectedImageUrl.value;
+    }
+
+    return removeImage.value ? null : (props.product?.image_url ?? null);
+});
+
+const onImageChange = (event: Event) => {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+
+    if (selectedImageUrl.value) {
+        URL.revokeObjectURL(selectedImageUrl.value);
+    }
+
+    selectedImageUrl.value = file ? URL.createObjectURL(file) : null;
+
+    if (file) {
+        removeImage.value = false;
+    }
+};
+
+const onRemoveImageChange = (checked: boolean) => {
+    removeImage.value = checked;
+
+    if (!checked) {
+        return;
+    }
+
+    if (selectedImageUrl.value) {
+        URL.revokeObjectURL(selectedImageUrl.value);
+        selectedImageUrl.value = null;
+    }
+
+    if (imageInputRef.value) {
+        imageInputRef.value.$el.value = '';
+    }
+};
+
+onBeforeUnmount(() => {
+    if (selectedImageUrl.value) {
+        URL.revokeObjectURL(selectedImageUrl.value);
+    }
+});
 
 defineOptions({
     layout: (props: { product: ProductForm | null }) => ({
@@ -230,6 +281,66 @@ defineOptions({
                     :default-value="product?.description ?? ''"
                 />
                 <InputError class="mt-2" :message="errors.description" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="image">{{ $t('products.image') }}</Label>
+                <div class="flex items-center gap-4">
+                    <img
+                        v-if="imagePreviewUrl"
+                        :src="imagePreviewUrl"
+                        :alt="product?.name ?? $t('products.image')"
+                        class="size-24 shrink-0 rounded-md border object-cover"
+                    />
+                    <div
+                        v-else
+                        class="flex size-24 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground"
+                        aria-hidden="true"
+                    >
+                        <ImageOff class="size-8" />
+                    </div>
+                    <div class="min-w-0 flex-1 space-y-2">
+                        <Input
+                            id="image"
+                            ref="imageInputRef"
+                            name="image"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            aria-describedby="image-help"
+                            @change="onImageChange"
+                        />
+                        <p
+                            id="image-help"
+                            class="text-sm text-muted-foreground"
+                        >
+                            {{ $t('products.image_help') }}
+                        </p>
+                        <template v-if="product?.image_url">
+                            <div class="flex items-center gap-2">
+                                <Checkbox
+                                    id="remove_image"
+                                    :model-value="removeImage"
+                                    @update:model-value="
+                                        (checked) =>
+                                            onRemoveImageChange(
+                                                checked === true,
+                                            )
+                                    "
+                                />
+                                <input
+                                    type="hidden"
+                                    name="remove_image"
+                                    :value="removeImage ? '1' : '0'"
+                                />
+                                <Label for="remove_image" class="font-normal">
+                                    {{ $t('products.remove_image') }}
+                                </Label>
+                            </div>
+                            <InputError :message="errors.remove_image" />
+                        </template>
+                    </div>
+                </div>
+                <InputError class="mt-2" :message="errors.image" />
             </div>
 
             <div class="grid gap-2">

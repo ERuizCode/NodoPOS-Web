@@ -12,7 +12,9 @@ use App\Models\Store;
 use App\Services\ProductService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
@@ -27,7 +29,7 @@ class ProductController extends Controller
         $search = trim((string) $request->query('search'));
 
         $products = Product::query()
-            ->select(['id', 'category_id', 'barcode', 'sku', 'name', 'price_cents', 'unit', 'active'])
+            ->select(['id', 'category_id', 'barcode', 'sku', 'name', 'price_cents', 'unit', 'active', 'image_path'])
             ->with(['category' => fn ($query) => $query->withTrashed()->select(['id', 'name'])])
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('name', 'like', "%{$search}%")
@@ -45,6 +47,7 @@ class ProductController extends Controller
                 'price_cents' => $product->price_cents,
                 'unit' => $product->unit,
                 'active' => $product->active,
+                'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
             ]);
 
         return Inertia::render('admin/products/Index', [
@@ -89,7 +92,13 @@ class ProductController extends Controller
             ? $request->validated('store_prices')
             : null;
 
-        $products->save(new Product, $request->productAttributes(), $storePrices);
+        $products->save(
+            new Product,
+            $request->productAttributes(),
+            $storePrices,
+            $this->uploadedImage($request),
+            $request->boolean('remove_image'),
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('products.created')]);
 
@@ -109,7 +118,13 @@ class ProductController extends Controller
             ? $request->validated('store_prices')
             : null;
 
-        $products->save($product, $request->productAttributes(), $storePrices);
+        $products->save(
+            $product,
+            $request->productAttributes(),
+            $storePrices,
+            $this->uploadedImage($request),
+            $request->boolean('remove_image'),
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('products.updated')]);
 
@@ -142,6 +157,7 @@ class ProductController extends Controller
                 'sku' => $product->sku,
                 'name' => $product->name,
                 'description' => $product->description,
+                'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
                 'unit' => $product->unit,
                 'price' => number_format($product->price_cents / 100, 2, '.', ''),
                 'tax_rate' => number_format($product->tax_rate / 100, 2, '.', ''),
@@ -176,5 +192,12 @@ class ProductController extends Controller
         }
 
         return $props;
+    }
+
+    private function uploadedImage(ProductRequest $request): ?UploadedFile
+    {
+        $image = $request->file('image');
+
+        return $image instanceof UploadedFile ? $image : null;
     }
 }

@@ -200,6 +200,7 @@ The server never moves the cursor back: `upto >= since`. Apply changes by `id`, 
 - A user that was deleted, or changed and is out of scope (not in the store and not admin), arrives as `{"id", "change_number", "removed": true}` with no personal data: delete the user and their PIN hash locally.
 - `roles`: full snapshot on every pull, role name to permission names. Roles are not paged.
 - Booleans are `true`/`false`, money and quantities integers.
+- Product photos: `products.image_path` is the relative path on the server's public disk (`products/<uuid>.webp`), or `null` when the product has no photo. The desktop downloads each photo once from `{server}/storage/{image_path}` (where `{server}` is the API origin) and caches it locally; a replaced or removed photo arrives as a new `image_path` (or `null`) on the product's row with its `change_number`.
 - Only the columns shown are sent. Never sent: passwords, 2FA data, tokens, sales, purchases, inventory movements, pairing codes or other stores' data.
 
 ## POST /api/sync/push

@@ -41,7 +41,8 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative so images load from any host the app is opened on (LAN IP, another port).
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

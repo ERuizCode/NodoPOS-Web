@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $sku
  * @property string $name
  * @property string|null $description
+ * @property string|null $image_path
  * @property string $unit
  * @property int $price_cents
  * @property int $tax_rate Basis points (1600 = 16 %).
@@ -29,7 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property int $change_number
  */
-#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'unit', 'price_cents', 'tax_rate', 'active'])]
+#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'tax_rate', 'active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */

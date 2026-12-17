@@ -63,6 +63,7 @@ Set your database credentials in `.env`, then run:
 
 ```bash
 php artisan migrate --seed
+php artisan storage:link
 npm run dev
 ```
 

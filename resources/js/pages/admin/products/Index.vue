@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
+import { ImageOff } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import Heading from '@/components/Heading.vue';
@@ -181,6 +182,11 @@ const submitImport = () => {
             <Table>
                 <TableHeader>
                     <TableRow>
+                        <TableHead class="w-14">
+                            <span class="sr-only">{{
+                                $t('products.image')
+                            }}</span>
+                        </TableHead>
                         <TableHead>{{ $t('products.name') }}</TableHead>
                         <TableHead>{{
                             $t('products.barcode') + ' / ' + $t('products.sku')
@@ -198,6 +204,22 @@ const submitImport = () => {
                         v-for="product in products.data"
                         :key="product.id"
                     >
+                        <TableCell>
+                            <img
+                                v-if="product.image_url"
+                                :src="product.image_url"
+                                :alt="product.name"
+                                loading="lazy"
+                                class="size-10 rounded object-cover"
+                            />
+                            <div
+                                v-else
+                                class="flex size-10 items-center justify-center rounded bg-muted text-muted-foreground"
+                                aria-hidden="true"
+                            >
+                                <ImageOff class="size-5" />
+                            </div>
+                        </TableCell>
                         <TableCell class="font-medium">{{
                             product.name
                         }}</TableCell>
@@ -283,7 +305,7 @@ const submitImport = () => {
                             </div>
                         </TableCell>
                     </TableRow>
-                    <TableEmpty v-if="products.data.length === 0" :colspan="6">
+                    <TableEmpty v-if="products.data.length === 0" :colspan="7">
                         {{ $t('products.empty') }}
                     </TableEmpty>
                 </TableBody>

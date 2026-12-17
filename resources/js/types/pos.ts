@@ -43,6 +43,7 @@ export type PosProduct = {
     price_cents: number;
     tax_rate: number;
     stock: number;
+    image_url: string | null;
 };
 
 export type PosCustomer = {

@@ -14,6 +14,7 @@ export type ProductListItem = {
     price_cents: number;
     unit: string;
     active: boolean;
+    image_url: string | null;
 };
 
 export type ProductForm = {
@@ -23,6 +24,7 @@ export type ProductForm = {
     sku: string | null;
     name: string;
     description: string | null;
+    image_url: string | null;
     unit: string;
     price: string;
     tax_rate: string;

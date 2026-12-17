@@ -16,7 +16,7 @@ class SyncPullService
     /** Column => cast for each synced table (explicit lists: nothing else ever reaches the device). */
     private const TABLES = [
         'categories' => ['id' => 's', 'name' => 's', 'description' => 's'],
-        'products' => ['id' => 's', 'category_id' => 's', 'barcode' => 's', 'sku' => 's', 'name' => 's', 'description' => 's', 'unit' => 's', 'price_cents' => 'i', 'tax_rate' => 'i', 'active' => 'b'],
+        'products' => ['id' => 's', 'category_id' => 's', 'barcode' => 's', 'sku' => 's', 'name' => 's', 'description' => 's', 'image_path' => 's', 'unit' => 's', 'price_cents' => 'i', 'tax_rate' => 'i', 'active' => 'b'],
         'product_store' => ['id' => 's', 'product_id' => 's', 'store_id' => 's', 'price_cents' => 'i', 'min_stock' => 'i'],
         'customers' => ['id' => 's', 'name' => 's', 'tax_id' => 's', 'email' => 's', 'phone' => 's', 'address' => 's', 'notes' => 's'],
         'suppliers' => ['id' => 's', 'name' => 's', 'tax_id' => 's', 'contact_name' => 's', 'email' => 's', 'phone' => 's', 'address' => 's'],

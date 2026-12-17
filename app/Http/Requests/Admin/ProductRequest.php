@@ -40,6 +40,8 @@ class ProductRequest extends FormRequest
                 Rule::unique('products', 'sku')->withoutTrashed()->ignore($product),
             ],
             'description' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_image' => ['nullable', 'boolean'],
             ...Arr::except(self::sharedRules(), ['barcode', 'sku']),
             'store_prices' => ['sometimes', 'array'],
             'store_prices.*.store_id' => [
@@ -77,7 +79,7 @@ class ProductRequest extends FormRequest
      */
     public function productAttributes(): array
     {
-        return self::toAttributes($this->validated());
+        return self::toAttributes(Arr::except($this->validated(), ['image', 'remove_image']));
     }
 
     /**

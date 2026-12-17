@@ -11,7 +11,7 @@ trait Syncable
     {
         // remember_token and updated_at alone are not business changes (e.g. login with "remember me").
         static::saving(function ($model) {
-            if (! $model->exists || collect($model->getDirty())->except(['remember_token', 'updated_at'])->isNotEmpty()) {
+            if (! $model->exists || array_diff_key($model->getDirty(), ['remember_token' => true, 'updated_at' => true]) !== []) {
                 $model->change_number = ChangeCounter::next();
             }
         });

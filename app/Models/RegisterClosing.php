@@ -50,21 +50,25 @@ class RegisterClosing extends Model
         ];
     }
 
+    /** @return BelongsTo<RegisterOpening, $this> */
     public function registerOpening(): BelongsTo
     {
         return $this->belongsTo(RegisterOpening::class);
     }
 
+    /** @return BelongsTo<Store, $this> */
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
     }
 
+    /** @return BelongsTo<Register, $this> */
     public function register(): BelongsTo
     {
         return $this->belongsTo(Register::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

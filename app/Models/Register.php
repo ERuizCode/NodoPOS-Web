@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use Database\Factories\RegisterFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,28 +28,33 @@ use Illuminate\Support\Carbon;
 #[Fillable(['store_id', 'code', 'name', 'active'])]
 class Register extends Model
 {
-    use HasUuids, SoftDeletes, Syncable;
+    /** @use HasFactory<RegisterFactory> */
+    use HasFactory, HasUuids, SoftDeletes, Syncable;
 
     protected function casts(): array
     {
         return ['active' => 'boolean'];
     }
 
+    /** @return BelongsTo<Store, $this> */
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
     }
 
+    /** @return HasOne<Device, $this> */
     public function device(): HasOne
     {
         return $this->hasOne(Device::class);
     }
 
+    /** @return HasMany<Sale, $this> */
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
     }
 
+    /** @return HasMany<RegisterOpening, $this> */
     public function openings(): HasMany
     {
         return $this->hasMany(RegisterOpening::class);

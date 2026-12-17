@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Exports\ProductsExport;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ProductRequest;
+use App\Imports\ProductsImport;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Store;
+use App\Services\ProductService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+class ProductController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        Gate::authorize('viewAny', Product::class);
+
+        $search = trim((string) $request->query('search'));
+
+        $products = Product::query()
+            ->select(['id', 'category_id', 'barcode', 'sku', 'name', 'price_cents', 'unit', 'active'])
+            ->with(['category' => fn ($query) => $query->withTrashed()->select(['id', 'name'])])
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('barcode', 'like', "%{$search}%")
+                ->orWhere('sku', 'like', "%{$search}%")))
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Product $product) => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'barcode' => $product->barcode,
+                'sku' => $product->sku,
+                'category' => $product->category?->name,
+                'price_cents' => $product->price_cents,
+                'unit' => $product->unit,
+                'active' => $product->active,
+            ]);
+
+        return Inertia::render('admin/products/Index', [
+            'products' => $products,
+            'filters' => ['search' => $search],
+        ]);
+    }
+
+    public function export(): BinaryFileResponse
+    {
+        Gate::authorize('viewAny', Product::class);
+
+        return Excel::download(new ProductsExport, 'products-'.now()->toDateString().'.xlsx');
+    }
+
+    public function import(Request $request, ProductsImport $import, ProductService $products): RedirectResponse
+    {
+        Gate::authorize('create', Product::class);
+
+        $request->validate(['file' => ['required', 'file', 'mimes:xlsx,csv', 'max:2048']]);
+
+        $result = $import->import($request->file('file'), $products);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => __('products.import_done', $result),
+        ]);
+
+        return to_route('admin.products.index');
+    }
+
+    public function create(): Response
+    {
+        Gate::authorize('create', Product::class);
+
+        return Inertia::render('admin/products/Form', $this->formProps(null));
+    }
+
+    public function store(ProductRequest $request, ProductService $products): RedirectResponse
+    {
+        $storePrices = Gate::allows('editStorePrices', Product::class)
+            ? $request->validated('store_prices')
+            : null;
+
+        $products->save(new Product, $request->productAttributes(), $storePrices);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('products.created')]);
+
+        return to_route('admin.products.index');
+    }
+
+    public function edit(Product $product): Response
+    {
+        Gate::authorize('update', $product);
+
+        return Inertia::render('admin/products/Form', $this->formProps($product));
+    }
+
+    public function update(ProductRequest $request, Product $product, ProductService $products): RedirectResponse
+    {
+        $storePrices = Gate::allows('editStorePrices', Product::class)
+            ? $request->validated('store_prices')
+            : null;
+
+        $products->save($product, $request->productAttributes(), $storePrices);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('products.updated')]);
+
+        return to_route('admin.products.index');
+    }
+
+    public function destroy(Product $product): RedirectResponse
+    {
+        Gate::authorize('delete', $product);
+
+        $product->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('products.deleted')]);
+
+        return to_route('admin.products.index');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formProps(?Product $product): array
+    {
+        $canEditStorePrices = Gate::allows('editStorePrices', Product::class);
+
+        $props = [
+            'product' => $product ? [
+                'id' => $product->id,
+                'category_id' => $product->category_id,
+                'barcode' => $product->barcode,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'description' => $product->description,
+                'unit' => $product->unit,
+                'price' => number_format($product->price_cents / 100, 2, '.', ''),
+                'tax_rate' => number_format($product->tax_rate / 100, 2, '.', ''),
+                'active' => $product->active,
+            ] : null,
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'units' => Product::UNITS,
+            'canEditStorePrices' => $canEditStorePrices,
+        ];
+
+        if ($canEditStorePrices) {
+            $storePrices = $product?->storePrices()->get()->keyBy('store_id') ?? collect();
+
+            $props['stores'] = Store::query()
+                ->where('active', true)
+                ->orderBy('code')
+                ->get(['id', 'code', 'name'])
+                ->map(function (Store $store) use ($storePrices) {
+                    $current = $storePrices->get($store->id);
+
+                    return [
+                        'id' => $store->id,
+                        'code' => $store->code,
+                        'name' => $store->name,
+                        'price' => $current?->price_cents !== null
+                            ? number_format($current->price_cents / 100, 2, '.', '')
+                            : null,
+                        'min_stock' => number_format(($current->min_stock ?? 0) / 1000, 3, '.', ''),
+                    ];
+                })
+                ->all();
+        }
+
+        return $props;
+    }
+}

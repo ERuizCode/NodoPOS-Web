@@ -19,11 +19,10 @@ class SetLocale
      */
     public static function locales(): array
     {
-        return self::$locales ??= collect(glob(lang_path('*'), GLOB_ONLYDIR) ?: [])
-            ->map('basename')
-            ->filter(fn ($locale) => is_file(lang_path("$locale.json")))
-            ->values()
-            ->all();
+        return self::$locales ??= array_values(array_filter(
+            array_map('basename', glob(lang_path('*'), GLOB_ONLYDIR) ?: []),
+            fn (string $locale) => is_file(lang_path("$locale.json")),
+        ));
     }
 
     public function handle(Request $request, Closure $next): Response

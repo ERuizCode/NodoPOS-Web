@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -22,8 +24,10 @@ use Illuminate\Support\Carbon;
 #[Fillable(['name', 'description'])]
 class Category extends Model
 {
-    use HasUuids, SoftDeletes, Syncable;
+    /** @use HasFactory<CategoryFactory> */
+    use HasFactory, HasUuids, SoftDeletes, Syncable;
 
+    /** @return HasMany<Product, $this> */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

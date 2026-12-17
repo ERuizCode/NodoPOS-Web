@@ -18,7 +18,7 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 - **Multi-store and multi-register:** manage several stores, each with its own registers, prices and inventory. The web app works as one more register.
 - **Inventory control:** per-store stock based on inventory movements (entries, sales, adjustments, returns, transfers), with low-stock alerts.
 - **Cash register management:** opening and closing (cash count) per register and cashier.
-- **Catalogs:** products, categories, customers and suppliers, with Excel import and export.
+- **Catalogs:** products, categories, customers and suppliers, with Excel import and export of products.
 - **Dynamic roles and permissions:** built-in roles (admin, cashier, warehouse) plus custom roles created from the admin panel with granular permissions.
 - **Reports:** sales by day, store, cashier and product, exportable to Excel and PDF.
 - **Admin dashboard:** view all stores or filter by one; manage stores, registers, users, roles and linked devices.
@@ -26,14 +26,14 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 
 ## Tech stack
 
-| Area | Technologies |
-|---|---|
-| **Backend** | Laravel 13, PHP 8.5, MySQL 8.4 |
-| **Frontend** | Inertia.js, Vue 3 + TypeScript, Tailwind CSS, Vite (official Laravel Vue starter kit) |
-| **Auth & roles** | Laravel Fortify, spatie/laravel-permission |
-| **i18n** | laravel-lang, laravel-vue-i18n (Spanish and English) |
-| **API** | Laravel Sanctum (device tokens) |
-| **Documents** | barryvdh/laravel-dompdf, maatwebsite/excel, picqer/php-barcode-generator |
+| Area             | Technologies                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| **Backend**      | Laravel 13, PHP 8.5, MySQL 8.4                                                        |
+| **Frontend**     | Inertia.js, Vue 3 + TypeScript, Tailwind CSS, Vite (official Laravel Vue starter kit) |
+| **Auth & roles** | Laravel Fortify, spatie/laravel-permission                                            |
+| **i18n**         | laravel-lang, laravel-vue-i18n (Spanish and English)                                  |
+| **API**          | Laravel Sanctum (device tokens)                                                       |
+| **Documents**    | barryvdh/laravel-dompdf, maatwebsite/excel, picqer/php-barcode-generator              |
 
 ## Getting started
 
@@ -84,11 +84,11 @@ php artisan optimize
 
 ## Roles
 
-| Role | Can do |
-|---|---|
-| **Admin** | Everything: users, roles, stores, registers, products, prices, purchases, reports, settings, cancel sales, link devices |
-| **Cashier** | Open and close their register, sell, search products, register customers, reprint receipts |
-| **Warehouse** | Products, stock entries and inventory adjustments, no register access |
+| Role          | Can do                                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Admin**     | Everything: users, roles, stores, registers, products, prices, purchases, reports, settings, cancel sales, link devices |
+| **Cashier**   | Open and close their register, sell, search products, register customers, reprint receipts                              |
+| **Warehouse** | Products, stock entries and inventory adjustments, no register access                                                   |
 
 Permissions are fixed and defined in code. Roles are dynamic: admins can create custom roles and assign permissions from the panel. The admin role is protected and cannot be deleted.
 
@@ -104,10 +104,10 @@ Permissions are fixed and defined in code. Roles are dynamic: admins can create 
 
 ## Sync API (overview)
 
-| Endpoint | Purpose |
-|---|---|
-| `POST /api/devices/link` | Pair a desktop register using a code generated in the admin panel |
-| `POST /api/sync/push` | Upload sales, cash closings and inventory movements from a register |
+| Endpoint                     | Purpose                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `POST /api/devices/link`     | Pair a desktop register using a code generated in the admin panel         |
+| `POST /api/sync/push`        | Upload sales, cash closings and inventory movements from a register       |
 | `GET /api/sync/pull?since=N` | Download catalog, prices, users and roles changed after change number `N` |
 
 Authentication uses Sanctum device tokens. Sales and movements are always accepted; catalog data is owned by the server.
@@ -115,7 +115,7 @@ Authentication uses Sanctum device tokens. Sales and movements are always accept
 ## Roadmap
 
 - [x] **Phase 1:** project setup, database schema, models, seeders, roles and permissions
-- [ ] **Phase 2:** catalog management and user/role management
+- [x] **Phase 2:** admin panel for categories, products (per-store prices, Excel import/export), customers, suppliers, stores, registers, users and roles
 - [ ] **Phase 3:** sales screen, receipts, cash register opening/closing, inventory
 - [ ] **Phase 4:** reports and multi-store admin dashboard
 - [ ] **Phase 5:** sync API for NodoPOS Desktop

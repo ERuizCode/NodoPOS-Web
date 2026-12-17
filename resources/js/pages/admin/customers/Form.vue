@@ -1,0 +1,134 @@
+<script setup lang="ts">
+import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import type { Customer } from '@/types';
+
+const props = defineProps<{
+    customer: Customer | null;
+}>();
+
+const title = computed(() =>
+    props.customer ? 'customers.edit' : 'customers.new',
+);
+
+const form = computed(() =>
+    props.customer
+        ? CustomerController.update.form(props.customer.id)
+        : CustomerController.store.form(),
+);
+
+defineOptions({
+    layout: (props: { customer: Customer | null }) => ({
+        breadcrumbs: [
+            {
+                title: 'customers.title',
+                href: CustomerController.index(),
+            },
+            {
+                title: props.customer ? 'customers.edit' : 'customers.new',
+                href: props.customer
+                    ? CustomerController.edit.url(props.customer.id)
+                    : CustomerController.create.url(),
+            },
+        ],
+    }),
+});
+</script>
+
+<template>
+    <Head :title="$t(title)" />
+
+    <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <Heading :title="$t(title)" />
+
+        <Form
+            v-bind="form"
+            class="max-w-xl space-y-6"
+            v-slot="{ errors, processing }"
+        >
+            <div class="grid gap-2">
+                <Label for="name">{{ $t('customers.name') }}</Label>
+                <Input
+                    id="name"
+                    name="name"
+                    class="mt-1 block w-full"
+                    :default-value="customer?.name ?? ''"
+                    required
+                    autocomplete="off"
+                />
+                <InputError class="mt-2" :message="errors.name" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="tax_id">{{ $t('customers.tax_id') }}</Label>
+                <Input
+                    id="tax_id"
+                    name="tax_id"
+                    :default-value="customer?.tax_id ?? ''"
+                    autocomplete="off"
+                />
+                <InputError class="mt-2" :message="errors.tax_id" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="email">{{ $t('customers.email') }}</Label>
+                <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    :default-value="customer?.email ?? ''"
+                    autocomplete="off"
+                />
+                <InputError class="mt-2" :message="errors.email" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="phone">{{ $t('customers.phone') }}</Label>
+                <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    :default-value="customer?.phone ?? ''"
+                    autocomplete="off"
+                />
+                <InputError class="mt-2" :message="errors.phone" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="address">{{ $t('customers.address') }}</Label>
+                <Textarea
+                    id="address"
+                    name="address"
+                    :default-value="customer?.address ?? ''"
+                />
+                <InputError class="mt-2" :message="errors.address" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="notes">{{ $t('customers.notes') }}</Label>
+                <Textarea
+                    id="notes"
+                    name="notes"
+                    :default-value="customer?.notes ?? ''"
+                />
+                <InputError class="mt-2" :message="errors.notes" />
+            </div>
+
+            <div class="flex items-center gap-4">
+                <Button :disabled="processing">{{ $t('common.save') }}</Button>
+                <Button variant="secondary" as-child>
+                    <Link :href="CustomerController.index()">
+                        {{ $t('common.cancel') }}
+                    </Link>
+                </Button>
+            </div>
+        </Form>
+    </div>
+</template>

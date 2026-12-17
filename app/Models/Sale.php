@@ -61,46 +61,55 @@ class Sale extends Model
         return sprintf('%s-%s-%06d', $store->code, $register->code, $sequence);
     }
 
+    /** @return BelongsTo<Store, $this> */
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
     }
 
+    /** @return BelongsTo<Register, $this> */
     public function register(): BelongsTo
     {
         return $this->belongsTo(Register::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function cancelledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by');
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return BelongsTo<RegisterOpening, $this> */
     public function registerOpening(): BelongsTo
     {
         return $this->belongsTo(RegisterOpening::class);
     }
 
+    /** @return HasMany<SaleItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(SaleItem::class);
     }
 
+    /** @return HasMany<SalePayment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(SalePayment::class);
     }
 
+    /** @return MorphMany<InventoryMovement, $this> */
     public function movements(): MorphMany
     {
         return $this->morphMany(InventoryMovement::class, 'source');

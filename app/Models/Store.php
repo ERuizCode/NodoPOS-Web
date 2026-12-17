@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use Database\Factories\StoreFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,28 +30,33 @@ use Illuminate\Support\Carbon;
 #[Fillable(['code', 'name', 'address', 'phone', 'tax_id', 'locale', 'active'])]
 class Store extends Model
 {
-    use HasUuids, SoftDeletes, Syncable;
+    /** @use HasFactory<StoreFactory> */
+    use HasFactory, HasUuids, SoftDeletes, Syncable;
 
     protected function casts(): array
     {
         return ['active' => 'boolean'];
     }
 
+    /** @return HasMany<Register, $this> */
     public function registers(): HasMany
     {
         return $this->hasMany(Register::class);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
     }
 
+    /** @return HasMany<ProductStore, $this> */
     public function productPrices(): HasMany
     {
         return $this->hasMany(ProductStore::class);
     }
 
+    /** @return HasMany<Sale, $this> */
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);

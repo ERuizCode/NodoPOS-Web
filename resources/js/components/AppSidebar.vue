@@ -1,6 +1,27 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import {
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    MonitorSmartphone,
+    Package,
+    ShieldCheck,
+    Store,
+    Tags,
+    Truck,
+    UserCog,
+    Users,
+} from '@lucide/vue';
+import { computed } from 'vue';
+import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
+import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
+import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
+import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
+import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
+import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
+import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
+import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -23,7 +44,64 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+    {
+        title: 'nav.categories',
+        href: CategoryController.index(),
+        icon: Tags,
+        permission: 'manage products',
+    },
+    {
+        title: 'nav.products',
+        href: ProductController.index(),
+        icon: Package,
+        permission: 'manage products',
+    },
+    {
+        title: 'nav.customers',
+        href: CustomerController.index(),
+        icon: Users,
+        permission: 'manage customers',
+    },
+    {
+        title: 'nav.suppliers',
+        href: SupplierController.index(),
+        icon: Truck,
+        permission: 'manage suppliers',
+    },
+    {
+        title: 'nav.stores',
+        href: StoreController.index(),
+        icon: Store,
+        permission: 'manage stores',
+    },
+    {
+        title: 'nav.registers',
+        href: RegisterController.index(),
+        icon: MonitorSmartphone,
+        permission: 'manage registers',
+    },
+    {
+        title: 'nav.users',
+        href: UserController.index(),
+        icon: UserCog,
+        permission: 'manage users',
+    },
+    {
+        title: 'nav.roles',
+        href: RoleController.index(),
+        icon: ShieldCheck,
+        permission: 'manage roles',
+    },
 ];
+
+const page = usePage();
+
+const visibleMainNavItems = computed(() =>
+    mainNavItems.filter(
+        (item) =>
+            !item.permission || page.props.auth.can.includes(item.permission),
+    ),
+);
 
 const footerNavItems: NavItem[] = [
     {
@@ -54,7 +132,7 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :items="visibleMainNavItems" />
         </SidebarContent>
 
         <SidebarFooter>

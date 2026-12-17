@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,7 +32,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'unit', 'price_cents', 'tax_rate', 'active'])]
 class Product extends Model
 {
-    use HasUuids, SoftDeletes, Syncable;
+    /** @use HasFactory<ProductFactory> */
+    use HasFactory, HasUuids, SoftDeletes, Syncable;
 
     public const UNITS = ['piece', 'kg', 'g', 'liter', 'meter', 'box'];
 
@@ -43,16 +46,19 @@ class Product extends Model
         ];
     }
 
+    /** @return BelongsTo<Category, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
+    /** @return HasMany<ProductStore, $this> */
     public function storePrices(): HasMany
     {
         return $this->hasMany(ProductStore::class);
     }
 
+    /** @return HasMany<InventoryMovement, $this> */
     public function movements(): HasMany
     {
         return $this->hasMany(InventoryMovement::class);

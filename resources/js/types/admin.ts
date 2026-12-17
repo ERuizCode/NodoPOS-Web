@@ -70,3 +70,34 @@ export type PermissionModule = {
     label: string;
     permissions: { name: string; label: string }[];
 };
+
+export type DeviceRow = {
+    id: string;
+    name: string;
+    store: string;
+    register: string;
+    paired_at: string | null;
+    last_synced_at: string | null;
+    last_used_at: string | null;
+    revoked: boolean;
+};
+
+export type PendingPairingCode = {
+    id: string;
+    store: string;
+    register: string;
+    expires_at: string;
+    created_by: string;
+};
+
+export type PairableRegister = {
+    id: string;
+    label: string;
+    has_active_device: boolean;
+};
+
+export type PairingCodeFlash = {
+    code: string;
+    register: string;
+    expires_at: string;
+};

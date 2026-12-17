@@ -7,6 +7,7 @@ import {
     Info,
     LayoutGrid,
     MonitorSmartphone,
+    TabletSmartphone,
     Package,
     PackagePlus,
     Receipt,
@@ -22,6 +23,7 @@ import {
 import { computed } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
+import DeviceController from '@/actions/App/Http/Controllers/Admin/DeviceController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
@@ -127,6 +129,12 @@ const mainNavItems: NavItem[] = [
         href: RegisterController.index(),
         icon: MonitorSmartphone,
         permission: 'manage registers',
+    },
+    {
+        title: 'devices.title',
+        href: DeviceController.index(),
+        icon: TabletSmartphone,
+        permission: 'pair devices',
     },
     {
         title: 'nav.users',

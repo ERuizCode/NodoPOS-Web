@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\DeviceController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RegisterController;
 use App\Http\Controllers\Admin\RoleController;
@@ -19,6 +20,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::resource('suppliers', SupplierController::class)->except('show');
     Route::resource('stores', StoreController::class)->except('show');
     Route::resource('registers', RegisterController::class)->except('show');
+    Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
+    Route::post('devices/codes', [DeviceController::class, 'storeCode'])->name('devices.codes.store');
+    Route::post('devices/{device}/revoke', [DeviceController::class, 'revoke'])->name('devices.revoke');
     Route::resource('users', UserController::class)->except('show');
     Route::resource('roles', RoleController::class)->except('show');
 });

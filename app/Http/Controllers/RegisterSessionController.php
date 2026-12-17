@@ -44,6 +44,7 @@ class RegisterSessionController extends Controller
                     ->where('active', true)
                     ->whereIn('id', $user->accessibleStores()->select('stores.id')))
                 ->whereDoesntHave('openings', fn ($query) => $query->where('status', 'open'))
+                ->whereDoesntHave('device', fn ($query) => $query->whereNull('revoked_at'))
                 ->with('store:id,code,name')
                 ->get()
                 ->sortBy(fn (Register $register) => "{$register->store->code}.{$register->code}")

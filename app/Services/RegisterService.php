@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Device;
 use App\Models\Register;
 use App\Models\RegisterClosing;
 use App\Models\RegisterOpening;
@@ -19,6 +20,11 @@ class RegisterService
             // Lock user then register, always in this order, so neither can open twice concurrently.
             User::query()->whereKey($user->id)->lockForUpdate()->first();
             Register::query()->whereKey($register->id)->lockForUpdate()->first();
+
+            // A register linked to a desktop device sells there; the web must not open it.
+            if (Device::query()->where('register_id', $register->id)->whereNull('revoked_at')->exists()) {
+                throw ValidationException::withMessages(['register_id' => __('register_sessions.register_has_device')]);
+            }
 
             if (RegisterOpening::query()->where('register_id', $register->id)->where('status', 'open')->exists()) {
                 throw ValidationException::withMessages(['register_id' => __('register_sessions.already_open')]);

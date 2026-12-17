@@ -29,6 +29,7 @@ const props = defineProps<{
     stores?: ProductStorePrice[];
     parents: { id: string; name: string }[];
     variants: { id: string; name: string }[];
+    components: { id: string; name: string; unit: string }[];
     /** Defaults when creating a variant from its parent. */
     template?: Pick<
         ProductForm,
@@ -56,6 +57,12 @@ const parentLabel = computed(
         trans('products.no_parent'),
 );
 const active = ref(props.product?.active ?? true);
+const kitItems = ref(
+    (props.product?.kit_items ?? []).map((item) => ({ ...item })),
+);
+const componentName = (id: string) =>
+    props.components.find((component) => component.id === id)?.name ?? '';
+
 const tiers = ref(
     (props.product?.price_tiers ?? []).map((tier) => ({ ...tier })),
 );
@@ -425,6 +432,98 @@ defineOptions({
                     <p v-else class="text-xs text-muted-foreground">
                         {{ $t('products.no_variants') }}
                     </p>
+                </div>
+                <div v-if="variants.length === 0" class="grid gap-2">
+                    <input type="hidden" name="kit_items_sent" value="1" />
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-medium">{{
+                            $t('products.kit_components')
+                        }}</span>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            @click="
+                                kitItems.push({
+                                    component_id: '',
+                                    quantity: '1',
+                                })
+                            "
+                        >
+                            {{ $t('products.add_component') }}
+                        </Button>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        {{ $t('products.kit_help') }}
+                    </p>
+                    <div
+                        v-for="(item, index) in kitItems"
+                        :key="index"
+                        class="grid grid-cols-[2fr_1fr_auto] items-start gap-2"
+                    >
+                        <div class="grid gap-1">
+                            <Label :for="`kit-component-${index}`">{{
+                                $t('products.component')
+                            }}</Label>
+                            <Select v-model="item.component_id">
+                                <SelectTrigger
+                                    :id="`kit-component-${index}`"
+                                    class="w-full"
+                                >
+                                    <SelectValue>{{
+                                        componentName(item.component_id)
+                                    }}</SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem
+                                        v-for="component in components"
+                                        :key="component.id"
+                                        :value="component.id"
+                                    >
+                                        {{ component.name }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <input
+                                type="hidden"
+                                :name="`kit_items[${index}][component_id]`"
+                                :value="item.component_id"
+                            />
+                            <InputError
+                                :message="
+                                    errors[`kit_items.${index}.component_id`]
+                                "
+                            />
+                        </div>
+                        <div class="grid gap-1">
+                            <Label :for="`kit-quantity-${index}`">{{
+                                $t('products.component_quantity')
+                            }}</Label>
+                            <Input
+                                :id="`kit-quantity-${index}`"
+                                v-model="item.quantity"
+                                :name="`kit_items[${index}][quantity]`"
+                                type="text"
+                                inputmode="decimal"
+                                required
+                                autocomplete="off"
+                            />
+                            <InputError
+                                :message="errors[`kit_items.${index}.quantity`]"
+                            />
+                        </div>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            class="mt-6"
+                            :aria-label="$t('products.remove_component')"
+                            @click="kitItems.splice(index, 1)"
+                        >
+                            <X class="size-4" />
+                        </Button>
+                    </div>
+                    <InputError :message="errors.kit_items" />
                 </div>
                 <div class="grid gap-2">
                     <input type="hidden" name="price_tiers_sent" value="1" />

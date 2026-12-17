@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Product;
+use App\Models\ProductKitItem;
 use App\Support\Money;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -58,6 +59,10 @@ class ProductRequest extends FormRequest
             'price_tiers' => ['sometimes', 'array', 'max:20'],
             'price_tiers.*.min_quantity' => ['required', 'decimal:0,3', 'gt:0', 'max:999999'],
             'price_tiers.*.price' => ['required', 'decimal:0,2', 'min:0', 'max:99999999.99'],
+            'kit_items_sent' => ['nullable', 'boolean'],
+            'kit_items' => ['sometimes', 'array', 'max:50'],
+            'kit_items.*.component_id' => ['required', 'uuid', Rule::exists('products', 'id')->withoutTrashed()],
+            'kit_items.*.quantity' => ['required', 'decimal:0,3', 'gt:0', 'max:999999'],
             'sat_product_code' => ['nullable', 'regex:/^\d{8}$/'],
             'sat_unit_code' => ['nullable', 'regex:/^[A-Z0-9]{2,3}$/'],
             'ieps_rate' => ['nullable', 'decimal:0,2', 'min:0', 'max:300'],
@@ -81,6 +86,8 @@ class ProductRequest extends FormRequest
             'price_tiers.*.min_quantity' => __('products.wholesale_min_quantity'),
             'price_tiers.*.price' => __('products.wholesale_price'),
             'parent_id' => __('products.variant_of'),
+            'kit_items.*.component_id' => __('products.component'),
+            'kit_items.*.quantity' => __('products.component_quantity'),
             'sat_product_code' => __('cfdi.sat_product_code'),
             'sat_unit_code' => __('cfdi.sat_unit_code'),
             'ieps_rate' => __('cfdi.ieps_rate'),
@@ -112,7 +119,7 @@ class ProductRequest extends FormRequest
      */
     public function productAttributes(): array
     {
-        return self::toAttributes(Arr::except($this->validated(), ['image', 'remove_image', 'price_tiers', 'price_tiers_sent']));
+        return self::toAttributes(Arr::except($this->validated(), ['image', 'remove_image', 'price_tiers', 'price_tiers_sent', 'kit_items', 'kit_items_sent']));
     }
 
     /**
@@ -133,6 +140,23 @@ class ProductRequest extends FormRequest
     }
 
     /**
+     * Kit components in thousandths, or null when the request does not manage them.
+     *
+     * @return array<int, array{component_id: string, quantity: int}>|null
+     */
+    public function kitItems(): ?array
+    {
+        if (! $this->boolean('kit_items_sent')) {
+            return null;
+        }
+
+        return array_map(fn (array $item) => [
+            'component_id' => $item['component_id'],
+            'quantity' => Money::toThousandths($item['quantity']),
+        ], array_values($this->validated('kit_items') ?? []));
+    }
+
+    /**
      * @return array<int, Closure>
      */
     public function after(): array
@@ -142,6 +166,21 @@ class ProductRequest extends FormRequest
 
             if ($product instanceof Product && $this->filled('parent_id') && $product->variants()->exists()) {
                 $validator->errors()->add('parent_id', __('products.has_variants'));
+            }
+
+            $components = is_array($this->input('kit_items')) ? array_column($this->input('kit_items'), 'component_id') : [];
+
+            if ($components !== [] && $validator->errors()->isEmpty()) {
+                // One level only: a kit's components are plain stock items, and a kit is not one of them.
+                $invalid = count($components) !== count(array_unique($components))
+                    || ($product instanceof Product && in_array($product->id, $components, true))
+                    || Product::query()->whereIn('id', $components)->where(fn ($query) => $query->has('kitItems')->orHas('variants'))->exists();
+
+                if ($invalid) {
+                    $validator->errors()->add('kit_items', __('products.invalid_components'));
+                } elseif ($product instanceof Product && ($product->variants()->exists() || ProductKitItem::query()->where('component_id', $product->id)->exists())) {
+                    $validator->errors()->add('kit_items', __('products.cannot_be_kit'));
+                }
             }
 
             if ($validator->errors()->isNotEmpty() || ! is_array($this->input('price_tiers'))) {

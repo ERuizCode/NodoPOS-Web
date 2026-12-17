@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Customer;
 use App\Models\InventoryMovement;
 use App\Models\Product;
+use App\Models\ProductKitItem;
 use App\Models\ProductPriceTier;
 use App\Models\ProductStore;
 use App\Models\RegisterOpening;
@@ -151,7 +152,7 @@ class PosController extends Controller
         // shortcut: first 60 products only; add paging when the catalog grows
         // Browsing shows parents with their variants nested; a search also finds variants directly (e.g. by barcode).
         $products = Product::query()
-            ->with('priceTiers')
+            ->with(['priceTiers', 'kitItems'])
             ->where('active', true)
             ->when($search === '', fn ($query) => $query->whereNull('parent_id'))
             ->when($category !== '', fn ($query) => $query->where('category_id', $category))
@@ -166,13 +167,14 @@ class PosController extends Controller
             ->get();
 
         $variants = Product::query()
-            ->with('priceTiers')
+            ->with(['priceTiers', 'kitItems'])
             ->where('active', true)
             ->whereIn('parent_id', $products->pluck('id'))
             ->orderBy('name')
             ->get();
 
-        $ids = $products->pluck('id')->concat($variants->pluck('id'));
+        $all = $products->concat($variants);
+        $ids = $all->pluck('id')->concat($all->flatMap(fn (Product $product) => $product->kitItems->pluck('component_id')))->unique()->values();
 
         // Store overrides and stock in two queries instead of two per product.
         $prices = ProductStore::query()
@@ -197,7 +199,10 @@ class PosController extends Controller
             'price_cents' => (int) ($prices[$product->id] ?? $product->price_cents),
             'price_tiers' => $product->priceTiers->map(fn (ProductPriceTier $tier) => $tier->only(['min_quantity', 'price_cents']))->all(),
             'tax_rate' => $product->tax_rate,
-            'stock' => (int) ($stock[$product->id] ?? 0),
+            // A kit has no stock of its own: as many kits as its scarcest component allows.
+            'stock' => $product->kitItems->isEmpty()
+                ? (int) ($stock[$product->id] ?? 0)
+                : (int) $product->kitItems->min(fn (ProductKitItem $item) => intdiv(max(0, (int) ($stock[$item->component_id] ?? 0)), $item->quantity)) * 1000,
             'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
         ];
 

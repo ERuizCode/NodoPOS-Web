@@ -70,6 +70,29 @@ class Product extends Model
         return $this->hasMany(Product::class, 'parent_id')->orderBy('name');
     }
 
+    /** @return HasMany<ProductKitItem, $this> */
+    public function kitItems(): HasMany
+    {
+        return $this->hasMany(ProductKitItem::class, 'kit_id');
+    }
+
+    /**
+     * Stock moved by this quantity (thousandths): each component of a kit, or the product itself.
+     * shortcut: returns and cancellations use the kit's current components; snapshot them on the sale if kits change often.
+     *
+     * @return array<string, int> Product id => thousandths.
+     */
+    public function stockLines(int $quantity): array
+    {
+        if ($this->kitItems->isEmpty()) {
+            return [$this->id => $quantity];
+        }
+
+        return $this->kitItems
+            ->mapWithKeys(fn (ProductKitItem $item) => [$item->component_id => (int) round($quantity * $item->quantity / 1000)])
+            ->all();
+    }
+
     /** @return HasMany<ProductPriceTier, $this> */
     public function priceTiers(): HasMany
     {

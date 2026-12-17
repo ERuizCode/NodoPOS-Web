@@ -40,7 +40,7 @@ class SaleService
             }
 
             $products = Product::query()
-                ->with('priceTiers')
+                ->with(['priceTiers', 'kitItems'])
                 ->whereIn('id', array_column($items, 'product_id'))
                 ->where('active', true)
                 ->get()
@@ -174,15 +174,17 @@ class SaleService
                     'line_total_cents' => $line['total'],
                 ]);
 
-                $sale->movements()->create([
-                    'store_id' => $store->id,
-                    'register_id' => $register->id,
-                    'product_id' => $line['product']->id,
-                    'user_id' => $user->id,
-                    'type' => 'sale',
-                    'quantity' => -$line['quantity'],
-                    'occurred_at' => now(),
-                ]);
+                foreach ($line['product']->stockLines($line['quantity']) as $productId => $quantity) {
+                    $sale->movements()->create([
+                        'store_id' => $store->id,
+                        'register_id' => $register->id,
+                        'product_id' => $productId,
+                        'user_id' => $user->id,
+                        'type' => 'sale',
+                        'quantity' => -$quantity,
+                        'occurred_at' => now(),
+                    ]);
+                }
             }
 
             foreach ($paymentRows as $row) {
@@ -271,17 +273,23 @@ class SaleService
                 $this->credit->book($sale->customer_id, 'cancellation', -$credit, $user, $sale->store_id, $sale);
             }
 
+            $products = Product::withTrashed()->with('kitItems')->whereIn('id', $sale->items->pluck('product_id'))->get()->keyBy('id');
+
             foreach ($sale->items as $item) {
-                $sale->movements()->create([
-                    'store_id' => $sale->store_id,
-                    'register_id' => $sale->register_id,
-                    'product_id' => $item->product_id,
-                    'user_id' => $user->id,
-                    'type' => 'return',
-                    'quantity' => $item->quantity,
-                    'notes' => $reason,
-                    'occurred_at' => now(),
-                ]);
+                $lines = $products->get($item->product_id)?->stockLines($item->quantity) ?? [$item->product_id => $item->quantity];
+
+                foreach ($lines as $productId => $quantity) {
+                    $sale->movements()->create([
+                        'store_id' => $sale->store_id,
+                        'register_id' => $sale->register_id,
+                        'product_id' => $productId,
+                        'user_id' => $user->id,
+                        'type' => 'return',
+                        'quantity' => $quantity,
+                        'notes' => $reason,
+                        'occurred_at' => now(),
+                    ]);
+                }
             }
 
             return $sale->refresh();

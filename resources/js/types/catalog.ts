@@ -31,6 +31,7 @@ export type ProductForm = {
     unit: string;
     price: string;
     price_tiers: { min_quantity: string; price: string }[];
+    kit_items: { component_id: string; quantity: string }[];
     tax_rate: string;
     sat_product_code: string | null;
     sat_unit_code: string | null;

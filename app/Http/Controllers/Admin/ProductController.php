@@ -112,6 +112,7 @@ class ProductController extends Controller
             $this->uploadedImage($request),
             $request->boolean('remove_image'),
             $request->priceTiers(),
+            $request->kitItems(),
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('products.created')]);
@@ -139,6 +140,7 @@ class ProductController extends Controller
             $this->uploadedImage($request),
             $request->boolean('remove_image'),
             $request->priceTiers(),
+            $request->kitItems(),
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('products.updated')]);
@@ -186,6 +188,10 @@ class ProductController extends Controller
                     'min_quantity' => (string) ($tier->min_quantity / 1000),
                     'price' => number_format($tier->price_cents / 100, 2, '.', ''),
                 ])->all(),
+                'kit_items' => $product->kitItems->map(fn ($item) => [
+                    'component_id' => $item->component_id,
+                    'quantity' => (string) ($item->quantity / 1000),
+                ])->all(),
                 'tax_rate' => number_format($product->tax_rate / 100, 2, '.', ''),
                 'sat_product_code' => $product->sat_product_code,
                 'sat_unit_code' => $product->sat_unit_code,
@@ -196,6 +202,15 @@ class ProductController extends Controller
             'units' => Product::UNITS,
             'canEditStorePrices' => $canEditStorePrices,
             'variants' => $product?->variants()->get(['id', 'name'])->all() ?? [],
+            // Kit components: plain stock items only (no kits, no products with variants).
+            // shortcut: every candidate goes in the select; switch to a search box for large catalogs.
+            'components' => Product::query()
+                ->doesntHave('kitItems')
+                ->doesntHave('variants')
+                ->when($product, fn ($query) => $query->whereKeyNot($product->id))
+                ->orderBy('name')
+                ->get(['id', 'name', 'unit'])
+                ->all(),
         ];
 
         // A product with variants cannot become a variant itself (one level only).

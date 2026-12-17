@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Product;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\SaleReturn;
@@ -127,6 +128,8 @@ class SaleReturnService
                 $this->credit->book((string) $sale->customer_id, 'return', -$creditRefund, $user, $sale->store_id, $saleReturn, $opening->id);
             }
 
+            $products = Product::withTrashed()->with('kitItems')->whereIn('id', array_column($rows, 'product_id'))->get()->keyBy('id');
+
             foreach ($rows as $row) {
                 $saleReturn->items()->create([
                     'sale_item_id' => $row['sale_item_id'],
@@ -135,16 +138,20 @@ class SaleReturnService
                     'tax_cents' => $row['tax_cents'],
                 ]);
 
-                $saleReturn->movements()->create([
-                    'store_id' => $sale->store_id,
-                    'register_id' => $opening->register_id,
-                    'product_id' => $row['product_id'],
-                    'user_id' => $user->id,
-                    'type' => 'return',
-                    'quantity' => $row['quantity'],
-                    'notes' => $reason,
-                    'occurred_at' => now(),
-                ]);
+                $lines = $products->get($row['product_id'])?->stockLines($row['quantity']) ?? [$row['product_id'] => $row['quantity']];
+
+                foreach ($lines as $productId => $quantity) {
+                    $saleReturn->movements()->create([
+                        'store_id' => $sale->store_id,
+                        'register_id' => $opening->register_id,
+                        'product_id' => $productId,
+                        'user_id' => $user->id,
+                        'type' => 'return',
+                        'quantity' => $quantity,
+                        'notes' => $reason,
+                        'occurred_at' => now(),
+                    ]);
+                }
             }
 
             return $saleReturn->load('items');

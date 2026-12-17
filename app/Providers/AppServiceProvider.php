@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Device;
+use App\Models\InventoryCount;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\SaleReturn;
@@ -46,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
             'sale' => Sale::class,
             'sale_return' => SaleReturn::class,
             'purchase' => Purchase::class,
+            'inventory_count' => InventoryCount::class,
         ]);
 
         // Behind Nginx/Cloudflare the per-IP rate limits need the real client IP.

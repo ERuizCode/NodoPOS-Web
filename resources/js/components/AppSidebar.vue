@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     BarChart3,
     Boxes,
+    ClipboardCheck,
     FolderGit2,
     Info,
     LayoutGrid,
@@ -32,6 +33,7 @@ import StoreController from '@/actions/App/Http/Controllers/Admin/StoreControlle
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
+import InventoryCountController from '@/actions/App/Http/Controllers/InventoryCountController';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
@@ -109,6 +111,12 @@ const mainNavGroups: NavGroup[] = [
                 href: PurchaseController.index(),
                 icon: PackagePlus,
                 permission: 'record stock entries',
+            },
+            {
+                title: 'inventory_counts.title',
+                href: InventoryCountController.index(),
+                icon: ClipboardCheck,
+                permission: 'adjust inventory',
             },
         ],
     },

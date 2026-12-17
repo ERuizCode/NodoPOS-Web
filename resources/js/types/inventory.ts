@@ -55,6 +55,44 @@ export type MovementRow = {
     } | null;
 };
 
+export type InventoryCountStatus = 'open' | 'applied' | 'cancelled';
+
+export type InventoryCountRow = {
+    id: string;
+    store: string;
+    category: string | null;
+    status: InventoryCountStatus;
+    user: string;
+    items_count: number;
+    created_at: string | null;
+    applied_at: string | null;
+};
+
+export type InventoryCountDetail = {
+    id: string;
+    store: string;
+    category: string | null;
+    status: InventoryCountStatus;
+    notes: string | null;
+    user: string;
+    applied_by: string | null;
+    created_at: string | null;
+    applied_at: string | null;
+    items_count: number;
+};
+
+/** stock: current stock while open, expected stock once applied (thousandths). */
+export type InventoryCountProduct = {
+    id: string;
+    name: string;
+    barcode: string | null;
+    sku: string | null;
+    unit: string;
+    stock: number | null;
+    counted: number | null;
+    difference: number | null;
+};
+
 export type MovementProduct = {
     id: string;
     name: string;

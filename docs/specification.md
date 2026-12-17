@@ -128,6 +128,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 4. Reports, multi-store admin panel, "About" and footer credit.
 5. Sync API with Sanctum and paired device management. **Done.**
 6. Cash movements and partial returns (web only). **Done.**
+7. Physical stock counts. **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -189,3 +190,9 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Users with `return sales` see all sales of their stores. Reports subtract returns by return date: sales by day adds returns and net, by product nets returned quantity and amount (a product only returned in the range shows negative values), by store and cashier adds the refunds of whoever returned, closings show cash in/out and refunds.
 - The two permissions are added by a migration (cashier gets `manage cash`), so existing databases never re-run the seeder, which would reset edited roles.
 - Version 0.6.0.
+
+## Phase 7 decisions (2026-12-17)
+
+- Physical counts (`adjust inventory` + store access; `view inventory` can list and view them): one open count per store, for all active products or one category, with optional notes. Counted quantities are saved as progress (an empty value removes the line) and only counted products are touched.
+- Applying uses the stock at that moment: each counted product gets one `adjustment` movement for counted − stock (none when equal), whose source is the count; expected stock and difference are stored per line. Applied and cancelled counts are read-only. The movement note is the count's notes, or the fixed text "Physical count" (stored data is not translated).
+- Web only for now: Desktop neither pulls nor pushes counts. Version 0.7.0.

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\InventoryCountController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RegisterSessionController;
@@ -30,6 +31,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
     Route::post('inventory/adjustments', [InventoryController::class, 'adjust'])->name('inventory.adjustments.store');
     Route::get('inventory/{product}/movements', [InventoryController::class, 'movements'])->name('inventory.movements');
+    Route::get('inventory-counts', [InventoryCountController::class, 'index'])->name('inventory.counts.index');
+    Route::post('inventory-counts', [InventoryCountController::class, 'store'])->name('inventory.counts.store');
+    Route::get('inventory-counts/{count}', [InventoryCountController::class, 'show'])->name('inventory.counts.show');
+    Route::put('inventory-counts/{count}', [InventoryCountController::class, 'update'])->name('inventory.counts.update');
+    Route::post('inventory-counts/{count}/apply', [InventoryCountController::class, 'apply'])->name('inventory.counts.apply');
+    Route::post('inventory-counts/{count}/cancel', [InventoryCountController::class, 'cancel'])->name('inventory.counts.cancel');
 
     Route::get('purchases', [PurchaseController::class, 'index'])->name('purchases.index');
     Route::get('purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');

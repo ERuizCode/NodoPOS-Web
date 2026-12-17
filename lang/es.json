@@ -809,5 +809,17 @@
     "reports.generated_at": "Generado",
     "reports.generated_by": "Generado por",
     "reports.range": "Rango",
-    "reports.unit": "Unidad"
+    "reports.unit": "Unidad",
+    "dashboard.welcome": "Bienvenido, :name",
+    "dashboard.shortcuts": "¿A dónde quieres ir?",
+    "dashboard.sales_today": "Ventas de hoy",
+    "dashboard.tickets": "Tickets",
+    "dashboard.average_ticket": "Ticket promedio",
+    "dashboard.cancelled": "Canceladas",
+    "dashboard.open_registers": "Cajas abiertas",
+    "dashboard.low_stock": "Stock bajo",
+    "dashboard.last_30_days": "Ventas - últimos 30 días",
+    "dashboard.top_products": "Productos más vendidos - últimos 30 días",
+    "dashboard.view_reports": "Ver reportes",
+    "dashboard.no_sales": "Sin ventas en los últimos 30 días."
 }

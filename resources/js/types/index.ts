@@ -1,6 +1,7 @@
 export * from './admin';
 export * from './auth';
 export * from './catalog';
+export * from './dashboard';
 export * from './inventory';
 export * from './navigation';
 export * from './pos';

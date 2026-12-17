@@ -97,7 +97,7 @@ Permissions are fixed and defined in code. Roles are dynamic: admins can create 
 - **MVC with Service classes:** business logic (sales, inventory, cash register) lives in services shared by the web controllers and the sync API.
 - **UUID primary keys** on all business tables, so records created offline on different registers never collide.
 - **Money stored as integer cents** to avoid rounding errors and stay compatible with the SQLite database used by NodoPOS Desktop.
-- **Dates stored in UTC** and converted to local time only for display.
+- **Dates stored in UTC** and converted to local time only for display (`APP_DISPLAY_TIMEZONE`, default America/Mexico_City).
 - **Inventory as movements** instead of a single stock number, so concurrent offline sales merge safely.
 - **Per-register receipt numbers** (e.g. `T01-C02-000153`) so registers never repeat a number.
 - **Portable schema:** no triggers, stored procedures or MySQL-only features.
@@ -116,7 +116,7 @@ Authentication uses Sanctum device tokens. Sales and movements are always accept
 
 - [x] **Phase 1:** project setup, database schema, models, seeders, roles and permissions
 - [x] **Phase 2:** admin panel for categories, products (per-store prices, Excel import/export), customers, suppliers, stores, registers, users and roles
-- [ ] **Phase 3:** sales screen, receipts, cash register opening/closing, inventory
+- [x] **Phase 3:** register opening/closing, point of sale (discounts, mixed payments), 80 mm PDF receipts, sales history and cancellation, inventory with adjustments, purchases
 - [ ] **Phase 4:** reports and multi-store admin dashboard
 - [ ] **Phase 5:** sync API for NodoPOS Desktop
 

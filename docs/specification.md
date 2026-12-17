@@ -142,3 +142,17 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Excel import/export only for products, with fixed English column keys (barcode, sku, name, category, unit, price, tax_rate, active) so an exported file can be edited and imported back. Import is all-or-nothing, matches by barcode then SKU and creates missing categories.
 - Users cannot delete their own account (removed from the profile). Inactive users cannot log in and are logged out when deactivated.
 - Role names are always compared as stored in the database, because MySQL compares them case-insensitively.
+
+## Phase 3 decisions
+
+- A user works only in their assigned stores (`User::canAccessStore()`); users with `manage stores` (and admin) work in all. Every policy and service checks it.
+- Register sessions: one open session per register and per user. Selling needs an open session, which fixes the store and register. Closing computes expected cash (float + cash payments of completed sales), the difference against the counted cash and totals per method.
+- All amounts are computed on the server; the client only sends products, quantities, discounts and payments (the client preview uses the same formulas). Prices and costs include tax: per line `tax = round(line_total × rate / (10000 + rate))`.
+- Discounts per line, as a percentage or a fixed amount, need `apply discounts`. Mixed payments must add up to the total; only cash gives change.
+- Selling without stock is allowed: stock goes negative and the screen warns.
+- Receipt: 80 mm PDF (dompdf) in the store's language with a Code128 barcode of the receipt number. The seller prints their own sale while their session is open; later prints need `reprint receipts`.
+- Sales history shows only the user's own sales unless they have `cancel sales` or `reprint receipts`. Cancelling needs a reason and creates one positive `return` movement per line; cancelled sales do not count in the closing.
+- Inventory is the sum of movements per store; low stock means `min_stock > 0` and stock below it. Adjustments are signed, need a reason and `adjust inventory`.
+- Stock entries are purchases (`record stock entries`): optional supplier, invoice, date, lines with quantity and unit cost; each line creates a positive `receipt` movement. Cancelling reverses them with `adjustment` movements linked to the purchase; who/when/why is read back from those movements (no extra columns).
+- Dates are stored in UTC and shown in `APP_DISPLAY_TIMEZONE` (default America/Mexico_City); day filters are days in that timezone.
+- Out of scope for now: transfers between stores, sale-level discounts, reports (phase 4), sync API (phase 5).

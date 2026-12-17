@@ -8,6 +8,8 @@ export type Category = {
 export type ProductListItem = {
     id: string;
     name: string;
+    /** Name of the parent when this product is a variant. */
+    parent: string | null;
     barcode: string | null;
     sku: string | null;
     category: string | null;
@@ -20,6 +22,7 @@ export type ProductListItem = {
 export type ProductForm = {
     id: string;
     category_id: string | null;
+    parent_id: string | null;
     barcode: string | null;
     sku: string | null;
     name: string;

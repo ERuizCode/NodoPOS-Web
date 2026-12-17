@@ -173,7 +173,17 @@ const onEnter = () => {
     }, true);
 };
 
+// A product with variants opens a chooser; the variant is what goes in the cart.
+const choosing = ref<PosProduct | null>(null);
+
 const addToCart = (product: PosProduct) => {
+    if (product.variants?.length) {
+        choosing.value = product;
+
+        return;
+    }
+
+    choosing.value = null;
     const existing = cart.value.find((item) => item.product.id === product.id);
 
     if (existing) {
@@ -473,11 +483,16 @@ const confirmSale = () => {
                         type="button"
                         class="flex flex-col overflow-hidden rounded-md border text-left transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
                         :aria-label="
-                            $t('pos.add_product', {
-                                name: product.name,
-                                price: format(product.price_cents),
-                                stock: formatQuantity(product.stock),
-                            })
+                            product.variants?.length
+                                ? $t('pos.variants_of', {
+                                      name: product.name,
+                                      count: String(product.variants.length),
+                                  })
+                                : $t('pos.add_product', {
+                                      name: product.name,
+                                      price: format(product.price_cents),
+                                      stock: formatQuantity(product.stock),
+                                  })
                         "
                         @click="addToCart(product)"
                     >
@@ -503,6 +518,17 @@ const confirmSale = () => {
                                 {{ format(product.price_cents) }}
                             </div>
                             <div
+                                v-if="product.variants?.length"
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{
+                                    $t('pos.variant_count', {
+                                        count: String(product.variants.length),
+                                    })
+                                }}
+                            </div>
+                            <div
+                                v-else
                                 class="text-xs"
                                 :class="
                                     product.stock <= 0
@@ -1055,6 +1081,39 @@ const confirmSale = () => {
                         {{ $t('pos.confirm_sale') }}
                     </Button>
                 </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
+        <Dialog
+            :open="choosing !== null"
+            @update:open="(value) => !value && (choosing = null)"
+        >
+            <DialogContent class="max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>{{ choosing?.name }}</DialogTitle>
+                    <DialogDescription>
+                        {{ $t('pos.choose_variant') }}
+                    </DialogDescription>
+                </DialogHeader>
+                <div class="grid gap-2">
+                    <Button
+                        v-for="variant in choosing?.variants ?? []"
+                        :key="variant.id"
+                        type="button"
+                        variant="outline"
+                        class="h-auto justify-between gap-4 py-2 text-left"
+                        @click="addToCart(variant)"
+                    >
+                        <span class="min-w-0 truncate">{{ variant.name }}</span>
+                        <span class="shrink-0 text-right text-xs">
+                            <span class="block text-sm font-medium">{{
+                                format(variant.price_cents)
+                            }}</span>
+                            {{ $t('pos.stock') }}:
+                            {{ formatQuantity(variant.stock) }}
+                        </span>
+                    </Button>
+                </div>
             </DialogContent>
         </Dialog>
     </div>

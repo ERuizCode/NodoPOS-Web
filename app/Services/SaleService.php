@@ -46,6 +46,8 @@ class SaleService
                 ->get()
                 ->keyBy('id');
 
+            // A product with variants only groups them; the cashier sells one of its variants.
+            $parents = Product::query()->whereIn('parent_id', $products->keys())->distinct()->pluck('parent_id')->all();
             $lines = [];
 
             foreach ($items as $index => $item) {
@@ -53,6 +55,10 @@ class SaleService
 
                 if ($product === null) {
                     throw ValidationException::withMessages(["items.$index.product_id" => __('pos.product_unavailable')]);
+                }
+
+                if (in_array($product->id, $parents, true)) {
+                    throw ValidationException::withMessages(["items.$index.product_id" => __('pos.choose_variant')]);
                 }
 
                 if ($item['quantity'] <= 0 || $item['discount_value'] < 0) {

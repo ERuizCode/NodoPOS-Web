@@ -19,7 +19,7 @@ return [
     'trusted_proxies' => env('TRUSTED_PROXIES') === '*' ? '*' : (env('TRUSTED_PROXIES') ? explode(',', (string) env('TRUSTED_PROXIES')) : []),
 
     // Bump on each phase release.
-    'version' => '0.13.0',
+    'version' => '0.14.0',
 
     /*
     |--------------------------------------------------------------------------

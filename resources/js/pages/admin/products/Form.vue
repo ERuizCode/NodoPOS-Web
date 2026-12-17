@@ -27,6 +27,13 @@ const props = defineProps<{
     units: string[];
     canEditStorePrices: boolean;
     stores?: ProductStorePrice[];
+    parents: { id: string; name: string }[];
+    variants: { id: string; name: string }[];
+    /** Defaults when creating a variant from its parent. */
+    template?: Pick<
+        ProductForm,
+        'parent_id' | 'category_id' | 'unit' | 'price' | 'tax_rate'
+    > | null;
 }>();
 
 const title = computed(() =>
@@ -39,12 +46,15 @@ const form = computed(() =>
         : ProductController.store.form(),
 );
 
-const categoryId = ref(
-    props.product?.category_id && props.product.category_id !== ''
-        ? props.product.category_id
-        : 'none',
+const source = props.product ?? props.template ?? null;
+const categoryId = ref(source?.category_id || 'none');
+const unit = ref(source?.unit ?? 'piece');
+const parentId = ref(source?.parent_id || 'none');
+const parentLabel = computed(
+    () =>
+        props.parents.find((parent) => parent.id === parentId.value)?.name ??
+        trans('products.no_parent'),
 );
-const unit = ref(props.product?.unit ?? 'piece');
 const active = ref(props.product?.active ?? true);
 const tiers = ref(
     (props.product?.price_tiers ?? []).map((tier) => ({ ...tier })),
@@ -311,7 +321,7 @@ defineOptions({
                                 type="text"
                                 inputmode="decimal"
                                 class="pl-7"
-                                :default-value="product?.price ?? ''"
+                                :default-value="source?.price ?? ''"
                                 required
                                 autocomplete="off"
                             />
@@ -330,7 +340,7 @@ defineOptions({
                                 type="text"
                                 inputmode="decimal"
                                 class="pr-7"
-                                :default-value="product?.tax_rate ?? '16'"
+                                :default-value="source?.tax_rate ?? '16'"
                                 required
                                 autocomplete="off"
                             />
@@ -344,6 +354,78 @@ defineOptions({
                     </div>
                 </div>
 
+                <div v-if="parents.length > 0" class="grid gap-2">
+                    <Label for="parent_id">{{
+                        $t('products.variant_of')
+                    }}</Label>
+                    <Select v-model="parentId">
+                        <SelectTrigger
+                            id="parent_id"
+                            class="w-full"
+                            aria-describedby="parent-help"
+                        >
+                            <SelectValue>{{ parentLabel }}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="none">
+                                {{ $t('products.no_parent') }}
+                            </SelectItem>
+                            <SelectItem
+                                v-for="parent in parents"
+                                :key="parent.id"
+                                :value="parent.id"
+                            >
+                                {{ parent.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <input
+                        type="hidden"
+                        name="parent_id"
+                        :value="parentId === 'none' ? '' : parentId"
+                    />
+                    <p id="parent-help" class="text-xs text-muted-foreground">
+                        {{ $t('products.variant_help') }}
+                    </p>
+                    <InputError class="mt-2" :message="errors.parent_id" />
+                </div>
+
+                <div v-if="product && !product.parent_id" class="grid gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-medium">{{
+                            $t('products.variants')
+                        }}</span>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            as-child
+                        >
+                            <Link
+                                :href="
+                                    ProductController.create.url({
+                                        query: { parent: product.id },
+                                    })
+                                "
+                            >
+                                {{ $t('products.add_variant') }}
+                            </Link>
+                        </Button>
+                    </div>
+                    <ul v-if="variants.length > 0" class="grid gap-1 text-sm">
+                        <li v-for="variant in variants" :key="variant.id">
+                            <Link
+                                :href="ProductController.edit.url(variant.id)"
+                                class="underline-offset-4 hover:underline"
+                            >
+                                {{ variant.name }}
+                            </Link>
+                        </li>
+                    </ul>
+                    <p v-else class="text-xs text-muted-foreground">
+                        {{ $t('products.no_variants') }}
+                    </p>
+                </div>
                 <div class="grid gap-2">
                     <input type="hidden" name="price_tiers_sent" value="1" />
                     <div class="flex items-center justify-between gap-2">

@@ -34,6 +34,13 @@ class ProductRequest extends FormRequest
 
         return [
             'category_id' => ['nullable', 'uuid', Rule::exists('categories', 'id')->withoutTrashed()],
+            // One level only: the parent cannot be a variant itself.
+            'parent_id' => [
+                'nullable',
+                'uuid',
+                Rule::exists('products', 'id')->withoutTrashed()->whereNull('parent_id'),
+                Rule::notIn(array_filter([$product?->id])),
+            ],
             'barcode' => [
                 ...self::sharedRules()['barcode'],
                 Rule::unique('products', 'barcode')->withoutTrashed()->ignore($product),
@@ -73,6 +80,7 @@ class ProductRequest extends FormRequest
         return [
             'price_tiers.*.min_quantity' => __('products.wholesale_min_quantity'),
             'price_tiers.*.price' => __('products.wholesale_price'),
+            'parent_id' => __('products.variant_of'),
             'sat_product_code' => __('cfdi.sat_product_code'),
             'sat_unit_code' => __('cfdi.sat_unit_code'),
             'ieps_rate' => __('cfdi.ieps_rate'),
@@ -130,6 +138,12 @@ class ProductRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator) {
+            $product = $this->route('product');
+
+            if ($product instanceof Product && $this->filled('parent_id') && $product->variants()->exists()) {
+                $validator->errors()->add('parent_id', __('products.has_variants'));
+            }
+
             if ($validator->errors()->isNotEmpty() || ! is_array($this->input('price_tiers'))) {
                 return;
             }

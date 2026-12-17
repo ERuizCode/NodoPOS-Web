@@ -29,8 +29,8 @@ class ProductController extends Controller
         $search = trim((string) $request->query('search'));
 
         $products = Product::query()
-            ->select(['id', 'category_id', 'barcode', 'sku', 'name', 'price_cents', 'unit', 'active', 'image_path'])
-            ->with(['category' => fn ($query) => $query->withTrashed()->select(['id', 'name'])])
+            ->select(['id', 'category_id', 'parent_id', 'barcode', 'sku', 'name', 'price_cents', 'unit', 'active', 'image_path'])
+            ->with(['category' => fn ($query) => $query->withTrashed()->select(['id', 'name']), 'parent' => fn ($query) => $query->withTrashed()->select(['id', 'name'])])
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('barcode', 'like', "%{$search}%")
@@ -41,6 +41,7 @@ class ProductController extends Controller
             ->through(fn (Product $product) => [
                 'id' => $product->id,
                 'name' => $product->name,
+                'parent' => $product->parent?->name,
                 'barcode' => $product->barcode,
                 'sku' => $product->sku,
                 'category' => $product->category?->name,
@@ -79,11 +80,23 @@ class ProductController extends Controller
         return to_route('admin.products.index');
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         Gate::authorize('create', Product::class);
 
-        return Inertia::render('admin/products/Form', $this->formProps(null));
+        // ?parent= starts a new variant with the parent's category, unit, price and tax.
+        $parent = Product::query()->whereNull('parent_id')->find($request->query('parent'));
+
+        return Inertia::render('admin/products/Form', [
+            ...$this->formProps(null),
+            'template' => $parent ? [
+                'parent_id' => $parent->id,
+                'category_id' => $parent->category_id,
+                'unit' => $parent->unit,
+                'price' => number_format($parent->price_cents / 100, 2, '.', ''),
+                'tax_rate' => number_format($parent->tax_rate / 100, 2, '.', ''),
+            ] : null,
+        ]);
     }
 
     public function store(ProductRequest $request, ProductService $products): RedirectResponse
@@ -137,6 +150,12 @@ class ProductController extends Controller
     {
         Gate::authorize('delete', $product);
 
+        if ($product->variants()->exists()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('products.delete_has_variants')]);
+
+            return back();
+        }
+
         $product->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('products.deleted')]);
@@ -155,6 +174,7 @@ class ProductController extends Controller
             'product' => $product ? [
                 'id' => $product->id,
                 'category_id' => $product->category_id,
+                'parent_id' => $product->parent_id,
                 'barcode' => $product->barcode,
                 'sku' => $product->sku,
                 'name' => $product->name,
@@ -175,7 +195,17 @@ class ProductController extends Controller
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             'units' => Product::UNITS,
             'canEditStorePrices' => $canEditStorePrices,
+            'variants' => $product?->variants()->get(['id', 'name'])->all() ?? [],
         ];
+
+        // A product with variants cannot become a variant itself (one level only).
+        // shortcut: every top-level product goes in the select; switch to a search box for large catalogs.
+        $props['parents'] = $props['variants'] === [] ? Product::query()
+            ->whereNull('parent_id')
+            ->when($product, fn ($query) => $query->whereKeyNot($product->id))
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->all() : [];
 
         if ($canEditStorePrices) {
             $storePrices = $product?->storePrices()->get()->keyBy('store_id') ?? collect();

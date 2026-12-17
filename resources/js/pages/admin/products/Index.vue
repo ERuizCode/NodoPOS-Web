@@ -220,9 +220,16 @@ const submitImport = () => {
                                 <ImageOff class="size-5" />
                             </div>
                         </TableCell>
-                        <TableCell class="font-medium">{{
-                            product.name
-                        }}</TableCell>
+                        <TableCell class="font-medium">
+                            {{ product.name }}
+                            <div
+                                v-if="product.parent"
+                                class="text-xs font-normal text-muted-foreground"
+                            >
+                                {{ $t('products.variant_of') }}:
+                                {{ product.parent }}
+                            </div>
+                        </TableCell>
                         <TableCell>
                             <div class="text-xs">
                                 {{ product.barcode }}

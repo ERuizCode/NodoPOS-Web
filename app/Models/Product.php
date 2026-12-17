@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property string $id
  * @property string|null $category_id
+ * @property string|null $parent_id A product with variants groups them and is not sold itself.
  * @property string|null $barcode
  * @property string|null $sku
  * @property string $name
@@ -33,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property int $change_number
  */
-#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'tax_rate', 'sat_product_code', 'sat_unit_code', 'ieps_rate', 'active'])]
+#[Fillable(['category_id', 'parent_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'tax_rate', 'sat_product_code', 'sat_unit_code', 'ieps_rate', 'active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -55,6 +56,18 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /** @return BelongsTo<Product, $this> */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Product::class, 'parent_id');
+    }
+
+    /** @return HasMany<Product, $this> */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(Product::class, 'parent_id')->orderBy('name');
     }
 
     /** @return HasMany<ProductPriceTier, $this> */

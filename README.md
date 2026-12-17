@@ -133,6 +133,7 @@ Authentication uses Sanctum device tokens, one device per register. Push is idem
 - [x] **Phase 11:** customer credit with limits, payments at the register and credit-aware returns
 - [x] **Phase 12:** fiscal data for future CFDI 4.0 invoices (SAT codes, IEPS, customer and store tax data)
 - [x] **Phase 13:** any number of wholesale price tiers per product
+- [x] **Phase 14:** product variants (size, color, flavor) chosen at the POS
 
 ## License
 

@@ -58,6 +58,8 @@ export type PosProduct = {
     price_cents: number;
     /** Wholesale prices by minimum quantity (thousandths), lowest first. */
     price_tiers: { min_quantity: number; price_cents: number }[];
+    /** Variants to choose from; a product with variants is not sold itself. */
+    variants?: PosProduct[];
     tax_rate: number;
     stock: number;
     image_url: string | null;

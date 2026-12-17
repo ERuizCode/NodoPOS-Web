@@ -149,9 +149,11 @@ class PosController extends Controller
     private function searchProducts(string $search, string $storeId, string $category = ''): array
     {
         // shortcut: first 60 products only; add paging when the catalog grows
+        // Browsing shows parents with their variants nested; a search also finds variants directly (e.g. by barcode).
         $products = Product::query()
             ->with('priceTiers')
             ->where('active', true)
+            ->when($search === '', fn ($query) => $query->whereNull('parent_id'))
             ->when($category !== '', fn ($query) => $query->where('category_id', $category))
             ->when($search !== '', fn ($query) => $query
                 ->where(fn ($query) => $query
@@ -163,7 +165,14 @@ class PosController extends Controller
             ->limit(60)
             ->get();
 
-        $ids = $products->pluck('id');
+        $variants = Product::query()
+            ->with('priceTiers')
+            ->where('active', true)
+            ->whereIn('parent_id', $products->pluck('id'))
+            ->orderBy('name')
+            ->get();
+
+        $ids = $products->pluck('id')->concat($variants->pluck('id'));
 
         // Store overrides and stock in two queries instead of two per product.
         $prices = ProductStore::query()
@@ -179,19 +188,23 @@ class PosController extends Controller
             ->get()
             ->pluck('total', 'product_id');
 
+        $map = fn (Product $product) => [
+            'id' => $product->id,
+            'name' => $product->name,
+            'barcode' => $product->barcode,
+            'sku' => $product->sku,
+            'unit' => $product->unit,
+            'price_cents' => (int) ($prices[$product->id] ?? $product->price_cents),
+            'price_tiers' => $product->priceTiers->map(fn (ProductPriceTier $tier) => $tier->only(['min_quantity', 'price_cents']))->all(),
+            'tax_rate' => $product->tax_rate,
+            'stock' => (int) ($stock[$product->id] ?? 0),
+            'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
+        ];
+
+        $byParent = $variants->groupBy('parent_id');
+
         return $products
-            ->map(fn (Product $product) => [
-                'id' => $product->id,
-                'name' => $product->name,
-                'barcode' => $product->barcode,
-                'sku' => $product->sku,
-                'unit' => $product->unit,
-                'price_cents' => (int) ($prices[$product->id] ?? $product->price_cents),
-                'price_tiers' => $product->priceTiers->map(fn (ProductPriceTier $tier) => $tier->only(['min_quantity', 'price_cents']))->all(),
-                'tax_rate' => $product->tax_rate,
-                'stock' => (int) ($stock[$product->id] ?? 0),
-                'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
-            ])
+            ->map(fn (Product $product) => [...$map($product), 'variants' => $byParent->get($product->id, collect())->map($map)->values()->all()])
             ->all();
     }
 }

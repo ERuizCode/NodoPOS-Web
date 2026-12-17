@@ -360,6 +360,7 @@
     "settings.password_updated": "Password updated.",
     "common.more": "More",
     "common.close": "Close",
+    "common.optional": "optional",
     "nav.sidebar": "Sidebar",
     "nav.sidebar_description": "Displays the mobile sidebar.",
     "nav.toggle_sidebar": "Toggle sidebar",

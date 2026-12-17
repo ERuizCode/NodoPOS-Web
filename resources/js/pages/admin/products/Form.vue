@@ -138,153 +138,12 @@ defineOptions({
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="name">{{ $t('products.name') }}</Label>
-                <Input
-                    id="name"
-                    name="name"
-                    class="mt-1 block w-full"
-                    :default-value="product?.name ?? ''"
-                    required
-                    autocomplete="off"
-                />
-                <InputError class="mt-2" :message="errors.name" />
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div class="grid gap-2">
-                    <Label for="barcode">{{ $t('products.barcode') }}</Label>
-                    <Input
-                        id="barcode"
-                        name="barcode"
-                        :default-value="product?.barcode ?? ''"
-                        autocomplete="off"
-                    />
-                    <InputError class="mt-2" :message="errors.barcode" />
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="sku">{{ $t('products.sku') }}</Label>
-                    <Input
-                        id="sku"
-                        name="sku"
-                        :default-value="product?.sku ?? ''"
-                        autocomplete="off"
-                    />
-                    <InputError class="mt-2" :message="errors.sku" />
-                </div>
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div class="grid gap-2">
-                    <Label for="category_id">{{
-                        $t('products.category')
-                    }}</Label>
-                    <Select v-model="categoryId">
-                        <SelectTrigger id="category_id" class="w-full">
-                            <SelectValue>{{ categoryLabel }}</SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="none">
-                                {{ $t('products.no_category') }}
-                            </SelectItem>
-                            <SelectItem
-                                v-for="category in categories"
-                                :key="category.id"
-                                :value="category.id"
-                            >
-                                {{ category.name }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <input
-                        type="hidden"
-                        name="category_id"
-                        :value="categoryId === 'none' ? '' : categoryId"
-                    />
-                    <InputError class="mt-2" :message="errors.category_id" />
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="unit">{{ $t('products.unit') }}</Label>
-                    <Select v-model="unit">
-                        <SelectTrigger id="unit" class="w-full">
-                            <SelectValue>{{ unitLabel }}</SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem
-                                v-for="unitOption in units"
-                                :key="unitOption"
-                                :value="unitOption"
-                            >
-                                {{ $t(`units.${unitOption}`) }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <input type="hidden" name="unit" :value="unit" />
-                    <InputError class="mt-2" :message="errors.unit" />
-                </div>
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div class="grid gap-2">
-                    <Label for="price">{{ $t('products.price') }}</Label>
-                    <div class="relative">
-                        <span
-                            class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-muted-foreground"
-                        >
-                            $
-                        </span>
-                        <Input
-                            id="price"
-                            name="price"
-                            type="text"
-                            inputmode="decimal"
-                            class="pl-7"
-                            :default-value="product?.price ?? ''"
-                            required
-                            autocomplete="off"
-                        />
-                    </div>
-                    <InputError class="mt-2" :message="errors.price" />
-                </div>
-
-                <div class="grid gap-2">
-                    <Label for="tax_rate">{{ $t('products.tax_rate') }}</Label>
-                    <div class="relative">
-                        <Input
-                            id="tax_rate"
-                            name="tax_rate"
-                            type="text"
-                            inputmode="decimal"
-                            class="pr-7"
-                            :default-value="product?.tax_rate ?? '16'"
-                            required
-                            autocomplete="off"
-                        />
-                        <span
-                            class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-sm text-muted-foreground"
-                        >
-                            %
-                        </span>
-                    </div>
-                    <InputError class="mt-2" :message="errors.tax_rate" />
-                </div>
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="description">{{
-                    $t('products.description')
-                }}</Label>
-                <Textarea
-                    id="description"
-                    name="description"
-                    :default-value="product?.description ?? ''"
-                />
-                <InputError class="mt-2" :message="errors.description" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="image">{{ $t('products.image') }}</Label>
+                <Label for="image"
+                    >{{ $t('products.image') }}
+                    <span class="font-normal text-muted-foreground"
+                        >({{ $t('common.optional') }})</span
+                    ></Label
+                >
                 <div class="flex items-center gap-4">
                     <img
                         v-if="imagePreviewUrl"
@@ -340,7 +199,159 @@ defineOptions({
                         </template>
                     </div>
                 </div>
-                <InputError class="mt-2" :message="errors.image" />
+
+                <div class="grid gap-2">
+                    <Label for="name">{{ $t('products.name') }}</Label>
+                    <Input
+                        id="name"
+                        name="name"
+                        class="mt-1 block w-full"
+                        :default-value="product?.name ?? ''"
+                        required
+                        autocomplete="off"
+                    />
+                    <InputError class="mt-2" :message="errors.name" />
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="barcode">{{
+                            $t('products.barcode')
+                        }}</Label>
+                        <Input
+                            id="barcode"
+                            name="barcode"
+                            :default-value="product?.barcode ?? ''"
+                            autocomplete="off"
+                        />
+                        <InputError class="mt-2" :message="errors.barcode" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="sku">{{ $t('products.sku') }}</Label>
+                        <Input
+                            id="sku"
+                            name="sku"
+                            :default-value="product?.sku ?? ''"
+                            autocomplete="off"
+                        />
+                        <InputError class="mt-2" :message="errors.sku" />
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="category_id">{{
+                            $t('products.category')
+                        }}</Label>
+                        <Select v-model="categoryId">
+                            <SelectTrigger id="category_id" class="w-full">
+                                <SelectValue>{{ categoryLabel }}</SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">
+                                    {{ $t('products.no_category') }}
+                                </SelectItem>
+                                <SelectItem
+                                    v-for="category in categories"
+                                    :key="category.id"
+                                    :value="category.id"
+                                >
+                                    {{ category.name }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <input
+                            type="hidden"
+                            name="category_id"
+                            :value="categoryId === 'none' ? '' : categoryId"
+                        />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.category_id"
+                        />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="unit">{{ $t('products.unit') }}</Label>
+                        <Select v-model="unit">
+                            <SelectTrigger id="unit" class="w-full">
+                                <SelectValue>{{ unitLabel }}</SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem
+                                    v-for="unitOption in units"
+                                    :key="unitOption"
+                                    :value="unitOption"
+                                >
+                                    {{ $t(`units.${unitOption}`) }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <input type="hidden" name="unit" :value="unit" />
+                        <InputError class="mt-2" :message="errors.unit" />
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="price">{{ $t('products.price') }}</Label>
+                        <div class="relative">
+                            <span
+                                class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-muted-foreground"
+                            >
+                                $
+                            </span>
+                            <Input
+                                id="price"
+                                name="price"
+                                type="text"
+                                inputmode="decimal"
+                                class="pl-7"
+                                :default-value="product?.price ?? ''"
+                                required
+                                autocomplete="off"
+                            />
+                        </div>
+                        <InputError class="mt-2" :message="errors.price" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="tax_rate">{{
+                            $t('products.tax_rate')
+                        }}</Label>
+                        <div class="relative">
+                            <Input
+                                id="tax_rate"
+                                name="tax_rate"
+                                type="text"
+                                inputmode="decimal"
+                                class="pr-7"
+                                :default-value="product?.tax_rate ?? '16'"
+                                required
+                                autocomplete="off"
+                            />
+                            <span
+                                class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-sm text-muted-foreground"
+                            >
+                                %
+                            </span>
+                        </div>
+                        <InputError class="mt-2" :message="errors.tax_rate" />
+                    </div>
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="description">{{
+                        $t('products.description')
+                    }}</Label>
+                    <Textarea
+                        id="description"
+                        name="description"
+                        :default-value="product?.description ?? ''"
+                    />
+                    <InputError class="mt-2" :message="errors.description" />
+                </div>
             </div>
 
             <div class="grid gap-2">

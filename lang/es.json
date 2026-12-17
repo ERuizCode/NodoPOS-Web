@@ -360,6 +360,7 @@
     "settings.password_updated": "Contraseña actualizada.",
     "common.more": "Más",
     "common.close": "Cerrar",
+    "common.optional": "opcional",
     "nav.sidebar": "Barra lateral",
     "nav.sidebar_description": "Muestra la barra lateral móvil.",
     "nav.toggle_sidebar": "Alternar barra lateral",

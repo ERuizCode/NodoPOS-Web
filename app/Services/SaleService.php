@@ -40,6 +40,7 @@ class SaleService
             }
 
             $products = Product::query()
+                ->with('priceTiers')
                 ->whereIn('id', array_column($items, 'product_id'))
                 ->where('active', true)
                 ->get()

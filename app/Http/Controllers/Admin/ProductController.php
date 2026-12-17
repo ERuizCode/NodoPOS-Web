@@ -98,6 +98,7 @@ class ProductController extends Controller
             $storePrices,
             $this->uploadedImage($request),
             $request->boolean('remove_image'),
+            $request->priceTiers(),
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('products.created')]);
@@ -124,6 +125,7 @@ class ProductController extends Controller
             $storePrices,
             $this->uploadedImage($request),
             $request->boolean('remove_image'),
+            $request->priceTiers(),
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('products.updated')]);
@@ -160,8 +162,10 @@ class ProductController extends Controller
                 'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
                 'unit' => $product->unit,
                 'price' => number_format($product->price_cents / 100, 2, '.', ''),
-                'wholesale_price' => $product->wholesale_price_cents === null ? null : number_format($product->wholesale_price_cents / 100, 2, '.', ''),
-                'wholesale_min_quantity' => $product->wholesale_min_quantity === null ? null : (string) ($product->wholesale_min_quantity / 1000),
+                'price_tiers' => $product->priceTiers->map(fn ($tier) => [
+                    'min_quantity' => (string) ($tier->min_quantity / 1000),
+                    'price' => number_format($tier->price_cents / 100, 2, '.', ''),
+                ])->all(),
                 'tax_rate' => number_format($product->tax_rate / 100, 2, '.', ''),
                 'sat_product_code' => $product->sat_product_code,
                 'sat_unit_code' => $product->sat_unit_code,

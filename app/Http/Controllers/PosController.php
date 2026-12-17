@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Customer;
 use App\Models\InventoryMovement;
 use App\Models\Product;
+use App\Models\ProductPriceTier;
 use App\Models\ProductStore;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
@@ -149,6 +150,7 @@ class PosController extends Controller
     {
         // shortcut: first 60 products only; add paging when the catalog grows
         $products = Product::query()
+            ->with('priceTiers')
             ->where('active', true)
             ->when($category !== '', fn ($query) => $query->where('category_id', $category))
             ->when($search !== '', fn ($query) => $query
@@ -185,8 +187,7 @@ class PosController extends Controller
                 'sku' => $product->sku,
                 'unit' => $product->unit,
                 'price_cents' => (int) ($prices[$product->id] ?? $product->price_cents),
-                'wholesale_price_cents' => $product->wholesale_price_cents,
-                'wholesale_min_quantity' => $product->wholesale_min_quantity,
+                'price_tiers' => $product->priceTiers->map(fn (ProductPriceTier $tier) => $tier->only(['min_quantity', 'price_cents']))->all(),
                 'tax_rate' => $product->tax_rate,
                 'stock' => (int) ($stock[$product->id] ?? 0),
                 'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,

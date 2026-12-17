@@ -16,14 +16,15 @@ class ProductService
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<int, array{store_id: string, price: string|null, min_stock: string}>|null  $storePrices
+     * @param  array<int, array{min_quantity: int, price_cents: int}>|null  $priceTiers  Null leaves the tiers as they are.
      */
-    public function save(Product $product, array $attributes, ?array $storePrices, ?UploadedFile $image = null, bool $removeImage = false): Product
+    public function save(Product $product, array $attributes, ?array $storePrices, ?UploadedFile $image = null, bool $removeImage = false, ?array $priceTiers = null): Product
     {
         $oldPath = $product->image_path;
         $newPath = null;
 
         try {
-            return DB::transaction(function () use ($product, $attributes, $storePrices, $image, $removeImage, $oldPath, &$newPath) {
+            return DB::transaction(function () use ($product, $attributes, $storePrices, $image, $removeImage, $priceTiers, $oldPath, &$newPath) {
                 $product->fill($attributes);
 
                 if ($removeImage) {
@@ -35,6 +36,11 @@ class ProductService
                 }
 
                 $product->save();
+
+                if ($priceTiers !== null) {
+                    $product->priceTiers()->delete();
+                    $product->priceTiers()->createMany($priceTiers);
+                }
 
                 if ($storePrices !== null) {
                     foreach ($storePrices as $entry) {

@@ -15,17 +15,14 @@ export type SaleDiscount = {
 const taxOf = (total: number, rate: number) =>
     Math.round((total * rate) / (10000 + rate));
 
-// Same as Product::unitPriceFor: the wholesale price once the quantity reaches its minimum.
+// Same as Product::unitPriceFor: the highest wholesale tier the quantity reaches.
 export function unitPrice(item: CartItem, quantity: number): number {
-    const { product } = item;
+    const tier = item.product.price_tiers.findLast(
+        (tier) => quantity >= tier.min_quantity,
+    );
 
-    return product.wholesale_price_cents !== null &&
-        product.wholesale_min_quantity !== null &&
-        quantity >= product.wholesale_min_quantity
-        ? product.wholesale_price_cents
-        : product.price_cents;
+    return tier?.price_cents ?? item.product.price_cents;
 }
-
 // Same formulas as App\Services\SaleService, for display only (the server recomputes).
 export function lineTotals(item: CartItem): LineTotals {
     const quantity = Math.round(Number(item.quantity) * 1000) || 0;

@@ -23,8 +23,6 @@ use Illuminate\Support\Carbon;
  * @property string|null $image_path
  * @property string $unit
  * @property int $price_cents
- * @property int|null $wholesale_price_cents
- * @property int|null $wholesale_min_quantity
  * @property int $tax_rate Basis points (1600 = 16 %).
  * @property string|null $sat_product_code
  * @property string|null $sat_unit_code
@@ -35,7 +33,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property int $change_number
  */
-#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'wholesale_price_cents', 'wholesale_min_quantity', 'tax_rate', 'sat_product_code', 'sat_unit_code', 'ieps_rate', 'active'])]
+#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'tax_rate', 'sat_product_code', 'sat_unit_code', 'ieps_rate', 'active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -47,8 +45,6 @@ class Product extends Model
     {
         return [
             'price_cents' => 'integer',
-            'wholesale_price_cents' => 'integer',
-            'wholesale_min_quantity' => 'integer',
             'tax_rate' => 'integer',
             'ieps_rate' => 'integer',
             'active' => 'boolean',
@@ -59,6 +55,12 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /** @return HasMany<ProductPriceTier, $this> */
+    public function priceTiers(): HasMany
+    {
+        return $this->hasMany(ProductPriceTier::class)->orderBy('min_quantity');
     }
 
     /** @return HasMany<ProductStore, $this> */
@@ -92,11 +94,11 @@ class Product extends Model
         return $override !== null ? (int) $override : $this->price_cents;
     }
 
-    /** Unit price for a line: the wholesale price once the quantity (thousandths) reaches its minimum. */
+    /** Unit price for a line: the highest wholesale tier the quantity (thousandths) reaches, else the store price. */
     public function unitPriceFor(Store|string $store, int $quantity): int
     {
-        return $this->wholesale_price_cents !== null && $this->wholesale_min_quantity !== null && $quantity >= $this->wholesale_min_quantity
-            ? $this->wholesale_price_cents
-            : $this->priceAt($store);
+        $tier = $this->priceTiers->last(fn (ProductPriceTier $tier) => $quantity >= $tier->min_quantity);
+
+        return $tier?->price_cents ?? $this->priceAt($store);
     }
 }

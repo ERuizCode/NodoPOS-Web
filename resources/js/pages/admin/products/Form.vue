@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { ImageOff } from '@lucide/vue';
+import { ImageOff, X } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
@@ -46,6 +46,9 @@ const categoryId = ref(
 );
 const unit = ref(props.product?.unit ?? 'piece');
 const active = ref(props.product?.active ?? true);
+const tiers = ref(
+    (props.product?.price_tiers ?? []).map((tier) => ({ ...tier })),
+);
 
 const categoryLabel = computed(() => {
     if (categoryId.value === 'none') {
@@ -341,59 +344,80 @@ defineOptions({
                     </div>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div class="grid gap-2">
-                        <Label for="wholesale_price">{{
-                            $t('products.wholesale_price')
-                        }}</Label>
-                        <div class="relative">
-                            <span
-                                class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-muted-foreground"
-                            >
-                                $
-                            </span>
-                            <Input
-                                id="wholesale_price"
-                                name="wholesale_price"
-                                type="text"
-                                inputmode="decimal"
-                                class="pl-7"
-                                aria-describedby="wholesale-help"
-                                :default-value="product?.wholesale_price ?? ''"
-                                autocomplete="off"
-                            />
-                        </div>
-                        <InputError
-                            class="mt-2"
-                            :message="errors.wholesale_price"
-                        />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="wholesale_min_quantity">{{
-                            $t('products.wholesale_min_quantity')
-                        }}</Label>
-                        <Input
-                            id="wholesale_min_quantity"
-                            name="wholesale_min_quantity"
-                            type="text"
-                            inputmode="decimal"
-                            aria-describedby="wholesale-help"
-                            :default-value="
-                                product?.wholesale_min_quantity ?? ''
-                            "
-                            autocomplete="off"
-                        />
-                        <InputError
-                            class="mt-2"
-                            :message="errors.wholesale_min_quantity"
-                        />
+                <div class="grid gap-2">
+                    <input type="hidden" name="price_tiers_sent" value="1" />
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-medium">{{
+                            $t('products.price_tiers')
+                        }}</span>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            @click="tiers.push({ min_quantity: '', price: '' })"
+                        >
+                            {{ $t('products.add_tier') }}
+                        </Button>
                     </div>
                     <p
                         id="wholesale-help"
-                        class="text-xs text-muted-foreground sm:col-span-2"
+                        class="text-xs text-muted-foreground"
                     >
                         {{ $t('products.wholesale_help') }}
                     </p>
+                    <div
+                        v-for="(tier, index) in tiers"
+                        :key="index"
+                        class="grid grid-cols-[1fr_1fr_auto] items-start gap-2"
+                    >
+                        <div class="grid gap-1">
+                            <Label :for="`tier-quantity-${index}`">{{
+                                $t('products.wholesale_min_quantity')
+                            }}</Label>
+                            <Input
+                                :id="`tier-quantity-${index}`"
+                                v-model="tier.min_quantity"
+                                :name="`price_tiers[${index}][min_quantity]`"
+                                type="text"
+                                inputmode="decimal"
+                                required
+                                autocomplete="off"
+                            />
+                            <InputError
+                                :message="
+                                    errors[`price_tiers.${index}.min_quantity`]
+                                "
+                            />
+                        </div>
+                        <div class="grid gap-1">
+                            <Label :for="`tier-price-${index}`">{{
+                                $t('products.wholesale_price')
+                            }}</Label>
+                            <Input
+                                :id="`tier-price-${index}`"
+                                v-model="tier.price"
+                                :name="`price_tiers[${index}][price]`"
+                                type="text"
+                                inputmode="decimal"
+                                required
+                                autocomplete="off"
+                            />
+                            <InputError
+                                :message="errors[`price_tiers.${index}.price`]"
+                            />
+                        </div>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            class="mt-6"
+                            :aria-label="$t('products.remove_tier')"
+                            @click="tiers.splice(index, 1)"
+                        >
+                            <X class="size-4" />
+                        </Button>
+                    </div>
+                    <InputError :message="errors.price_tiers" />
                 </div>
 
                 <fieldset class="grid gap-4 rounded-md border p-4">

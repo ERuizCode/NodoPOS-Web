@@ -56,9 +56,8 @@ export type PosProduct = {
     sku: string | null;
     unit: string;
     price_cents: number;
-    /** Applies once a line reaches wholesale_min_quantity (thousandths). */
-    wholesale_price_cents: number | null;
-    wholesale_min_quantity: number | null;
+    /** Wholesale prices by minimum quantity (thousandths), lowest first. */
+    price_tiers: { min_quantity: number; price_cents: number }[];
     tax_rate: number;
     stock: number;
     image_url: string | null;

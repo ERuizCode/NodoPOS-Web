@@ -134,6 +134,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 10. Wholesale price and sale-level discount. **Done.**
 11. Customer credit (store account). **Done.**
 12. Fiscal data for CFDI 4.0 (no stamping yet). **Done.**
+13. Wholesale price tiers. **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -234,3 +235,8 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Products: `sat_product_code` (8 digits), `sat_unit_code` (2–3 characters, e.g. H87, KGM) and `ieps_rate` (basis points, 0–300 %). Prices keep including every tax: the stored VAT (`tax_cents`, `total × rate / (1 + rate)`) stays correct because VAT is charged on the price plus IEPS, and the IEPS of a line can be derived later as `(total − VAT) × ieps / (1 + ieps)`. Sale lines snapshot `ieps_rate` so past sales can be invoiced; no IEPS amount is stored or printed yet.
 - Customers: `legal_name`, `tax_regime` (3 digits), `tax_postal_code` (5 digits) and `cfdi_use` (e.g. G03) next to the existing `tax_id`. Stores: `legal_name`, `tax_regime` and `postal_code` (place of issue). Free text validated by format; the SAT catalogs come with the stamping phase.
 - Web only: the Excel product import/export and the sync pull do not carry these fields yet. Version 0.12.0.
+
+## Phase 13 decisions (2026-12-17)
+
+- Wholesale becomes any number of tiers per product (`product_price_tiers`: `min_quantity` in thousandths, `price_cents`; unique per product and quantity, up to 20). A line is charged the price of the highest tier its quantity reaches, else the store or base price (`Product::unitPriceFor`, mirrored in `resources/js/lib/sale.ts`). The phase 10 columns `wholesale_price_cents` and `wholesale_min_quantity` were moved into the first tier and dropped.
+- The product form sends `price_tiers_sent` so that removing every tier clears them; requests without it (the Excel import) leave the tiers as they are. Web only: the sync pull does not send tiers yet. Version 0.13.0.

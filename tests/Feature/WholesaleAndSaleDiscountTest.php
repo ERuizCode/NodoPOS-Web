@@ -61,22 +61,23 @@ class WholesaleAndSaleDiscountTest extends TestCase
         SaleService::spreadDiscount([100], ['type' => 'amount', 'value' => 101]);
     }
 
-    public function test_wholesale_price_applies_from_the_minimum_quantity(): void
+    public function test_the_highest_tier_reached_sets_the_price(): void
     {
         $user = $this->seller();
-        $product = $this->product(['wholesale_price_cents' => 8000, 'wholesale_min_quantity' => 3000]);
+        $product = $this->product();
+        $product->priceTiers()->createMany([
+            ['min_quantity' => 6000, 'price_cents' => 7000],
+            ['min_quantity' => 3000, 'price_cents' => 8000],
+        ]);
 
-        $this->actingAs($user)->post(route('pos.sales.store'), [
-            'items' => [['product_id' => $product->id, 'quantity' => 2]],
-            'payments' => [['method' => 'card', 'amount' => 200]],
-        ])->assertSessionHasNoErrors();
+        foreach ([[2, 200], [3, 240], [5, 400], [6, 420]] as [$quantity, $amount]) {
+            $this->actingAs($user)->post(route('pos.sales.store'), [
+                'items' => [['product_id' => $product->id, 'quantity' => $quantity]],
+                'payments' => [['method' => 'card', 'amount' => $amount]],
+            ])->assertSessionHasNoErrors();
+        }
 
-        $this->actingAs($user)->post(route('pos.sales.store'), [
-            'items' => [['product_id' => $product->id, 'quantity' => 3]],
-            'payments' => [['method' => 'card', 'amount' => 240]],
-        ])->assertSessionHasNoErrors();
-
-        $this->assertSame([10000, 8000], Sale::query()->orderBy('sequence')->with('items')->get()
+        $this->assertSame([10000, 8000, 8000, 7000], Sale::query()->orderBy('sequence')->with('items')->get()
             ->map(fn (Sale $sale) => $sale->items->sole()->unit_price_cents)->all());
     }
 
@@ -131,26 +132,26 @@ class WholesaleAndSaleDiscountTest extends TestCase
         $this->assertSame(0, Sale::count());
     }
 
-    public function test_product_form_saves_wholesale_price_as_a_pair(): void
+    public function test_product_form_replaces_the_tiers(): void
     {
         $admin = User::factory()->create()->assignRole(User::ADMIN_ROLE);
         $product = $this->product();
-        $data = ['name' => $product->name, 'unit' => 'piece', 'price' => '100', 'tax_rate' => '16', 'active' => true];
-
-        $this->actingAs($admin)->put(route('admin.products.update', $product), [...$data, 'wholesale_price' => '80'])
-            ->assertSessionHasErrors('wholesale_min_quantity');
+        $data = ['name' => $product->name, 'unit' => 'piece', 'price' => '100', 'tax_rate' => '16', 'active' => true, 'price_tiers_sent' => '1'];
+        $tiers = fn () => $product->priceTiers()->get()->map->only(['min_quantity', 'price_cents'])->all();
 
         $this->actingAs($admin)->put(route('admin.products.update', $product), [
-            ...$data, 'wholesale_price' => '80.50', 'wholesale_min_quantity' => '12',
-        ])->assertSessionHasNoErrors();
-        $product->refresh();
-        $this->assertSame(8050, $product->wholesale_price_cents);
-        $this->assertSame(12000, $product->wholesale_min_quantity);
+            ...$data, 'price_tiers' => [['min_quantity' => '12', 'price' => '80'], ['min_quantity' => '12.000', 'price' => '70']],
+        ])->assertSessionHasErrors(['price_tiers' => __('products.tier_duplicate')]);
 
         $this->actingAs($admin)->put(route('admin.products.update', $product), [
-            ...$data, 'wholesale_price' => '', 'wholesale_min_quantity' => '',
+            ...$data, 'price_tiers' => [['min_quantity' => '24', 'price' => '75'], ['min_quantity' => '12', 'price' => '80.50']],
         ])->assertSessionHasNoErrors();
-        $this->assertNull($product->fresh()->wholesale_price_cents);
-        $this->assertNull($product->fresh()->wholesale_min_quantity);
+        $this->assertSame([['min_quantity' => 12000, 'price_cents' => 8050], ['min_quantity' => 24000, 'price_cents' => 7500]], $tiers());
+
+        // Without the flag (e.g. another client) the tiers stay; with it and no rows they are cleared.
+        $this->actingAs($admin)->put(route('admin.products.update', $product), [...$data, 'price_tiers_sent' => null])->assertSessionHasNoErrors();
+        $this->assertCount(2, $tiers());
+        $this->actingAs($admin)->put(route('admin.products.update', $product), $data)->assertSessionHasNoErrors();
+        $this->assertSame([], $tiers());
     }
 }

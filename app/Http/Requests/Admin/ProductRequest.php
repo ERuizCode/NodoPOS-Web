@@ -4,10 +4,12 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Product;
 use App\Support\Money;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ProductRequest extends FormRequest
 {
@@ -44,8 +46,11 @@ class ProductRequest extends FormRequest
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'remove_image' => ['nullable', 'boolean'],
             ...Arr::except(self::sharedRules(), ['barcode', 'sku']),
-            'wholesale_price' => ['nullable', 'required_with:wholesale_min_quantity', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'wholesale_min_quantity' => ['nullable', 'required_with:wholesale_price', 'decimal:0,3', 'gt:0', 'max:999999'],
+            // The form always sends price_tiers_sent, so removing every tier still clears them.
+            'price_tiers_sent' => ['nullable', 'boolean'],
+            'price_tiers' => ['sometimes', 'array', 'max:20'],
+            'price_tiers.*.min_quantity' => ['required', 'decimal:0,3', 'gt:0', 'max:999999'],
+            'price_tiers.*.price' => ['required', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'sat_product_code' => ['nullable', 'regex:/^\d{8}$/'],
             'sat_unit_code' => ['nullable', 'regex:/^[A-Z0-9]{2,3}$/'],
             'ieps_rate' => ['nullable', 'decimal:0,2', 'min:0', 'max:300'],
@@ -66,8 +71,8 @@ class ProductRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'wholesale_price' => __('products.wholesale_price'),
-            'wholesale_min_quantity' => __('products.wholesale_min_quantity'),
+            'price_tiers.*.min_quantity' => __('products.wholesale_min_quantity'),
+            'price_tiers.*.price' => __('products.wholesale_price'),
             'sat_product_code' => __('cfdi.sat_product_code'),
             'sat_unit_code' => __('cfdi.sat_unit_code'),
             'ieps_rate' => __('cfdi.ieps_rate'),
@@ -99,7 +104,42 @@ class ProductRequest extends FormRequest
      */
     public function productAttributes(): array
     {
-        return self::toAttributes(Arr::except($this->validated(), ['image', 'remove_image']));
+        return self::toAttributes(Arr::except($this->validated(), ['image', 'remove_image', 'price_tiers', 'price_tiers_sent']));
+    }
+
+    /**
+     * Wholesale tiers in thousandths and cents, or null when the request does not manage them.
+     *
+     * @return array<int, array{min_quantity: int, price_cents: int}>|null
+     */
+    public function priceTiers(): ?array
+    {
+        if (! $this->boolean('price_tiers_sent')) {
+            return null;
+        }
+
+        return array_map(fn (array $tier) => [
+            'min_quantity' => Money::toThousandths($tier['min_quantity']),
+            'price_cents' => Money::toCents($tier['price']),
+        ], array_values($this->validated('price_tiers') ?? []));
+    }
+
+    /**
+     * @return array<int, Closure>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty() || ! is_array($this->input('price_tiers'))) {
+                return;
+            }
+
+            $quantities = array_column($this->priceTiers() ?? [], 'min_quantity');
+
+            if (count($quantities) !== count(array_unique($quantities))) {
+                $validator->errors()->add('price_tiers', __('products.tier_duplicate'));
+            }
+        }];
     }
 
     /**
@@ -114,13 +154,6 @@ class ProductRequest extends FormRequest
 
         $attributes['price_cents'] = Money::toCents($price);
 
-        // Only the product form sends wholesale fields; the Excel import leaves them as they are.
-        if (array_key_exists('wholesale_price', $attributes)) {
-            $wholesale = $attributes['wholesale_price'];
-            $attributes['wholesale_price_cents'] = $wholesale === null ? null : Money::toCents($wholesale);
-            $attributes['wholesale_min_quantity'] = $wholesale === null ? null : Money::toThousandths($attributes['wholesale_min_quantity']);
-            unset($attributes['wholesale_price']);
-        }
         $attributes['tax_rate'] = (int) round((float) $taxRate * 100);
 
         if (array_key_exists('ieps_rate', $attributes)) {

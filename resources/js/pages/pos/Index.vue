@@ -438,6 +438,68 @@ const confirmSale = () => {
                 >
                     {{ $t('pos.no_results') }}
                 </p>
+            </div>
+
+            <div class="min-w-0 space-y-4">
+                <Card>
+                    <CardHeader>
+                        <CardTitle class="text-sm font-medium">
+                            {{ $t('pos.customer') }}
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent class="space-y-2">
+                        <div
+                            v-if="customer"
+                            class="flex items-center justify-between text-sm"
+                        >
+                            <span class="font-medium">{{ customer.name }}</span>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                @click="customer = null"
+                            >
+                                {{ $t('pos.remove') }}
+                            </Button>
+                        </div>
+                        <template v-else>
+                            <p class="text-sm text-muted-foreground">
+                                {{ $t('pos.no_customer') }}
+                            </p>
+                            <Input
+                                v-model="customerSearch"
+                                type="search"
+                                autocomplete="off"
+                                :aria-label="$t('pos.customer_search')"
+                                :placeholder="$t('pos.customer_search')"
+                                @input="searchCustomers"
+                            />
+                            <ul
+                                v-if="customerSearch.trim() !== ''"
+                                class="divide-y rounded-md border text-sm"
+                            >
+                                <li
+                                    v-for="found in customers ?? []"
+                                    :key="found.id"
+                                >
+                                    <button
+                                        type="button"
+                                        class="w-full p-2 text-left hover:bg-muted"
+                                        @click="selectCustomer(found)"
+                                    >
+                                        {{ found.name }}
+                                    </button>
+                                </li>
+                            </ul>
+                        </template>
+                        <p
+                            v-if="errors.customer_id"
+                            class="text-sm text-red-600"
+                        >
+                            {{ errors.customer_id }}
+                        </p>
+                    </CardContent>
+                </Card>
 
                 <p
                     v-if="cart.length === 0"
@@ -450,7 +512,7 @@ const confirmSale = () => {
                     <li
                         v-for="(item, index) in cart"
                         :key="item.product.id"
-                        class="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_auto]"
+                        class="grid gap-3 rounded-md border p-3"
                     >
                         <div class="min-w-0 space-y-2">
                             <div class="flex flex-wrap items-center gap-2">
@@ -528,9 +590,7 @@ const confirmSale = () => {
                                 {{ errors[key] }}
                             </p>
                         </div>
-                        <div
-                            class="flex items-center justify-between gap-2 sm:flex-col sm:items-end"
-                        >
+                        <div class="flex items-center justify-between gap-2">
                             <span class="text-lg font-semibold">{{
                                 format(lineTotals(item).total)
                             }}</span>
@@ -550,68 +610,6 @@ const confirmSale = () => {
                         </div>
                     </li>
                 </ul>
-            </div>
-
-            <div class="min-w-0 space-y-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle class="text-sm font-medium">
-                            {{ $t('pos.customer') }}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent class="space-y-2">
-                        <div
-                            v-if="customer"
-                            class="flex items-center justify-between text-sm"
-                        >
-                            <span class="font-medium">{{ customer.name }}</span>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                @click="customer = null"
-                            >
-                                {{ $t('pos.remove') }}
-                            </Button>
-                        </div>
-                        <template v-else>
-                            <p class="text-sm text-muted-foreground">
-                                {{ $t('pos.no_customer') }}
-                            </p>
-                            <Input
-                                v-model="customerSearch"
-                                type="search"
-                                autocomplete="off"
-                                :aria-label="$t('pos.customer_search')"
-                                :placeholder="$t('pos.customer_search')"
-                                @input="searchCustomers"
-                            />
-                            <ul
-                                v-if="customerSearch.trim() !== ''"
-                                class="divide-y rounded-md border text-sm"
-                            >
-                                <li
-                                    v-for="found in customers ?? []"
-                                    :key="found.id"
-                                >
-                                    <button
-                                        type="button"
-                                        class="w-full p-2 text-left hover:bg-muted"
-                                        @click="selectCustomer(found)"
-                                    >
-                                        {{ found.name }}
-                                    </button>
-                                </li>
-                            </ul>
-                        </template>
-                        <p
-                            v-if="errors.customer_id"
-                            class="text-sm text-red-600"
-                        >
-                            {{ errors.customer_id }}
-                        </p>
-                    </CardContent>
-                </Card>
 
                 <Card>
                     <CardContent class="space-y-2 pt-6">

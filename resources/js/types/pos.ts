@@ -77,6 +77,13 @@ export type LastSale = {
 
 export type DiscountType = 'percent' | 'amount';
 
+export type ParkedSale = {
+    id: string;
+    parked_at: string;
+    customer: PosCustomer | null;
+    cart: CartItem[];
+};
+
 export type CartItem = {
     product: PosProduct;
     quantity: string;

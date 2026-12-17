@@ -129,6 +129,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 5. Sync API with Sanctum and paired device management. **Done.**
 6. Cash movements and partial returns (web only). **Done.**
 7. Physical stock counts. **Done.**
+8. Parked sales at the POS. **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -196,3 +197,9 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Physical counts (`adjust inventory` + store access; `view inventory` can list and view them): one open count per store, for all active products or one category, with optional notes. Counted quantities are saved as progress (an empty value removes the line) and only counted products are touched.
 - Applying uses the stock at that moment: each counted product gets one `adjustment` movement for counted − stock (none when equal), whose source is the count; expected stock and difference are stored per line. Applied and cancelled counts are read-only. The movement note is the count's notes, or the fixed text "Physical count" (stored data is not translated).
 - Web only for now: Desktop neither pulls nor pushes counts. Version 0.7.0.
+
+## Phase 8 decisions (2026-12-17)
+
+- Parked sales are kept in the browser (localStorage, per user), not on the server: no tables, no sync. They hold the cart and the customer as they were when parked; the server recalculates prices when the sale is charged.
+- Resuming a parked sale while another is in progress parks the current one first, so nothing is lost. Discarding asks for confirmation.
+- Limit: they do not follow the cashier to another device or browser. Version 0.8.0.

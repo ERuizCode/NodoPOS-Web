@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { ImageOff } from '@lucide/vue';
+import { useStorage } from '@vueuse/core';
+import { trans } from 'laravel-vue-i18n';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
@@ -34,6 +36,7 @@ import type {
     DiscountType,
     LastSale,
     PaymentMethod,
+    ParkedSale,
     PaymentRow,
     PosCategory,
     PosCustomer,
@@ -193,6 +196,54 @@ const isLowStock = (item: CartItem) =>
     Math.round(Number(item.quantity) * 1000) > item.product.stock;
 
 const totals = computed(() => saleTotals(cart.value));
+
+// Parked sales live only in this browser, per user.
+// shortcut: prices and stock are as of parking time (the server recalculates the sale), move to the server if they must follow the cashier across devices.
+const parked = useStorage<ParkedSale[]>(
+    `nodopos.parked.${page.props.auth.user.id}`,
+    [],
+);
+
+const park = () => {
+    if (cart.value.length === 0) {
+        return;
+    }
+
+    const now = new Date();
+
+    parked.value = [
+        ...parked.value,
+        {
+            // crypto.randomUUID() needs https; a timestamp plus a random suffix is unique enough per browser.
+            id: `${now.getTime()}-${Math.random()}`,
+            parked_at: now.toISOString(),
+            customer: customer.value,
+            cart: cart.value,
+        },
+    ];
+    cart.value = [];
+    customer.value = null;
+    errors.value = {};
+    focusSearch();
+};
+
+// Resuming swaps: a sale in progress is parked first, so nothing is lost.
+const resume = (sale: ParkedSale) => {
+    const rest = parked.value.filter((item) => item.id !== sale.id);
+    parked.value = rest;
+    park();
+    cart.value = sale.cart;
+    customer.value = sale.customer;
+    focusSearch();
+};
+
+const discardParked = (sale: ParkedSale) => {
+    if (window.confirm(trans('pos.parked_discard_confirm'))) {
+        parked.value = parked.value.filter((item) => item.id !== sale.id);
+    }
+};
+
+const parkedTotal = (sale: ParkedSale) => saleTotals(sale.cart).total;
 
 const searchCustomers = () => {
     router.reload({
@@ -502,6 +553,66 @@ const confirmSale = () => {
                     </CardContent>
                 </Card>
 
+                <Card v-if="parked.length > 0">
+                    <CardHeader>
+                        <CardTitle class="text-sm font-medium">
+                            {{ $t('pos.parked') }} ({{ parked.length }})
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <ul class="divide-y text-sm">
+                            <li
+                                v-for="sale in parked"
+                                :key="sale.id"
+                                class="flex flex-wrap items-center justify-between gap-2 py-2"
+                            >
+                                <span class="min-w-0">
+                                    <span class="font-medium">{{
+                                        format(parkedTotal(sale))
+                                    }}</span>
+                                    ·
+                                    {{
+                                        sale.customer?.name ??
+                                        $t('pos.no_customer')
+                                    }}
+                                    ·
+                                    {{
+                                        new Date(
+                                            sale.parked_at,
+                                        ).toLocaleTimeString(
+                                            page.props.locale,
+                                            {
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            },
+                                        )
+                                    }}
+                                </span>
+                                <span class="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        :aria-label="`${$t('pos.resume')}: ${format(parkedTotal(sale))}`"
+                                        @click="resume(sale)"
+                                    >
+                                        {{ $t('pos.resume') }}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        :aria-label="`${$t('pos.discard')}: ${format(parkedTotal(sale))}`"
+                                        @click="discardParked(sale)"
+                                    >
+                                        {{ $t('pos.discard') }}
+                                    </Button>
+                                </span>
+                            </li>
+                        </ul>
+                    </CardContent>
+                </Card>
+
                 <p
                     v-if="cart.length === 0"
                     class="rounded-md border p-6 text-center text-sm text-muted-foreground"
@@ -646,6 +757,15 @@ const confirmSale = () => {
                         >
                             {{ $t('pos.charge') }}
                         </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="hidden w-full lg:inline-flex"
+                            :disabled="cart.length === 0"
+                            @click="park"
+                        >
+                            {{ $t('pos.park') }}
+                        </Button>
                     </CardContent>
                 </Card>
             </div>
@@ -663,6 +783,15 @@ const confirmSale = () => {
                     {{ format(totals.total) }}
                 </div>
             </div>
+            <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                :disabled="cart.length === 0"
+                @click="park"
+            >
+                {{ $t('pos.park') }}
+            </Button>
             <Button
                 type="button"
                 size="lg"

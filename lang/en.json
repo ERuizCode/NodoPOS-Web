@@ -613,6 +613,8 @@
     "devices.copied": "Code copied.",
     "devices.copy_manual": "Select the code and copy it manually.",
     "devices.expires_at": "Expires at",
+    "devices.expires_in": "Expires in",
+    "devices.code_expired": "The code has expired. Generate a new one.",
     "devices.pending_codes": "Pending codes",
     "devices.created_by": "Created by",
     "devices.replaces_device": "Already linked: pairing will replace the current device.",

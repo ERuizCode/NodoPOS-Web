@@ -7,10 +7,14 @@ use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -41,6 +45,16 @@ class AppServiceProvider extends ServiceProvider
             'sale' => Sale::class,
             'purchase' => Purchase::class,
         ]);
+
+        // Behind Nginx/Cloudflare the per-IP rate limits need the real client IP.
+        TrustProxies::at(config('app.trusted_proxies'));
+
+        RateLimiter::for('pairing', fn (Request $request) => [
+            Limit::perMinute(5)->by($request->ip()),
+            Limit::perHour(10)->by($request->ip()),
+        ]);
+        RateLimiter::for('sync-ip', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+        RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->getKey() ?? $request->ip()));
     }
 
     /**

@@ -106,7 +106,7 @@ Permissions are fixed and defined in code. Roles are dynamic: admins can create 
 
 | Endpoint                     | Purpose                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------- |
-| `POST /api/devices/link`     | Pair a desktop register using a code generated in the admin panel         |
+| `POST /api/devices/pair`     | Pair a desktop register using a code generated in the admin panel         |
 | `POST /api/sync/push`        | Upload sales, cash closings and inventory movements from a register       |
 | `GET /api/sync/pull?since=N` | Download catalog, prices, users and roles changed after change number `N` |
 

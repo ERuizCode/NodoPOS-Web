@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import DeviceController from '@/actions/App/Http/Controllers/Admin/DeviceController';
 import Heading from '@/components/Heading.vue';
@@ -158,11 +158,52 @@ const copy = async () => {
     toast.info(trans('devices.copy_manual'));
 };
 
+// Countdown to the code's expiry; capped at 15:00 so a slightly fast client clock never shows more.
+const CODE_TTL_MS = 15 * 60 * 1000;
+const remainingMs = ref(0);
+let countdown: ReturnType<typeof setInterval> | undefined;
+
+const stopCountdown = () => {
+    clearInterval(countdown);
+    countdown = undefined;
+};
+
+const tick = (deadline: number) => {
+    remainingMs.value = Math.max(0, deadline - Date.now());
+
+    if (remainingMs.value === 0) {
+        stopCountdown();
+    }
+};
+
+const remainingLabel = computed(() => {
+    const seconds = Math.ceil(remainingMs.value / 1000);
+
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+});
+
 watch(codeOpen, (open) => {
+    stopCountdown();
+
     if (!open) {
         generated.value = null;
+
+        return;
     }
+
+    const expiresAt = generated.value
+        ? Date.parse(generated.value.expires_at)
+        : NaN;
+    const deadline = Math.min(
+        Number.isNaN(expiresAt) ? Infinity : expiresAt,
+        Date.now() + CODE_TTL_MS,
+    );
+
+    tick(deadline);
+    countdown = setInterval(() => tick(deadline), 1000);
 });
+
+onUnmounted(stopCountdown);
 
 // Revoke dialog (one for the whole list).
 const revoking = ref<DeviceRow | null>(null);
@@ -492,9 +533,28 @@ const revoke = () => {
                 <Button variant="outline" @click="copy">
                     {{ $t('devices.copy') }}
                 </Button>
-                <p class="text-sm text-muted-foreground">
-                    {{ $t('devices.expires_at') }}:
-                    {{ formatDate(generated?.expires_at ?? null) }}
+                <p
+                    v-if="remainingMs > 0"
+                    class="text-center"
+                    role="timer"
+                    :aria-label="`${$t('devices.expires_in')} ${remainingLabel}`"
+                >
+                    <span class="block text-sm text-muted-foreground">
+                        {{ $t('devices.expires_in') }}
+                    </span>
+                    <span
+                        class="font-mono text-3xl font-semibold tabular-nums"
+                        :class="
+                            remainingMs <= 60_000
+                                ? 'text-destructive'
+                                : 'text-foreground'
+                        "
+                    >
+                        {{ remainingLabel }}
+                    </span>
+                </p>
+                <p v-else class="text-sm font-medium text-destructive">
+                    {{ $t('devices.code_expired') }}
                 </p>
                 <p class="text-sm font-medium text-amber-600">
                     {{ $t('devices.code_once') }}

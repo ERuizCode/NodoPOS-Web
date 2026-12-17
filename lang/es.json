@@ -613,6 +613,8 @@
     "devices.copied": "Código copiado.",
     "devices.copy_manual": "Selecciona el código y cópialo manualmente.",
     "devices.expires_at": "Expira",
+    "devices.expires_in": "Vence en",
+    "devices.code_expired": "El código venció. Genera uno nuevo.",
     "devices.pending_codes": "Códigos pendientes",
     "devices.created_by": "Creado por",
     "devices.replaces_device": "Ya vinculada: al vincular se reemplazará el dispositivo actual.",

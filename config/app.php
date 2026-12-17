@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Proxy IPs/CIDRs (comma-separated) or '*' whose X-Forwarded-* headers are trusted; empty trusts none.
+    'trusted_proxies' => env('TRUSTED_PROXIES') === '*' ? '*' : (env('TRUSTED_PROXIES') ? explode(',', (string) env('TRUSTED_PROXIES')) : []),
+
     // Bump on each phase release.
     'version' => '0.4.0',
 

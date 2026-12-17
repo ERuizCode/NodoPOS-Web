@@ -37,7 +37,8 @@ return [
     |
     */
 
-    'guard' => ['web'],
+    // Desktop devices use Bearer tokens only: no session/cookie authentication on the API.
+    'guard' => [],
 
     /*
     |--------------------------------------------------------------------------

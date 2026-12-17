@@ -131,6 +131,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 7. Physical stock counts. **Done.**
 8. Parked sales at the POS. **Done.**
 9. Transfers between stores (two steps). **Done.**
+10. Wholesale price and sale-level discount. **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -162,7 +163,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Inventory is the sum of movements per store; low stock means `min_stock > 0` and stock below it. Adjustments are signed, need a reason and `adjust inventory`.
 - Stock entries are purchases (`record stock entries`): optional supplier, invoice, date, lines with quantity and unit cost; each line creates a positive `receipt` movement. Cancelling reverses them with `adjustment` movements linked to the purchase; who/when/why is read back from those movements (no extra columns).
 - Dates are stored in UTC and shown in `APP_DISPLAY_TIMEZONE` (default America/Mexico_City); day filters are days in that timezone.
-- Out of scope for now: transfers between stores (done in phase 9), sale-level discounts, sync API and devices (phase 5).
+- Out of scope for now: transfers between stores (done in phase 9), sale-level discounts (done in phase 10), sync API and devices (phase 5).
 
 ## Phase 4 decisions
 
@@ -211,3 +212,9 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - New permission `transfer stock` (warehouse role; added by migration, not by re-running the seeder). Sending needs access to the origin (any active store can be the destination); receiving needs access to the destination; cancelling a transfer still in transit needs access to the origin and puts the goods back there. Both ends see the transfer.
 - Sending more than the origin's stock is allowed (a warning only), like sales; stock may go negative until it is corrected.
 - Inventory movements link to their count or transfer. Web only for now: Desktop neither pulls nor pushes transfers. Version 0.9.0.
+
+## Phase 10 decisions (2026-12-17)
+
+- Wholesale: `products.wholesale_price_cents` and `products.wholesale_min_quantity` (thousandths), both set or both empty. A sale line whose quantity reaches the minimum is charged the wholesale price instead of the store or base price (`Product::unitPriceFor`). Set in the product form; the Excel import leaves them as they are.
+- Sale-level discount (percent or amount, needs `apply discounts`): applied after line discounts and spread over the lines in proportion to their totals with cumulative rounding (`SaleService::spreadDiscount`, mirrored in `resources/js/lib/sale.ts`), so the shares add up exactly and each line keeps its own tax. It is stored in each line's `discount_cents` and the sale's `discount_cents`; no new sale columns, and returns refund the discounted line totals.
+- Web only for now: the sync pull does not send the wholesale fields and Desktop does not apply wholesale prices or sale-level discounts yet. Version 0.10.0.

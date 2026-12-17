@@ -1,3 +1,4 @@
+import type { SaleDiscount } from '@/lib/sale';
 export type RegisterOption = {
     id: string;
     label: string;
@@ -53,6 +54,9 @@ export type PosProduct = {
     sku: string | null;
     unit: string;
     price_cents: number;
+    /** Applies once a line reaches wholesale_min_quantity (thousandths). */
+    wholesale_price_cents: number | null;
+    wholesale_min_quantity: number | null;
     tax_rate: number;
     stock: number;
     image_url: string | null;
@@ -82,6 +86,8 @@ export type ParkedSale = {
     parked_at: string;
     customer: PosCustomer | null;
     cart: CartItem[];
+    // Missing in sales parked before the sale-level discount existed.
+    discount?: SaleDiscount;
 };
 
 export type CartItem = {

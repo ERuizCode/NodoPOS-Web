@@ -30,7 +30,8 @@ import {
 } from '@/components/ui/select';
 import { formatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
-import { lineTotals, saleTotals, toCents } from '@/lib/sale';
+import { lineTotals, saleTotals, toCents, unitPrice } from '@/lib/sale';
+import type { SaleDiscount } from '@/lib/sale';
 import type {
     CartItem,
     DiscountType,
@@ -195,7 +196,17 @@ const quantityStep = (item: CartItem) =>
 const isLowStock = (item: CartItem) =>
     Math.round(Number(item.quantity) * 1000) > item.product.stock;
 
-const totals = computed(() => saleTotals(cart.value));
+const saleDiscount = ref<SaleDiscount>({ type: 'percent', value: '' });
+
+const totals = computed(() =>
+    saleTotals(cart.value, props.canDiscount ? saleDiscount.value : null),
+);
+
+const isWholesale = (item: CartItem) => {
+    const quantity = Math.round(Number(item.quantity) * 1000) || 0;
+
+    return unitPrice(item, quantity) !== item.product.price_cents;
+};
 
 // Parked sales live only in this browser, per user.
 // shortcut: prices and stock are as of parking time (the server recalculates the sale), move to the server if they must follow the cashier across devices.
@@ -219,10 +230,12 @@ const park = () => {
             parked_at: now.toISOString(),
             customer: customer.value,
             cart: cart.value,
+            discount: saleDiscount.value,
         },
     ];
     cart.value = [];
     customer.value = null;
+    saleDiscount.value = { type: 'percent', value: '' };
     errors.value = {};
     focusSearch();
 };
@@ -234,6 +247,7 @@ const resume = (sale: ParkedSale) => {
     park();
     cart.value = sale.cart;
     customer.value = sale.customer;
+    saleDiscount.value = sale.discount ?? { type: 'percent', value: '' };
     focusSearch();
 };
 
@@ -243,7 +257,8 @@ const discardParked = (sale: ParkedSale) => {
     }
 };
 
-const parkedTotal = (sale: ParkedSale) => saleTotals(sale.cart).total;
+const parkedTotal = (sale: ParkedSale) =>
+    saleTotals(sale.cart, sale.discount ?? null).total;
 
 const searchCustomers = () => {
     router.reload({
@@ -305,6 +320,14 @@ const confirmSale = () => {
         PosController.store.url(),
         {
             customer_id: customer.value?.id ?? null,
+            discount_type:
+                saleDiscount.value.value === ''
+                    ? null
+                    : saleDiscount.value.type,
+            discount_value:
+                saleDiscount.value.value === ''
+                    ? null
+                    : saleDiscount.value.value,
             items: cart.value.map((item) => ({
                 product_id: item.product.id,
                 quantity: item.quantity,
@@ -346,6 +369,7 @@ const confirmSale = () => {
             onSuccess: () => {
                 cart.value = [];
                 customer.value = null;
+                saleDiscount.value = { type: 'percent', value: '' };
                 dialogOpen.value = false;
                 focusSearch();
             },
@@ -648,7 +672,23 @@ const confirmSale = () => {
                                     class="w-24"
                                 />
                                 <span class="text-sm text-muted-foreground">
-                                    × {{ format(item.product.price_cents) }}
+                                    ×
+                                    {{
+                                        format(
+                                            unitPrice(
+                                                item,
+                                                Math.round(
+                                                    Number(item.quantity) *
+                                                        1000,
+                                                ) || 0,
+                                            ),
+                                        )
+                                    }}
+                                    <Badge
+                                        v-if="isWholesale(item)"
+                                        variant="secondary"
+                                        >{{ $t('pos.wholesale') }}</Badge
+                                    >
                                 </span>
                                 <template v-if="canDiscount">
                                     <Select
@@ -748,6 +788,55 @@ const confirmSale = () => {
                         <p v-if="errors.items" class="text-sm text-red-600">
                             {{ errors.items }}
                         </p>
+                        <div
+                            v-if="canDiscount"
+                            class="flex flex-wrap items-center gap-2"
+                        >
+                            <Label for="sale-discount" class="text-sm">{{
+                                $t('pos.sale_discount')
+                            }}</Label>
+                            <Select
+                                :model-value="saleDiscount.type"
+                                @update:model-value="
+                                    (value) =>
+                                        (saleDiscount.type =
+                                            value as DiscountType)
+                                "
+                            >
+                                <SelectTrigger
+                                    class="w-16"
+                                    :aria-label="$t('pos.discount_type')"
+                                >
+                                    <SelectValue>{{
+                                        saleDiscount.type === 'percent'
+                                            ? $t('pos.discount_percent')
+                                            : $t('pos.discount_amount')
+                                    }}</SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="percent">{{
+                                        $t('pos.discount_percent')
+                                    }}</SelectItem>
+                                    <SelectItem value="amount">{{
+                                        $t('pos.discount_amount')
+                                    }}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <Input
+                                id="sale-discount"
+                                v-model="saleDiscount.value"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                class="w-24"
+                            />
+                            <p
+                                v-if="errors.discount_value"
+                                class="w-full text-sm text-red-600"
+                            >
+                                {{ errors.discount_value }}
+                            </p>
+                        </div>
                         <Button
                             type="button"
                             class="hidden w-full lg:inline-flex"

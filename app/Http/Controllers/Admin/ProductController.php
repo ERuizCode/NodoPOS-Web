@@ -160,6 +160,8 @@ class ProductController extends Controller
                 'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
                 'unit' => $product->unit,
                 'price' => number_format($product->price_cents / 100, 2, '.', ''),
+                'wholesale_price' => $product->wholesale_price_cents === null ? null : number_format($product->wholesale_price_cents / 100, 2, '.', ''),
+                'wholesale_min_quantity' => $product->wholesale_min_quantity === null ? null : (string) ($product->wholesale_min_quantity / 1000),
                 'tax_rate' => number_format($product->tax_rate / 100, 2, '.', ''),
                 'active' => $product->active,
             ] : null,

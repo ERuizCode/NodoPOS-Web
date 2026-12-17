@@ -36,6 +36,8 @@ class StoreSaleRequest extends FormRequest
             'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:999999', 'decimal:0,3'],
             'items.*.discount_type' => ['nullable', 'in:percent,amount'],
             'items.*.discount_value' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
+            'discount_type' => ['nullable', 'in:percent,amount'],
+            'discount_value' => ['nullable', 'numeric', 'min:0', 'decimal:0,2', 'max:9999999'],
             'customer_id' => ['nullable', 'uuid', Rule::exists('customers', 'id')->withoutTrashed()],
             // A free sale (total 0) has no payments; the service checks they match the total.
             'payments' => ['nullable', 'array', 'max:3'],
@@ -57,6 +59,8 @@ class StoreSaleRequest extends FormRequest
             'items.*.quantity' => __('pos.quantity'),
             'items.*.discount_type' => __('pos.discount'),
             'items.*.discount_value' => __('pos.discount'),
+            'discount_type' => __('pos.sale_discount'),
+            'discount_value' => __('pos.sale_discount'),
             'customer_id' => __('pos.customer'),
             'payments' => __('pos.payments'),
             'payments.*.method' => __('pos.method'),
@@ -77,6 +81,15 @@ class StoreSaleRequest extends FormRequest
             }
 
             $canDiscount = $this->user()->can('apply discounts');
+            $saleDiscount = (float) ($this->input('discount_value') ?? 0);
+
+            if ($saleDiscount > 0 && ! $canDiscount) {
+                $validator->errors()->add('discount_value', __('pos.discount_not_allowed'));
+            }
+
+            if ($this->input('discount_type') === 'percent' && $saleDiscount > 100) {
+                $validator->errors()->add('discount_value', __('pos.discount_too_large'));
+            }
             $units = Product::query()
                 ->whereIn('id', array_column($this->input('items'), 'product_id'))
                 ->pluck('unit', 'id');
@@ -117,6 +130,19 @@ class StoreSaleRequest extends FormRequest
                 'discount_value' => $type === null ? 0 : $value,
             ];
         }, array_values($this->validated('items')));
+    }
+
+    /**
+     * Sale-level discount in the service format (basis points or cents), or null.
+     *
+     * @return array{type: string, value: int}|null
+     */
+    public function saleDiscount(): ?array
+    {
+        $value = Money::toCents($this->validated('discount_value') ?? 0);
+        $type = $this->validated('discount_type');
+
+        return $value > 0 && is_string($type) ? ['type' => $type, 'value' => $value] : null;
     }
 
     /**

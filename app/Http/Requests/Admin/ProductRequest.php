@@ -44,6 +44,8 @@ class ProductRequest extends FormRequest
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'remove_image' => ['nullable', 'boolean'],
             ...Arr::except(self::sharedRules(), ['barcode', 'sku']),
+            'wholesale_price' => ['nullable', 'required_with:wholesale_min_quantity', 'decimal:0,2', 'min:0', 'max:99999999.99'],
+            'wholesale_min_quantity' => ['nullable', 'required_with:wholesale_price', 'decimal:0,3', 'gt:0', 'max:999999'],
             'store_prices' => ['sometimes', 'array'],
             'store_prices.*.store_id' => [
                 'required',
@@ -52,6 +54,17 @@ class ProductRequest extends FormRequest
             ],
             'store_prices.*.price' => ['nullable', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'store_prices.*.min_stock' => ['required', 'decimal:0,3', 'min:0', 'max:999999999'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'wholesale_price' => __('products.wholesale_price'),
+            'wholesale_min_quantity' => __('products.wholesale_min_quantity'),
         ];
     }
 
@@ -94,6 +107,14 @@ class ProductRequest extends FormRequest
         unset($attributes['price'], $attributes['tax_rate'], $attributes['store_prices']);
 
         $attributes['price_cents'] = Money::toCents($price);
+
+        // Only the product form sends wholesale fields; the Excel import leaves them as they are.
+        if (array_key_exists('wholesale_price', $attributes)) {
+            $wholesale = $attributes['wholesale_price'];
+            $attributes['wholesale_price_cents'] = $wholesale === null ? null : Money::toCents($wholesale);
+            $attributes['wholesale_min_quantity'] = $wholesale === null ? null : Money::toThousandths($attributes['wholesale_min_quantity']);
+            unset($attributes['wholesale_price']);
+        }
         $attributes['tax_rate'] = (int) round((float) $taxRate * 100);
 
         return $attributes;

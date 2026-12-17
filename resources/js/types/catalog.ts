@@ -27,6 +27,8 @@ export type ProductForm = {
     image_url: string | null;
     unit: string;
     price: string;
+    wholesale_price: string | null;
+    wholesale_min_quantity: string | null;
     tax_rate: string;
     active: boolean;
 };

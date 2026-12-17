@@ -18,10 +18,11 @@ class SaleService
      *
      * @param  array<int, array{product_id: string, quantity: int, discount_type: string|null, discount_value: int}>  $items
      * @param  array<int, array{method: string, amount: int, tendered: int|null, reference: string|null}>  $payments
+     * @param  array{type: string, value: int}|null  $saleDiscount  percent in basis points or amount in cents, spread over the lines
      */
-    public function sell(User $user, RegisterOpening $opening, array $items, array $payments, ?string $customerId): Sale
+    public function sell(User $user, RegisterOpening $opening, array $items, array $payments, ?string $customerId, ?array $saleDiscount = null): Sale
     {
-        return DB::transaction(function () use ($user, $opening, $items, $payments, $customerId) {
+        return DB::transaction(function () use ($user, $opening, $items, $payments, $customerId, $saleDiscount) {
             $opening = RegisterOpening::query()->whereKey($opening->id)->lockForUpdate()->firstOrFail();
 
             if ($opening->status !== 'open' || $opening->user_id !== $user->id) {
@@ -55,7 +56,7 @@ class SaleService
                     throw ValidationException::withMessages(["items.$index.quantity" => __('pos.invalid_amount')]);
                 }
 
-                $unitPrice = $product->priceAt($store);
+                $unitPrice = $product->unitPriceFor($store, $item['quantity']);
                 $gross = self::lineGross($unitPrice, $item['quantity']);
 
                 $discount = match ($item['discount_type']) {
@@ -68,8 +69,6 @@ class SaleService
                     throw ValidationException::withMessages(["items.$index.discount_value" => __('pos.discount_too_large')]);
                 }
 
-                $lineTotal = $gross - $discount;
-
                 $lines[] = [
                     'product' => $product,
                     'quantity' => $item['quantity'],
@@ -77,10 +76,17 @@ class SaleService
                     'gross' => $gross,
                     'discount' => $discount,
                     'tax_rate' => $product->tax_rate,
-                    'tax' => self::lineTax($lineTotal, $product->tax_rate),
-                    'total' => $lineTotal,
                 ];
             }
+
+            $shares = self::spreadDiscount(array_map(fn (array $line) => $line['gross'] - $line['discount'], $lines), $saleDiscount);
+
+            foreach ($lines as $index => &$line) {
+                $line['discount'] += $shares[$index];
+                $line['total'] = $line['gross'] - $line['discount'];
+                $line['tax'] = self::lineTax($line['total'], $line['tax_rate']);
+            }
+            unset($line);
 
             $total = array_sum(array_column($lines, 'total'));
 
@@ -170,6 +176,41 @@ class SaleService
     public static function lineGross(int $unitPriceCents, int $quantity): int
     {
         return (int) round($unitPriceCents * $quantity / 1000);
+    }
+
+    /**
+     * Splits a sale-level discount over the line totals in proportion, with cumulative rounding
+     * so the shares add up exactly and no line goes below zero. resources/js/lib/sale.ts mirrors it.
+     *
+     * @param  array<int, int>  $totals  line totals in cents
+     * @param  array{type: string, value: int}|null  $discount
+     * @return array<int, int>
+     */
+    public static function spreadDiscount(array $totals, ?array $discount): array
+    {
+        $sum = array_sum($totals);
+        $amount = match ($discount['type'] ?? null) {
+            'percent' => (int) round($sum * $discount['value'] / 10000),
+            'amount' => $discount['value'],
+            default => 0,
+        };
+
+        if ($amount > $sum) {
+            throw ValidationException::withMessages(['discount_value' => __('pos.discount_too_large')]);
+        }
+
+        $shares = [];
+        $running = 0;
+        $given = 0;
+
+        foreach ($totals as $index => $lineTotal) {
+            $running += $lineTotal;
+            $upTo = $sum === 0 ? 0 : (int) round($amount * $running / $sum);
+            $shares[$index] = $upTo - $given;
+            $given = $upTo;
+        }
+
+        return $shares;
     }
 
     /** Tax already included in a line total, rate in basis points. */

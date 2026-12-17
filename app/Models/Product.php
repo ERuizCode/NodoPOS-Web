@@ -23,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $image_path
  * @property string $unit
  * @property int $price_cents
+ * @property int|null $wholesale_price_cents
+ * @property int|null $wholesale_min_quantity
  * @property int $tax_rate Basis points (1600 = 16 %).
  * @property bool $active
  * @property Carbon|null $created_at
@@ -30,7 +32,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property int $change_number
  */
-#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'tax_rate', 'active'])]
+#[Fillable(['category_id', 'barcode', 'sku', 'name', 'description', 'image_path', 'unit', 'price_cents', 'wholesale_price_cents', 'wholesale_min_quantity', 'tax_rate', 'active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -42,6 +44,8 @@ class Product extends Model
     {
         return [
             'price_cents' => 'integer',
+            'wholesale_price_cents' => 'integer',
+            'wholesale_min_quantity' => 'integer',
             'tax_rate' => 'integer',
             'active' => 'boolean',
         ];
@@ -82,5 +86,13 @@ class Product extends Model
             ->value('price_cents');
 
         return $override !== null ? (int) $override : $this->price_cents;
+    }
+
+    /** Unit price for a line: the wholesale price once the quantity (thousandths) reaches its minimum. */
+    public function unitPriceFor(Store|string $store, int $quantity): int
+    {
+        return $this->wholesale_price_cents !== null && $this->wholesale_min_quantity !== null && $quantity >= $this->wholesale_min_quantity
+            ? $this->wholesale_price_cents
+            : $this->priceAt($store);
     }
 }

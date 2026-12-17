@@ -341,6 +341,61 @@ defineOptions({
                     </div>
                 </div>
 
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="wholesale_price">{{
+                            $t('products.wholesale_price')
+                        }}</Label>
+                        <div class="relative">
+                            <span
+                                class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-muted-foreground"
+                            >
+                                $
+                            </span>
+                            <Input
+                                id="wholesale_price"
+                                name="wholesale_price"
+                                type="text"
+                                inputmode="decimal"
+                                class="pl-7"
+                                aria-describedby="wholesale-help"
+                                :default-value="product?.wholesale_price ?? ''"
+                                autocomplete="off"
+                            />
+                        </div>
+                        <InputError
+                            class="mt-2"
+                            :message="errors.wholesale_price"
+                        />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="wholesale_min_quantity">{{
+                            $t('products.wholesale_min_quantity')
+                        }}</Label>
+                        <Input
+                            id="wholesale_min_quantity"
+                            name="wholesale_min_quantity"
+                            type="text"
+                            inputmode="decimal"
+                            aria-describedby="wholesale-help"
+                            :default-value="
+                                product?.wholesale_min_quantity ?? ''
+                            "
+                            autocomplete="off"
+                        />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.wholesale_min_quantity"
+                        />
+                    </div>
+                    <p
+                        id="wholesale-help"
+                        class="text-xs text-muted-foreground sm:col-span-2"
+                    >
+                        {{ $t('products.wholesale_help') }}
+                    </p>
+                </div>
+
                 <div class="grid gap-2">
                     <Label for="description">{{
                         $t('products.description')

@@ -82,6 +82,7 @@ class PosController extends Controller
             $request->items(),
             $request->payments(),
             is_string($customerId) && $customerId !== '' ? $customerId : null,
+            $request->saleDiscount(),
         );
 
         $change = (int) $sale->payments->sum('change_cents');
@@ -176,6 +177,8 @@ class PosController extends Controller
                 'sku' => $product->sku,
                 'unit' => $product->unit,
                 'price_cents' => (int) ($prices[$product->id] ?? $product->price_cents),
+                'wholesale_price_cents' => $product->wholesale_price_cents,
+                'wholesale_min_quantity' => $product->wholesale_min_quantity,
                 'tax_rate' => $product->tax_rate,
                 'stock' => (int) ($stock[$product->id] ?? 0),
                 'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,

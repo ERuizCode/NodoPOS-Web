@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
+    Boxes,
     FolderGit2,
     LayoutGrid,
     MonitorSmartphone,
@@ -25,6 +26,7 @@ import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController'
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
+import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
@@ -61,6 +63,12 @@ const mainNavItems: NavItem[] = [
         href: SaleController.index(),
         icon: Receipt,
         permission: ['sell', 'cancel sales', 'reprint receipts'],
+    },
+    {
+        title: 'inventory.title',
+        href: InventoryController.index(),
+        icon: Boxes,
+        permission: 'view inventory',
     },
     {
         title: 'register_sessions.title',
@@ -121,13 +129,25 @@ const mainNavItems: NavItem[] = [
 const page = usePage();
 
 const visibleMainNavItems = computed(() =>
-    mainNavItems.filter(
-        (item) =>
-            !item.permission ||
-            [item.permission]
-                .flat()
-                .some((permission) => page.props.auth.can.includes(permission)),
-    ),
+    mainNavItems
+        .filter(
+            (item) =>
+                !item.permission ||
+                [item.permission]
+                    .flat()
+                    .some((permission) =>
+                        page.props.auth.can.includes(permission),
+                    ),
+        )
+        .map((item) =>
+            item.title === 'inventory.title'
+                ? {
+                      ...item,
+                      badge: page.props.lowStock,
+                      badgeLabel: 'inventory.low',
+                  }
+                : item,
+        ),
 );
 
 const footerNavItems: NavItem[] = [

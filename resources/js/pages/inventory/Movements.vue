@@ -1,0 +1,235 @@
+<script setup lang="ts">
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
+import SaleController from '@/actions/App/Http/Controllers/SaleController';
+import Heading from '@/components/Heading.vue';
+import AdjustDialog from '@/components/inventory/AdjustDialog.vue';
+import Pagination from '@/components/Pagination.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableEmpty,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import { formatQuantity } from '@/lib/quantity';
+import type {
+    InventoryOption,
+    MovementProduct,
+    MovementRow,
+    Paginated,
+} from '@/types';
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            { title: 'inventory.title', href: InventoryController.index() },
+        ],
+    },
+});
+
+const props = defineProps<{
+    product: MovementProduct;
+    store: InventoryOption;
+    movements: Paginated<MovementRow>;
+    canAdjust: boolean;
+}>();
+
+const page = usePage();
+
+const formatDate = (value: string) =>
+    new Date(value).toLocaleString(page.props.locale);
+const signed = (thousandths: number) =>
+    `${thousandths > 0 ? '+' : ''}${formatQuantity(thousandths)}`;
+
+const adjustOpen = ref(false);
+const target = () => ({
+    id: props.product.id,
+    name: props.product.name,
+    unit: props.product.unit,
+    stock: props.product.stock,
+});
+</script>
+
+<template>
+    <Head :title="`${$t('inventory.movements')}: ${product.name}`" />
+
+    <div class="flex h-full min-w-0 flex-1 flex-col gap-4 p-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+            <Heading
+                :title="product.name"
+                :description="`${store.label} · ${[product.barcode, product.sku].filter(Boolean).join(' · ')}`"
+            />
+            <div class="flex flex-wrap gap-2">
+                <Button variant="outline" as-child>
+                    <Link
+                        :href="
+                            InventoryController.index({
+                                query: { store_id: store.id },
+                            })
+                        "
+                    >
+                        {{ $t('inventory.back') }}
+                    </Link>
+                </Button>
+                <Button v-if="canAdjust" @click="adjustOpen = true">
+                    {{ $t('inventory.adjust') }}
+                </Button>
+            </div>
+        </div>
+
+        <Card>
+            <CardContent class="pt-6">
+                <dl class="grid gap-3 text-sm sm:grid-cols-2">
+                    <div>
+                        <dt class="text-muted-foreground">
+                            {{ $t('inventory.stock') }}
+                        </dt>
+                        <dd class="text-lg font-semibold">
+                            {{ formatQuantity(product.stock) }}
+                            {{ $t(`units.${product.unit}`) }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-muted-foreground">
+                            {{ $t('inventory.min_stock') }}
+                        </dt>
+                        <dd class="text-lg font-semibold">
+                            {{ formatQuantity(product.min_stock) }}
+                            {{ $t(`units.${product.unit}`) }}
+                        </dd>
+                    </div>
+                </dl>
+            </CardContent>
+        </Card>
+
+        <!-- Phones: cards. -->
+        <div class="space-y-2 md:hidden">
+            <p
+                v-if="movements.data.length === 0"
+                class="rounded-md border p-6 text-center text-sm text-muted-foreground"
+            >
+                {{ $t('inventory.no_movements') }}
+            </p>
+            <Card v-for="movement in movements.data" :key="movement.id">
+                <CardContent class="space-y-1 pt-6">
+                    <div class="flex items-start justify-between gap-2">
+                        <Badge variant="secondary">
+                            {{ $t(`inventory.types.${movement.type}`) }}
+                        </Badge>
+                        <span
+                            class="font-semibold"
+                            :class="
+                                movement.quantity < 0 ? 'text-destructive' : ''
+                            "
+                        >
+                            {{ signed(movement.quantity) }}
+                            {{ $t(`units.${product.unit}`) }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        {{ formatDate(movement.occurred_at) }}
+                        <template v-if="movement.user">
+                            · {{ movement.user }}
+                        </template>
+                    </p>
+                    <p v-if="movement.source" class="text-xs break-all">
+                        <Link
+                            v-if="movement.source.linkable"
+                            :href="SaleController.show(movement.source.id)"
+                            class="underline"
+                        >
+                            {{ movement.source.label }}
+                        </Link>
+                        <template v-else>{{ movement.source.label }}</template>
+                    </p>
+                    <p
+                        v-if="movement.notes"
+                        class="text-sm break-words text-muted-foreground"
+                    >
+                        {{ movement.notes }}
+                    </p>
+                </CardContent>
+            </Card>
+        </div>
+
+        <!-- Tablets and desktops: table. -->
+        <div class="hidden rounded-md border md:block">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>{{ $t('inventory.date') }}</TableHead>
+                        <TableHead>{{ $t('inventory.type') }}</TableHead>
+                        <TableHead class="text-right">{{
+                            $t('inventory.quantity')
+                        }}</TableHead>
+                        <TableHead>{{ $t('inventory.user') }}</TableHead>
+                        <TableHead>{{ $t('inventory.source') }}</TableHead>
+                        <TableHead>{{ $t('inventory.notes') }}</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow
+                        v-for="movement in movements.data"
+                        :key="movement.id"
+                    >
+                        <TableCell>{{
+                            formatDate(movement.occurred_at)
+                        }}</TableCell>
+                        <TableCell>
+                            <Badge variant="secondary">
+                                {{ $t(`inventory.types.${movement.type}`) }}
+                            </Badge>
+                        </TableCell>
+                        <TableCell
+                            class="text-right font-medium"
+                            :class="
+                                movement.quantity < 0 ? 'text-destructive' : ''
+                            "
+                        >
+                            {{ signed(movement.quantity) }}
+                            {{ $t(`units.${product.unit}`) }}
+                        </TableCell>
+                        <TableCell>{{ movement.user }}</TableCell>
+                        <TableCell>
+                            <template v-if="movement.source">
+                                <Link
+                                    v-if="movement.source.linkable"
+                                    :href="
+                                        SaleController.show(movement.source.id)
+                                    "
+                                    class="underline"
+                                >
+                                    {{ movement.source.label }}
+                                </Link>
+                                <template v-else>{{
+                                    movement.source.label
+                                }}</template>
+                            </template>
+                        </TableCell>
+                        <TableCell class="break-words whitespace-normal">{{
+                            movement.notes
+                        }}</TableCell>
+                    </TableRow>
+                    <TableEmpty v-if="movements.data.length === 0" :colspan="6">
+                        {{ $t('inventory.no_movements') }}
+                    </TableEmpty>
+                </TableBody>
+            </Table>
+        </div>
+
+        <Pagination :links="movements.links" />
+
+        <AdjustDialog
+            v-model:open="adjustOpen"
+            :store-id="store.id"
+            :product="target()"
+        />
+    </div>
+</template>

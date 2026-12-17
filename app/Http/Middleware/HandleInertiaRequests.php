@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Permission;
 use App\Models\User;
+use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -48,6 +49,10 @@ class HandleInertiaRequests extends Middleware
                     ? ($user->hasRole('admin') ? Permission::pluck('name')->all() : $user->getAllPermissions()->pluck('name')->all())
                     : [],
             ],
+            // shortcut: runs one aggregate query on every Inertia request, cache it if it gets slow.
+            'lowStock' => fn () => $user instanceof User && $user->can('view inventory')
+                ? app(InventoryService::class)->lowStockCount($user->accessibleStores()->where('active', true)->pluck('id')->all())
+                : null,
             'locale' => app()->getLocale(),
             'locales' => SetLocale::locales(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

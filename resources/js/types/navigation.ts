@@ -12,4 +12,6 @@ export type NavItem = {
     icon?: LucideIcon;
     isActive?: boolean;
     permission?: string | string[];
+    badge?: number | null;
+    badgeLabel?: string;
 };

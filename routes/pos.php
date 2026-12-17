@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\RegisterSessionController;
 use App\Http\Controllers\SaleController;
@@ -18,4 +19,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
     Route::get('sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
     Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
+
+    Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::post('inventory/adjustments', [InventoryController::class, 'adjust'])->name('inventory.adjustments.store');
+    Route::get('inventory/{product}/movements', [InventoryController::class, 'movements'])->name('inventory.movements');
 });

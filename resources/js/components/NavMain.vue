@@ -4,6 +4,7 @@ import {
     SidebarGroup,
     SidebarGroupLabel,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -32,6 +33,12 @@ const { isCurrentUrl } = useCurrentUrl();
                         <span>{{ $t(item.title) }}</span>
                     </Link>
                 </SidebarMenuButton>
+                <SidebarMenuBadge v-if="item.badge">
+                    {{ item.badge
+                    }}<span v-if="item.badgeLabel" class="sr-only"
+                        >&nbsp;{{ $t(item.badgeLabel) }}</span
+                    >
+                </SidebarMenuBadge>
             </SidebarMenuItem>
         </SidebarMenu>
     </SidebarGroup>

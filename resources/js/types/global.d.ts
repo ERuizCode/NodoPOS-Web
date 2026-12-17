@@ -21,6 +21,7 @@ declare module '@inertiajs/core' {
             locale: string;
             locales: string[];
             auth: Auth;
+            lowStock: number | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

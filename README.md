@@ -2,8 +2,6 @@
 
 **Every register is a node: works alone, syncs together.**
 
-[Leer en español](README.es.md)
-
 NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sale system for businesses with one or many stores. It handles sales, inventory, catalogs, users and multi-store reports from the browser, and exposes a sync API for desktop registers.
 
 > **Status:** under active development.

@@ -11,6 +11,7 @@ import {
     Package,
     PackagePlus,
     Receipt,
+    Settings2,
     ShieldCheck,
     ShoppingCart,
     Store,
@@ -50,128 +51,157 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { about, dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const mainNavGroups: NavGroup[] = [
     {
-        title: 'nav.dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        items: [
+            { title: 'nav.dashboard', href: dashboard(), icon: LayoutGrid },
+        ],
     },
     {
-        title: 'pos.title',
-        href: PosController.index(),
+        title: 'nav.group_sales',
         icon: ShoppingCart,
-        permission: 'sell',
+        items: [
+            {
+                title: 'pos.title',
+                href: PosController.index(),
+                icon: ShoppingCart,
+                permission: 'sell',
+            },
+            {
+                title: 'register_sessions.title',
+                href: RegisterSessionController.show(),
+                icon: Wallet,
+                permission: ['open register', 'close register'],
+            },
+            {
+                title: 'sales.title',
+                href: SaleController.index(),
+                icon: Receipt,
+                permission: ['sell', 'cancel sales', 'reprint receipts'],
+            },
+            {
+                title: 'reports.title',
+                href: ReportController.index(),
+                icon: BarChart3,
+                permission: 'view reports',
+            },
+        ],
     },
     {
-        title: 'sales.title',
-        href: SaleController.index(),
-        icon: Receipt,
-        permission: ['sell', 'cancel sales', 'reprint receipts'],
-    },
-    {
-        title: 'inventory.title',
-        href: InventoryController.index(),
+        title: 'nav.group_inventory',
         icon: Boxes,
-        permission: 'view inventory',
+        items: [
+            {
+                title: 'inventory.title',
+                href: InventoryController.index(),
+                icon: Boxes,
+                permission: 'view inventory',
+            },
+            {
+                title: 'purchases.title',
+                href: PurchaseController.index(),
+                icon: PackagePlus,
+                permission: 'record stock entries',
+            },
+        ],
     },
     {
-        title: 'purchases.title',
-        href: PurchaseController.index(),
-        icon: PackagePlus,
-        permission: 'record stock entries',
-    },
-    {
-        title: 'reports.title',
-        href: ReportController.index(),
-        icon: BarChart3,
-        permission: 'view reports',
-    },
-    {
-        title: 'register_sessions.title',
-        href: RegisterSessionController.show(),
-        icon: Wallet,
-        permission: ['open register', 'close register'],
-    },
-    {
-        title: 'nav.categories',
-        href: CategoryController.index(),
-        icon: Tags,
-        permission: 'manage products',
-    },
-    {
-        title: 'nav.products',
-        href: ProductController.index(),
+        title: 'nav.group_catalog',
         icon: Package,
-        permission: 'manage products',
+        items: [
+            {
+                title: 'nav.products',
+                href: ProductController.index(),
+                icon: Package,
+                permission: 'manage products',
+            },
+            {
+                title: 'nav.categories',
+                href: CategoryController.index(),
+                icon: Tags,
+                permission: 'manage products',
+            },
+            {
+                title: 'nav.customers',
+                href: CustomerController.index(),
+                icon: Users,
+                permission: 'manage customers',
+            },
+            {
+                title: 'nav.suppliers',
+                href: SupplierController.index(),
+                icon: Truck,
+                permission: 'manage suppliers',
+            },
+        ],
     },
     {
-        title: 'nav.customers',
-        href: CustomerController.index(),
-        icon: Users,
-        permission: 'manage customers',
-    },
-    {
-        title: 'nav.suppliers',
-        href: SupplierController.index(),
-        icon: Truck,
-        permission: 'manage suppliers',
-    },
-    {
-        title: 'nav.stores',
-        href: StoreController.index(),
-        icon: Store,
-        permission: 'manage stores',
-    },
-    {
-        title: 'nav.registers',
-        href: RegisterController.index(),
-        icon: MonitorSmartphone,
-        permission: 'manage registers',
-    },
-    {
-        title: 'devices.title',
-        href: DeviceController.index(),
-        icon: TabletSmartphone,
-        permission: 'pair devices',
-    },
-    {
-        title: 'nav.users',
-        href: UserController.index(),
-        icon: UserCog,
-        permission: 'manage users',
-    },
-    {
-        title: 'nav.roles',
-        href: RoleController.index(),
-        icon: ShieldCheck,
-        permission: 'manage roles',
+        title: 'nav.group_admin',
+        icon: Settings2,
+        items: [
+            {
+                title: 'nav.stores',
+                href: StoreController.index(),
+                icon: Store,
+                permission: 'manage stores',
+            },
+            {
+                title: 'nav.registers',
+                href: RegisterController.index(),
+                icon: MonitorSmartphone,
+                permission: 'manage registers',
+            },
+            {
+                title: 'devices.title',
+                href: DeviceController.index(),
+                icon: TabletSmartphone,
+                permission: 'pair devices',
+            },
+            {
+                title: 'nav.users',
+                href: UserController.index(),
+                icon: UserCog,
+                permission: 'manage users',
+            },
+            {
+                title: 'nav.roles',
+                href: RoleController.index(),
+                icon: ShieldCheck,
+                permission: 'manage roles',
+            },
+        ],
     },
 ];
 
 const page = usePage();
 
-const visibleMainNavItems = computed(() =>
-    mainNavItems
-        .filter(
-            (item) =>
-                !item.permission ||
-                [item.permission]
-                    .flat()
-                    .some((permission) =>
-                        page.props.auth.can.includes(permission),
-                    ),
-        )
-        .map((item) =>
-            item.title === 'inventory.title'
-                ? {
-                      ...item,
-                      badge: page.props.lowStock,
-                      badgeLabel: 'inventory.low',
-                  }
-                : item,
-        ),
+const visibleGroups = computed(() =>
+    mainNavGroups
+        .map((group) => ({
+            ...group,
+            items: group.items
+                .filter(
+                    (item) =>
+                        !item.permission ||
+                        [item.permission]
+                            .flat()
+                            .some((permission) =>
+                                page.props.auth.can.includes(permission),
+                            ),
+                )
+                .map((item) =>
+                    item.title === 'inventory.title'
+                        ? {
+                              ...item,
+                              badge: page.props.lowStock,
+                              badgeLabel: 'inventory.low',
+                          }
+                        : item,
+                ),
+        }))
+        .filter((group) => group.items.length > 0),
 );
 
 const footerNavItems: NavItem[] = [
@@ -203,7 +233,7 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="visibleMainNavItems" />
+            <NavMain :groups="visibleGroups" />
         </SidebarContent>
 
         <SidebarFooter>

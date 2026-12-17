@@ -15,3 +15,9 @@ export type NavItem = {
     badge?: number | null;
     badgeLabel?: string;
 };
+
+export type NavGroup = {
+    title?: string;
+    icon?: LucideIcon;
+    items: NavItem[];
+};

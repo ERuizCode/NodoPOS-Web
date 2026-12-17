@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Bump on each phase release.
+    'version' => '0.4.0',
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

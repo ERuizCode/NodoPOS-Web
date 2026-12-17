@@ -98,4 +98,13 @@ defineProps<{
             </Button>
         </div>
     </Form>
+
+    <a
+        href="https://github.com/ERuizCode/NodoPOS-Web"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-6 block text-center text-xs text-muted-foreground hover:text-foreground"
+    >
+        {{ $t('powered_by') }}
+    </a>
 </template>

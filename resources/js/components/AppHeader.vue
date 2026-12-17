@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from '@lucide/vue';
+import { Folder, Info, LayoutGrid, Menu, Search } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
@@ -36,7 +36,7 @@ import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
 import { toUrl } from '@/lib/utils';
-import { dashboard } from '@/routes';
+import { about, dashboard } from '@/routes';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
@@ -64,16 +64,18 @@ const mainNavItems: NavItem[] = [
 
 const rightNavItems: NavItem[] = [
     {
-        title: 'nav.repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: Folder,
+        title: 'nav.about',
+        href: about(),
+        icon: Info,
     },
     {
-        title: 'nav.documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
+        title: 'nav.repository',
+        href: 'https://github.com/ERuizCode/NodoPOS-Web',
+        icon: Folder,
     },
 ];
+
+const isExternal = (href: NavItem['href']) => /^https?:\/\//.test(toUrl(href));
 </script>
 
 <template>
@@ -131,7 +133,11 @@ const rightNavItems: NavItem[] = [
                                         v-for="item in rightNavItems"
                                         :key="item.title"
                                         :href="toUrl(item.href)"
-                                        target="_blank"
+                                        :target="
+                                            isExternal(item.href)
+                                                ? '_blank'
+                                                : undefined
+                                        "
                                         rel="noopener noreferrer"
                                         class="flex items-center space-x-2 text-sm font-medium"
                                     >
@@ -219,7 +225,11 @@ const rightNavItems: NavItem[] = [
                                             >
                                                 <a
                                                     :href="toUrl(item.href)"
-                                                    target="_blank"
+                                                    :target="
+                                                        isExternal(item.href)
+                                                            ? '_blank'
+                                                            : undefined
+                                                    "
                                                     rel="noopener noreferrer"
                                                 >
                                                     <span class="sr-only">{{

@@ -2,9 +2,9 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     BarChart3,
-    BookOpen,
     Boxes,
     FolderGit2,
+    Info,
     LayoutGrid,
     MonitorSmartphone,
     Package,
@@ -47,7 +47,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { about, dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -168,14 +168,14 @@ const visibleMainNavItems = computed(() =>
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'nav.repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
+        title: 'nav.about',
+        href: about(),
+        icon: Info,
     },
     {
-        title: 'nav.documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
+        title: 'nav.repository',
+        href: 'https://github.com/ERuizCode/NodoPOS-Web',
+        icon: FolderGit2,
     },
 ];
 </script>
@@ -200,6 +200,12 @@ const footerNavItems: NavItem[] = [
 
         <SidebarFooter>
             <NavFooter :items="footerNavItems" />
+            <Link
+                :href="about()"
+                class="px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden hover:text-foreground"
+            >
+                {{ $t('powered_by') }}
+            </Link>
             <NavUser />
         </SidebarFooter>
     </Sidebar>

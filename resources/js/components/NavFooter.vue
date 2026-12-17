@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import {
     SidebarGroup,
     SidebarGroupContent,
@@ -15,6 +16,8 @@ type Props = {
 };
 
 defineProps<Props>();
+
+const isExternal = (href: NavItem['href']) => /^https?:\/\//.test(toUrl(href));
 </script>
 
 <template>
@@ -28,7 +31,12 @@ defineProps<Props>();
                         class="text-neutral-600 hover:text-neutral-800 dark:text-neutral-300 dark:hover:text-neutral-100"
                         as-child
                     >
+                        <Link v-if="!isExternal(item.href)" :href="item.href">
+                            <component :is="item.icon" />
+                            <span>{{ $t(item.title) }}</span>
+                        </Link>
                         <a
+                            v-else
                             :href="toUrl(item.href)"
                             target="_blank"
                             rel="noopener noreferrer"

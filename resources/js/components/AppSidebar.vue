@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    BarChart3,
     BookOpen,
     Boxes,
     FolderGit2,
@@ -31,6 +32,7 @@ import InventoryController from '@/actions/App/Http/Controllers/InventoryControl
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
+import ReportController from '@/actions/App/Http/Controllers/ReportController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -77,6 +79,12 @@ const mainNavItems: NavItem[] = [
         href: PurchaseController.index(),
         icon: PackagePlus,
         permission: 'record stock entries',
+    },
+    {
+        title: 'reports.title',
+        href: ReportController.index(),
+        icon: BarChart3,
+        permission: 'view reports',
     },
     {
         title: 'register_sessions.title',

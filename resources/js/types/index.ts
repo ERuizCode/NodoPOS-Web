@@ -5,4 +5,5 @@ export * from './inventory';
 export * from './navigation';
 export * from './pos';
 export * from './purchases';
+export * from './reports';
 export * from './ui';

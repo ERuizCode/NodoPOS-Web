@@ -2,6 +2,7 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
+import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
 import AdjustDialog from '@/components/inventory/AdjustDialog.vue';
@@ -47,6 +48,11 @@ const formatDate = (value: string) =>
     new Date(value).toLocaleString(page.props.locale);
 const signed = (thousandths: number) =>
     `${thousandths > 0 ? '+' : ''}${formatQuantity(thousandths)}`;
+
+const sourceHref = (source: NonNullable<MovementRow['source']>) =>
+    source.type === 'purchase'
+        ? PurchaseController.show(source.id)
+        : SaleController.show(source.id);
 
 const adjustOpen = ref(false);
 const target = () => ({
@@ -142,7 +148,7 @@ const target = () => ({
                     <p v-if="movement.source" class="text-xs break-all">
                         <Link
                             v-if="movement.source.linkable"
-                            :href="SaleController.show(movement.source.id)"
+                            :href="sourceHref(movement.source)"
                             class="underline"
                         >
                             {{ movement.source.label }}
@@ -201,9 +207,7 @@ const target = () => ({
                             <template v-if="movement.source">
                                 <Link
                                     v-if="movement.source.linkable"
-                                    :href="
-                                        SaleController.show(movement.source.id)
-                                    "
+                                    :href="sourceHref(movement.source)"
                                     class="underline"
                                 >
                                     {{ movement.source.label }}

@@ -47,7 +47,12 @@ export type MovementRow = {
     quantity: number;
     user: string | null;
     notes: string | null;
-    source: { id: string; label: string; linkable: boolean } | null;
+    source: {
+        type: 'sale' | 'purchase';
+        id: string;
+        label: string;
+        linkable: boolean;
+    } | null;
 };
 
 export type MovementProduct = {

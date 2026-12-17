@@ -68,7 +68,7 @@ class StoreAdjustmentRequest extends FormRequest
             }
 
             if (! $this->user()->canAccessStore((string) $this->input('store_id'))) {
-                $validator->errors()->add('store_id', __('register_sessions.store_not_allowed'));
+                $validator->errors()->add('store_id', __('common.store_not_allowed'));
             }
         }];
     }

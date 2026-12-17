@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
+import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import Heading from '@/components/Heading.vue';
 import AdjustDialog from '@/components/inventory/AdjustDialog.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -52,6 +53,7 @@ const props = defineProps<{
     stores: InventoryOption[];
     categories: InventoryCategory[];
     canAdjust: boolean;
+    canRecordPurchase: boolean;
 }>();
 
 // Reka's Select does not accept empty values, so "all" stands for no filter.
@@ -108,7 +110,14 @@ const movementsHref = (product: InventoryRow) =>
     <Head :title="$t('inventory.title')" />
 
     <div class="flex h-full min-w-0 flex-1 flex-col gap-4 p-4">
-        <Heading :title="$t('inventory.title')" />
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <Heading :title="$t('inventory.title')" />
+            <Button v-if="canRecordPurchase" variant="outline" as-child>
+                <Link :href="PurchaseController.create()">{{
+                    $t('purchases.new')
+                }}</Link>
+            </Button>
+        </div>
 
         <p
             v-if="stores.length === 0"

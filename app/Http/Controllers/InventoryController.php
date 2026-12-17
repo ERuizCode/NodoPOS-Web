@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\ProductStore;
+use App\Models\Purchase;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\Store;
@@ -77,6 +78,7 @@ class InventoryController extends Controller
             'stores' => $stores->map(fn (Store $store) => ['id' => $store->id, 'label' => "{$store->code} - {$store->name}"])->all(),
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             'canAdjust' => $user->can('adjust inventory'),
+            'canRecordPurchase' => $user->can('record stock entries'),
         ]);
     }
 
@@ -110,11 +112,22 @@ class InventoryController extends Controller
                     'quantity' => $movement->quantity,
                     'user' => $movement->user?->name,
                     'notes' => $movement->notes,
-                    'source' => $source instanceof Sale ? [
-                        'id' => $source->id,
-                        'label' => $source->receipt_number,
-                        'linkable' => $user->can('view', $source),
-                    ] : null,
+                    'source' => match (true) {
+                        $source instanceof Sale => [
+                            'type' => 'sale',
+                            'id' => $source->id,
+                            'label' => $source->receipt_number,
+                            'linkable' => $user->can('view', $source),
+                        ],
+                        $source instanceof Purchase => [
+                            'type' => 'purchase',
+                            'id' => $source->id,
+                            'label' => __('purchases.title').' '.($source->supplier_invoice
+                                ?? $source->purchased_at->setTimezone((string) config('app.display_timezone'))->format('Y-m-d H:i')),
+                            'linkable' => $user->can('view', $source),
+                        ],
+                        default => null,
+                    },
                 ];
             });
 

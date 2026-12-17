@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     MonitorSmartphone,
     Package,
+    PackagePlus,
     Receipt,
     ShieldCheck,
     ShoppingCart,
@@ -28,6 +29,7 @@ import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierCon
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import PosController from '@/actions/App/Http/Controllers/PosController';
+import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import AppLogo from '@/components/AppLogo.vue';
@@ -69,6 +71,12 @@ const mainNavItems: NavItem[] = [
         href: InventoryController.index(),
         icon: Boxes,
         permission: 'view inventory',
+    },
+    {
+        title: 'purchases.title',
+        href: PurchaseController.index(),
+        icon: PackagePlus,
+        permission: 'record stock entries',
     },
     {
         title: 'register_sessions.title',

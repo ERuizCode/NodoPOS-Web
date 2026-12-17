@@ -71,7 +71,7 @@ class InventoryService
             $store = Store::query()->whereKey($store->id)->where('active', true)->first();
 
             if ($store === null || ! $user->canAccessStore($store)) {
-                throw ValidationException::withMessages(['store_id' => __('register_sessions.store_not_allowed')]);
+                throw ValidationException::withMessages(['store_id' => __('common.store_not_allowed')]);
             }
 
             $product = Product::query()->whereKey($product->id)->where('active', true)->first();

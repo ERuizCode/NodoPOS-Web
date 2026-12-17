@@ -142,16 +142,8 @@
     }
 }
 
-/* Thin, rounded scrollbars without arrow buttons; the sidebar thumb only shows on hover, .scrollbar-thin always shows. */
-[data-sidebar='content'] {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-}
-
-[data-sidebar='content']:hover {
-    scrollbar-color: var(--sidebar-border) transparent;
-}
-
+/* Thin, rounded, always-visible scrollbars without arrow buttons (sidebar and .scrollbar-thin). */
+[data-sidebar='content'],
 .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: color-mix(

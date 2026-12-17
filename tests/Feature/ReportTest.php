@@ -193,7 +193,7 @@ class ReportTest extends TestCase
         $this->assertCount(2, $report['rows']);
         $this->assertSame([
             'store_code' => 'T01', 'store_name' => 'Main', 'cashier' => 'Anna', 'tickets' => 3, 'total_cents' => 33380,
-            'average_cents' => 11127, 'cash_cents' => 18380, 'card_cents' => 15000, 'transfer_cents' => 0, 'returns_cents' => 0,
+            'average_cents' => 11127, 'cash_cents' => 18380, 'card_cents' => 15000, 'transfer_cents' => 0, 'credit_cents' => 0, 'returns_cents' => 0,
         ], $report['rows'][0]);
         $this->assertSame('Ben', $report['rows'][1]['cashier']);
         $this->assertSame(10000, $report['rows'][1]['cash_cents']);

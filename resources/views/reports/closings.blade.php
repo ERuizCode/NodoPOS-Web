@@ -24,6 +24,7 @@
                 <th class="right">{{ __('reports.cash_in') }}</th>
                 <th class="right">{{ __('reports.cash_out') }}</th>
                 <th class="right">{{ __('reports.refunds') }}</th>
+                <th class="right">{{ __('reports.credit_payments') }}</th>
                 <th>{{ __('reports.notes') }}</th>
             </tr>
         </thead>
@@ -44,6 +45,7 @@
                     <td class="right">{{ Money::format($row['cash_in_cents']) }}</td>
                     <td class="right">{{ Money::format($row['cash_out_cents']) }}</td>
                     <td class="right">{{ Money::format($row['refunds_cents']) }}</td>
+                    <td class="right">{{ Money::format($row['credit_payments_cents']) }}</td>
                     <td>{{ $row['notes'] }}</td>
                 </tr>
             @endforeach
@@ -60,6 +62,7 @@
                 <td class="right">{{ Money::format($t['cash_in_cents']) }}</td>
                 <td class="right">{{ Money::format($t['cash_out_cents']) }}</td>
                 <td class="right">{{ Money::format($t['refunds_cents']) }}</td>
+                <td class="right">{{ Money::format($t['credit_payments_cents']) }}</td>
                 <td></td>
             </tr>
         </tbody>

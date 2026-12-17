@@ -55,9 +55,17 @@ class PosController extends Controller
             'categories' => $categories,
             'customers' => Inertia::optional(fn () => Customer::query()
                 ->whereRaw("name like ? escape '!'", [$this->like($customerSearch)])
+                ->withSum('creditEntries as credit_balance_cents', 'amount_cents')
                 ->orderBy('name')
                 ->limit(10)
-                ->get(['id', 'name'])),
+                ->get(['id', 'name', 'credit_limit_cents'])
+                ->map(fn (Customer $customer) => [
+                    'id' => $customer->id,
+                    'name' => $customer->name,
+                    'credit_available_cents' => $customer->credit_limit_cents > 0
+                        ? $customer->credit_limit_cents - (int) $customer->getAttribute('credit_balance_cents')
+                        : null,
+                ])),
             'canDiscount' => $request->user()->can('apply discounts'),
             'lastSale' => $request->session()->get('lastSale'),
         ]);

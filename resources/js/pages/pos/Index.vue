@@ -73,6 +73,13 @@ const category = ref('');
 const cart = ref<CartItem[]>([]);
 const customer = ref<PosCustomer | null>(null);
 const customerSearch = ref('');
+
+// Credit is offered only for a customer that has it; the server checks the limit.
+const methods = computed<PaymentMethod[]>(() =>
+    customer.value?.credit_available_cents != null
+        ? [...METHODS, 'credit']
+        : METHODS,
+);
 const dialogOpen = ref(false);
 const payments = ref<PaymentRow[]>([]);
 const errors = ref<Record<string, string>>({});
@@ -344,7 +351,8 @@ const confirmSale = () => {
                         ? row.tendered
                         : null,
                 reference:
-                    row.method !== 'cash' && row.reference !== ''
+                    !['cash', 'credit'].includes(row.method) &&
+                    row.reference !== ''
                         ? row.reference
                         : null,
             })),
@@ -528,7 +536,22 @@ const confirmSale = () => {
                             v-if="customer"
                             class="flex items-center justify-between text-sm"
                         >
-                            <span class="font-medium">{{ customer.name }}</span>
+                            <span class="min-w-0">
+                                <span class="font-medium">{{
+                                    customer.name
+                                }}</span>
+                                <span
+                                    v-if="
+                                        customer.credit_available_cents !== null
+                                    "
+                                    class="block text-xs text-muted-foreground"
+                                >
+                                    {{ $t('credit.available') }}:
+                                    {{
+                                        format(customer.credit_available_cents)
+                                    }}
+                                </span>
+                            </span>
                             <Button
                                 type="button"
                                 variant="ghost"
@@ -928,7 +951,7 @@ const confirmSale = () => {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem
-                                        v-for="method in METHODS"
+                                        v-for="method in methods"
                                         :key="method"
                                         :value="method"
                                     >
@@ -963,7 +986,7 @@ const confirmSale = () => {
                             :placeholder="row.amount"
                         />
                     </div>
-                    <div v-else class="grid gap-1">
+                    <div v-else-if="row.method !== 'credit'" class="grid gap-1">
                         <Label :for="`payment-reference-${index}`">{{
                             $t('pos.reference')
                         }}</Label>

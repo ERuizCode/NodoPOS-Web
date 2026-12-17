@@ -41,6 +41,16 @@ export type Customer = {
     phone: string | null;
     address: string | null;
     notes: string | null;
+    credit_limit: string;
+};
+
+export type CustomerRow = Pick<
+    Customer,
+    'id' | 'name' | 'tax_id' | 'email' | 'phone'
+> & {
+    credit_limit_cents: number;
+    /** What the customer owes; negative is money in the customer's favor. */
+    credit_balance_cents: number;
 };
 
 export type Supplier = {

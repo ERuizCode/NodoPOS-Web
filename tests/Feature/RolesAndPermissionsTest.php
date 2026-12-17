@@ -50,7 +50,7 @@ class RolesAndPermissionsTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        $this->assertSame(24, Permission::count());
+        $this->assertSame(25, Permission::count());
     }
 
     public function test_admin_seeder_restores_a_deleted_admin(): void

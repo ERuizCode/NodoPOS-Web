@@ -26,10 +26,12 @@ export type RegisterSummary = {
     cash_total_cents: number;
     card_total_cents: number;
     transfer_total_cents: number;
+    credit_total_cents: number;
     opening_float_cents: number;
     cash_in_cents: number;
     cash_out_cents: number;
     refunds_cents: number;
+    credit_payments_cents: number;
     expected_cash_cents: number;
 };
 
@@ -70,6 +72,8 @@ export type PosCategory = {
 export type PosCustomer = {
     id: string;
     name: string;
+    /** Null when the customer has no credit. */
+    credit_available_cents: number | null;
 };
 
 export type LastSale = {
@@ -97,7 +101,7 @@ export type CartItem = {
     discountValue: string;
 };
 
-export type PaymentMethod = 'cash' | 'card' | 'transfer';
+export type PaymentMethod = 'cash' | 'card' | 'transfer' | 'credit';
 
 export type PaymentRow = {
     method: PaymentMethod;
@@ -180,6 +184,8 @@ export type SaleReturn = {
     user: string;
     reason: string;
     total_cents: number;
+    /** Part of the refund credited to the customer's balance instead of paid in cash. */
+    credit_cents: number;
     items: {
         name: string;
         quantity: number;

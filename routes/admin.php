@@ -17,6 +17,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('products/import', [ProductController::class, 'import'])->name('products.import');
     Route::resource('products', ProductController::class)->except('show');
     Route::resource('customers', CustomerController::class)->except('show');
+    Route::post('customers/{customer}/payments', [CustomerController::class, 'collectPayment'])->name('customers.payments.store');
     Route::resource('suppliers', SupplierController::class)->except('show');
     Route::resource('stores', StoreController::class)->except('show');
     Route::resource('registers', RegisterController::class)->except('show');

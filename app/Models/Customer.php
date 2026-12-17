@@ -24,16 +24,34 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  * @property int $change_number
+ * @property int $credit_limit_cents
  */
-#[Fillable(['name', 'tax_id', 'email', 'phone', 'address', 'notes'])]
+#[Fillable(['name', 'tax_id', 'email', 'phone', 'address', 'notes', 'credit_limit_cents'])]
 class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
     use HasFactory, HasUuids, SoftDeletes, Syncable;
 
+    protected function casts(): array
+    {
+        return ['credit_limit_cents' => 'integer'];
+    }
+
     /** @return HasMany<Sale, $this> */
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
+    }
+
+    /** @return HasMany<CustomerCreditEntry, $this> */
+    public function creditEntries(): HasMany
+    {
+        return $this->hasMany(CustomerCreditEntry::class);
+    }
+
+    /** What the customer owes in cents (negative: money in the customer's favor). */
+    public function creditBalance(): int
+    {
+        return (int) $this->creditEntries()->sum('amount_cents');
     }
 }

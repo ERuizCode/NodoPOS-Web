@@ -117,6 +117,7 @@ const columnSets: Record<ReportKey, Column[]> = {
         cents('cash_cents', 'reports.cash'),
         cents('card_cents', 'reports.card'),
         cents('transfer_cents', 'reports.transfer'),
+        cents('credit_cents', 'reports.credit'),
         cents('returns_cents', 'reports.returns_amount'),
     ],
     by_product: [
@@ -172,6 +173,7 @@ const columnSets: Record<ReportKey, Column[]> = {
         cents('cash_in_cents', 'reports.cash_in'),
         cents('cash_out_cents', 'reports.cash_out'),
         cents('refunds_cents', 'reports.refunds'),
+        cents('credit_payments_cents', 'reports.credit_payments'),
         { key: 'notes', label: 'reports.notes', cell: (row) => num(row.notes) },
     ],
 };

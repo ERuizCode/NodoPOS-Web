@@ -132,6 +132,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 8. Parked sales at the POS. **Done.**
 9. Transfers between stores (two steps). **Done.**
 10. Wholesale price and sale-level discount. **Done.**
+11. Customer credit (store account). **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -218,3 +219,10 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Wholesale: `products.wholesale_price_cents` and `products.wholesale_min_quantity` (thousandths), both set or both empty. A sale line whose quantity reaches the minimum is charged the wholesale price instead of the store or base price (`Product::unitPriceFor`). Set in the product form; the Excel import leaves them as they are.
 - Sale-level discount (percent or amount, needs `apply discounts`): applied after line discounts and spread over the lines in proportion to their totals with cumulative rounding (`SaleService::spreadDiscount`, mirrored in `resources/js/lib/sale.ts`), so the shares add up exactly and each line keeps its own tax. It is stored in each line's `discount_cents` and the sale's `discount_cents`; no new sale columns, and returns refund the discounted line totals.
 - Web only for now: the sync pull does not send the wholesale fields and Desktop does not apply wholesale prices or sale-level discounts yet. Version 0.10.0.
+
+## Phase 11 decisions (2026-12-17)
+
+- Credit is a payment method (credit) on a sale with a customer whose `customers.credit_limit_cents` is above 0. The balance is the sum of `customer_credit_entries` (`sale` +, `payment`, `return` and `cancellation` −); no stored balance. A sale cannot take the balance over the limit (`CustomerCreditService::assertAvailable` locks the customer row).
+- Only users with the new permission `manage credit` (granted to no base role; added by migration) can change a limit. Payments ("abonos") are collected from the customers list by users with `manage customers` and `sell`, in cash at their open register session: they add to the expected cash and are stored in `register_closings.credit_payments_cents`. A payment cannot exceed the balance.
+- A return of a credit sale goes to the customer's balance first (up to the credit not yet returned, `sale_returns.credit_cents`) and only the rest is refunded from the drawer. Cancelling a sale reverses its credit.
+- Reports add credit sales per cashier and customer payments per closing (screen, Excel and PDF). Web only: the sync push rejects the `credit` method. Version 0.11.0.

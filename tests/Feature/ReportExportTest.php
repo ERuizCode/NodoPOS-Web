@@ -144,13 +144,13 @@ class ReportExportTest extends TestCase
 
         // 18:00 UTC is 12:00 in the display timezone.
         $this->assertRows('closings', [
-            ['2026-12-10 12:00', 'T01 / C01', 'Anna', 10, 184, 184, 0, 174, 174, 0, 0, 0, 0, 0, 'ok'],
-            [$totals, '', '', 10, 184, 184, 0, 174, 174, 0, 0, 0, 0, 0, ''],
+            ['2026-12-10 12:00', 'T01 / C01', 'Anna', 10, 184, 184, 0, 174, 174, 0, 0, 0, 0, 0, 0, 'ok'],
+            [$totals, '', '', 10, 184, 184, 0, 174, 174, 0, 0, 0, 0, 0, 0, ''],
         ], $this->exporter());
 
         $this->assertRows('by_store_cashier', [
-            ['T01 - Main', 'Anna', 1, 174, 174, 174, 0, 0, 0],
-            [$totals, '', 1, 174, 174, 174, 0, 0, 0],
+            ['T01 - Main', 'Anna', 1, 174, 174, 174, 0, 0, 0, 0],
+            [$totals, '', 1, 174, 174, 174, 0, 0, 0, 0],
         ], $this->exporter());
     }
 

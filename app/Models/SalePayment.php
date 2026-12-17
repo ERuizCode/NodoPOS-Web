@@ -24,7 +24,7 @@ class SalePayment extends Model
 {
     use HasUuids;
 
-    public const METHODS = ['cash', 'card', 'transfer'];
+    public const METHODS = ['cash', 'card', 'transfer', 'credit'];
 
     protected function casts(): array
     {

@@ -119,9 +119,14 @@ const cards = computed(() => [
     ['register_sessions.cash', format(props.summary.cash_total_cents)],
     ['register_sessions.card', format(props.summary.card_total_cents)],
     ['register_sessions.transfer', format(props.summary.transfer_total_cents)],
+    ['register_sessions.credit', format(props.summary.credit_total_cents)],
     ['register_sessions.cash_in', format(props.summary.cash_in_cents)],
     ['register_sessions.cash_out', format(props.summary.cash_out_cents)],
     ['register_sessions.refunds', format(props.summary.refunds_cents)],
+    [
+        'register_sessions.credit_payments',
+        format(props.summary.credit_payments_cents),
+    ],
     [
         'register_sessions.opening_float',
         format(props.summary.opening_float_cents),

@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class SaleReturnService
 {
+    public function __construct(private CustomerCreditService $credit) {}
+
     /**
      * Registers a partial or full return of a completed sale; stock comes back as `return` movements.
      *
@@ -103,6 +105,11 @@ class SaleReturnService
                 $tax += $lineTax;
             }
 
+            // What was paid on credit is refunded to the customer's balance first; only the rest leaves the drawer.
+            $creditLeft = (int) $sale->payments()->where('method', 'credit')->sum('amount_cents')
+                - (int) $sale->returns()->sum('credit_cents');
+            $creditRefund = $sale->customer_id === null ? 0 : max(0, min($total, $creditLeft));
+
             $saleReturn = SaleReturn::create([
                 'sale_id' => $sale->id,
                 'store_id' => $sale->store_id,
@@ -113,7 +120,12 @@ class SaleReturnService
                 'reason' => $reason,
                 'total_cents' => $total,
                 'tax_cents' => $tax,
+                'credit_cents' => $creditRefund,
             ]);
+
+            if ($creditRefund > 0) {
+                $this->credit->book((string) $sale->customer_id, 'return', -$creditRefund, $user, $sale->store_id, $saleReturn, $opening->id);
+            }
 
             foreach ($rows as $row) {
                 $saleReturn->items()->create([

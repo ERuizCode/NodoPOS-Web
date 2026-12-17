@@ -15,7 +15,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'sales' => ['sell', 'cancel sales', 'return sales', 'reprint receipts', 'apply discounts'],
         'register' => ['open register', 'close register', 'manage cash'],
         'inventory' => ['view inventory', 'record stock entries', 'adjust inventory', 'transfer stock'],
-        'catalog' => ['manage products', 'edit prices', 'manage customers', 'manage suppliers'],
+        'catalog' => ['manage products', 'edit prices', 'manage customers', 'manage credit', 'manage suppliers'],
         'reports' => ['view reports', 'export reports'],
         'users' => ['manage users', 'manage roles'],
         'settings' => ['manage stores', 'manage registers', 'pair devices', 'manage settings'],

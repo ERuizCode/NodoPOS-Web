@@ -41,6 +41,7 @@ export type StoreCashierRow = {
     cash_cents: number;
     card_cents: number;
     transfer_cents: number;
+    credit_cents: number;
     returns_cents: number;
 };
 
@@ -70,6 +71,7 @@ export type ClosingRow = {
     cash_in_cents: number;
     cash_out_cents: number;
     refunds_cents: number;
+    credit_payments_cents: number;
     notes: string | null;
 };
 

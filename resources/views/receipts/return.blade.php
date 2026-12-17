@@ -55,6 +55,9 @@
 
     <table>
         <tr class="total"><td>{{ __('receipts.refund_total') }}</td><td class="right">{{ Money::format($saleReturn->total_cents) }}</td></tr>
+        @if ($saleReturn->credit_cents > 0)
+            <tr><td>{{ __('receipts.refund_to_credit') }}</td><td class="right">{{ Money::format($saleReturn->credit_cents) }}</td></tr>
+        @endif
     </table>
 
     <div class="rule"></div>

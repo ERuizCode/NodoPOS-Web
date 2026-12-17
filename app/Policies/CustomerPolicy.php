@@ -25,4 +25,10 @@ class CustomerPolicy
     {
         return $user->can('manage customers');
     }
+
+    /** Collecting a payment needs an open register session, checked by the service. */
+    public function collectPayment(User $user): bool
+    {
+        return $user->can('manage customers') && $user->can('sell');
+    }
 }

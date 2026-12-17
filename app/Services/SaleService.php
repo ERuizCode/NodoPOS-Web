@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class SaleService
 {
+    public function __construct(private CustomerCreditService $credit) {}
+
     /**
      * Registers a completed sale. Money is in cents, quantities in thousandths, rates in basis points.
      * Prices include tax. Stock is not checked: selling without stock is allowed.
@@ -104,6 +106,16 @@ class SaleService
                 }
             }
 
+            $credit = array_sum(array_column(array_filter($payments, fn (array $payment) => $payment['method'] === 'credit'), 'amount'));
+
+            if ($credit > 0) {
+                if ($customerId === null) {
+                    throw ValidationException::withMessages(['payments' => __('credit.needs_customer')]);
+                }
+
+                $this->credit->assertAvailable($customerId, $credit, 'payments');
+            }
+
             $paymentRows = [];
 
             foreach ($payments as $payment) {
@@ -166,6 +178,10 @@ class SaleService
 
             foreach ($paymentRows as $row) {
                 $sale->payments()->create($row);
+            }
+
+            if ($credit > 0 && $customerId !== null) {
+                $this->credit->book($customerId, 'sale', $credit, $user, $store->id, $sale, $opening->id);
             }
 
             return $sale->load(['items', 'payments']);
@@ -239,6 +255,12 @@ class SaleService
                 'cancelled_by' => $user->id,
                 'cancellation_reason' => $reason,
             ]);
+
+            $credit = (int) $sale->payments()->where('method', 'credit')->sum('amount_cents');
+
+            if ($credit > 0 && $sale->customer_id !== null) {
+                $this->credit->book($sale->customer_id, 'cancellation', -$credit, $user, $sale->store_id, $sale);
+            }
 
             foreach ($sale->items as $item) {
                 $sale->movements()->create([

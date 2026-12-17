@@ -391,10 +391,12 @@ class RegisterSessionTest extends TestCase
             'cash_total_cents' => 2000,
             'card_total_cents' => 0,
             'transfer_total_cents' => 0,
+            'credit_total_cents' => 0,
             'opening_float_cents' => 1000,
             'cash_in_cents' => 0,
             'cash_out_cents' => 0,
             'refunds_cents' => 0,
+            'credit_payments_cents' => 0,
             'expected_cash_cents' => 3000,
         ], app(RegisterService::class)->summary($opening));
     }

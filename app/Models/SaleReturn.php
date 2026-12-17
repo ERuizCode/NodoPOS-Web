@@ -20,13 +20,14 @@ use Illuminate\Support\Carbon;
  * @property Carbon $returned_at
  * @property string $reason
  * @property int $total_cents
+ * @property int $credit_cents
  * @property int $tax_cents
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable([
     'sale_id', 'store_id', 'register_id', 'register_opening_id', 'user_id',
-    'returned_at', 'reason', 'total_cents', 'tax_cents',
+    'returned_at', 'reason', 'total_cents', 'tax_cents', 'credit_cents',
 ])]
 class SaleReturn extends Model
 {
@@ -37,6 +38,7 @@ class SaleReturn extends Model
         return [
             'returned_at' => 'datetime',
             'total_cents' => 'integer',
+            'credit_cents' => 'integer',
             'tax_cents' => 'integer',
         ];
     }

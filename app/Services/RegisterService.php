@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CashMovement;
+use App\Models\CustomerCreditEntry;
 use App\Models\Device;
 use App\Models\Register;
 use App\Models\RegisterClosing;
@@ -48,7 +49,7 @@ class RegisterService
     }
 
     /**
-     * @return array{sales_count: int, sales_total_cents: int, cash_total_cents: int, card_total_cents: int, transfer_total_cents: int, opening_float_cents: int, cash_in_cents: int, cash_out_cents: int, refunds_cents: int, expected_cash_cents: int}
+     * @return array{sales_count: int, sales_total_cents: int, cash_total_cents: int, card_total_cents: int, transfer_total_cents: int, credit_total_cents: int, opening_float_cents: int, cash_in_cents: int, cash_out_cents: int, refunds_cents: int, credit_payments_cents: int, expected_cash_cents: int}
      */
     public function summary(RegisterOpening $opening): array
     {
@@ -72,7 +73,9 @@ class RegisterService
 
         $cashIn = (int) ($byMovement['in'] ?? 0);
         $cashOut = (int) ($byMovement['out'] ?? 0);
-        $refunds = (int) SaleReturn::query()->where('register_opening_id', $opening->id)->sum('total_cents');
+        // Refunds to a customer's credit balance never left the drawer.
+        $refunds = (int) SaleReturn::query()->where('register_opening_id', $opening->id)->sum(DB::raw('total_cents - credit_cents'));
+        $creditPayments = -(int) CustomerCreditEntry::query()->where('register_opening_id', $opening->id)->where('type', 'payment')->sum('amount_cents');
 
         return [
             'sales_count' => (clone $completed)->count(),
@@ -80,11 +83,13 @@ class RegisterService
             'cash_total_cents' => $cash,
             'card_total_cents' => (int) ($byMethod['card'] ?? 0),
             'transfer_total_cents' => (int) ($byMethod['transfer'] ?? 0),
+            'credit_total_cents' => (int) ($byMethod['credit'] ?? 0),
             'opening_float_cents' => $opening->opening_float_cents,
             'cash_in_cents' => $cashIn,
             'cash_out_cents' => $cashOut,
             'refunds_cents' => $refunds,
-            'expected_cash_cents' => $opening->opening_float_cents + $cash + $cashIn - $cashOut - $refunds,
+            'credit_payments_cents' => $creditPayments,
+            'expected_cash_cents' => $opening->opening_float_cents + $cash + $cashIn - $cashOut - $refunds + $creditPayments,
         ];
     }
 
@@ -114,6 +119,7 @@ class RegisterService
                 'cash_in_cents' => $summary['cash_in_cents'],
                 'cash_out_cents' => $summary['cash_out_cents'],
                 'refunds_cents' => $summary['refunds_cents'],
+                'credit_payments_cents' => $summary['credit_payments_cents'],
                 'closed_at' => now(),
                 'notes' => $notes,
             ]);

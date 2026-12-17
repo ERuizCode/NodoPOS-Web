@@ -100,7 +100,8 @@ class PushRequest extends ApiRequest
             'sales.*.items.*.line_total_cents' => $cents,
             'sales.*.payments' => ['required', 'array', 'min:1', 'max:100'],
             'sales.*.payments.*.id' => ['required', 'uuid', 'distinct'],
-            'sales.*.payments.*.method' => ['required', 'in:'.implode(',', SalePayment::METHODS)],
+            // Credit needs the customer ledger, which only the web keeps for now.
+            'sales.*.payments.*.method' => ['required', 'in:'.implode(',', array_diff(SalePayment::METHODS, ['credit']))],
             'sales.*.payments.*.amount_cents' => $cents,
             'sales.*.payments.*.tendered_cents' => ['nullable', 'integer', 'min:0', 'max:'.self::MAX_CENTS],
             'sales.*.payments.*.change_cents' => $cents,

@@ -203,11 +203,12 @@ class ReportService
                 'cash_cents' => $methods['cash'] ?? 0,
                 'card_cents' => $methods['card'] ?? 0,
                 'transfer_cents' => $methods['transfer'] ?? 0,
+                'credit_cents' => $methods['credit'] ?? 0,
                 'returns_cents' => $byReturns["{$group->store_id}|{$group->user_id}"] ?? 0,
             ];
         }
 
-        $totals = $this->sum($rows, ['tickets', 'total_cents', 'cash_cents', 'card_cents', 'transfer_cents', 'returns_cents']);
+        $totals = $this->sum($rows, ['tickets', 'total_cents', 'cash_cents', 'card_cents', 'transfer_cents', 'credit_cents', 'returns_cents']);
         $totals['average_cents'] = $totals['tickets'] > 0 ? (int) round($totals['total_cents'] / $totals['tickets']) : 0;
 
         return ['rows' => $rows, 'totals' => $totals];
@@ -290,7 +291,7 @@ class ReportService
                 'rc.id', 'rc.closed_at', 'stores.code as store_code', 'registers.code as register_code',
                 'users.name as cashier', 'ro.opening_float_cents', 'rc.expected_cash_cents', 'rc.counted_cash_cents',
                 'rc.difference_cents', 'rc.sales_total_cents', 'rc.cash_total_cents', 'rc.card_total_cents',
-                'rc.transfer_total_cents', 'rc.cash_in_cents', 'rc.cash_out_cents', 'rc.refunds_cents', 'rc.notes',
+                'rc.transfer_total_cents', 'rc.cash_in_cents', 'rc.cash_out_cents', 'rc.refunds_cents', 'rc.credit_payments_cents', 'rc.notes',
             ])
             ->map(fn ($row) => [
                 'id' => $row->id,
@@ -309,6 +310,7 @@ class ReportService
                 'cash_in_cents' => (int) $row->cash_in_cents,
                 'cash_out_cents' => (int) $row->cash_out_cents,
                 'refunds_cents' => (int) $row->refunds_cents,
+                'credit_payments_cents' => (int) $row->credit_payments_cents,
                 'notes' => $row->notes,
             ])
             ->all();
@@ -316,7 +318,7 @@ class ReportService
         return ['rows' => $rows, 'totals' => $this->sum($rows, [
             'opening_float_cents', 'expected_cash_cents', 'counted_cash_cents', 'difference_cents',
             'sales_total_cents', 'cash_total_cents', 'card_total_cents', 'transfer_total_cents',
-            'cash_in_cents', 'cash_out_cents', 'refunds_cents',
+            'cash_in_cents', 'cash_out_cents', 'refunds_cents', 'credit_payments_cents',
         ])];
     }
 

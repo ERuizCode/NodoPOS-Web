@@ -12,6 +12,7 @@ import type { Customer } from '@/types';
 
 const props = defineProps<{
     customer: Customer | null;
+    canManageCredit: boolean;
 }>();
 
 const title = computed(() =>
@@ -119,6 +120,24 @@ defineOptions({
                     :default-value="customer?.notes ?? ''"
                 />
                 <InputError class="mt-2" :message="errors.notes" />
+            </div>
+
+            <div v-if="canManageCredit" class="grid gap-2">
+                <Label for="credit_limit">{{ $t('credit.limit') }}</Label>
+                <Input
+                    id="credit_limit"
+                    name="credit_limit"
+                    type="text"
+                    inputmode="decimal"
+                    class="max-w-48"
+                    aria-describedby="credit-limit-help"
+                    :default-value="customer?.credit_limit ?? '0.00'"
+                    autocomplete="off"
+                />
+                <p id="credit-limit-help" class="text-xs text-muted-foreground">
+                    {{ $t('credit.limit_help') }}
+                </p>
+                <InputError class="mt-2" :message="errors.credit_limit" />
             </div>
 
             <div class="flex items-center gap-4">

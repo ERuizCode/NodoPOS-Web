@@ -131,6 +131,7 @@ class SaleController extends Controller
                 'user' => $return->user->name,
                 'reason' => $return->reason,
                 'total_cents' => $return->total_cents,
+                'credit_cents' => $return->credit_cents,
                 'items' => $return->items->map(fn ($item) => [
                     'name' => $item->saleItem->product_name,
                     'quantity' => $item->quantity,

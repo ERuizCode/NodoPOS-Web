@@ -130,6 +130,7 @@ Authentication uses Sanctum device tokens, one device per register. Push is idem
 - [x] **Phase 8:** parked sales at the POS
 - [x] **Phase 9:** two-step transfers between stores
 - [x] **Phase 10:** wholesale price and sale-level discount
+- [x] **Phase 11:** customer credit with limits, payments at the register and credit-aware returns
 
 ## License
 

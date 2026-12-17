@@ -541,6 +541,13 @@ const returnSale = () => {
                             <span class="font-semibold">{{
                                 format(saleReturn.total_cents)
                             }}</span>
+                            <span
+                                v-if="saleReturn.credit_cents > 0"
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{ $t('sale_returns.credit_refund') }}:
+                                {{ format(saleReturn.credit_cents) }}
+                            </span>
                             <Button
                                 v-if="saleReturn.can_print"
                                 variant="outline"

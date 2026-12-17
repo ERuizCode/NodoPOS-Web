@@ -165,4 +165,38 @@ class SaleService
             return $sale->load(['items', 'payments']);
         });
     }
+
+    /** Cancels a completed sale and returns its items to stock. */
+    public function cancel(User $user, Sale $sale, string $reason): Sale
+    {
+        return DB::transaction(function () use ($user, $sale, $reason) {
+            $sale = Sale::query()->whereKey($sale->id)->lockForUpdate()->firstOrFail();
+
+            if ($sale->status !== 'completed') {
+                throw ValidationException::withMessages(['reason' => __('sales.already_cancelled')]);
+            }
+
+            $sale->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'cancelled_by' => $user->id,
+                'cancellation_reason' => $reason,
+            ]);
+
+            foreach ($sale->items as $item) {
+                $sale->movements()->create([
+                    'store_id' => $sale->store_id,
+                    'register_id' => $sale->register_id,
+                    'product_id' => $item->product_id,
+                    'user_id' => $user->id,
+                    'type' => 'return',
+                    'quantity' => $item->quantity,
+                    'notes' => $reason,
+                    'occurred_at' => now(),
+                ]);
+            }
+
+            return $sale->refresh();
+        });
+    }
 }

@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Timezone shown to people (receipts, day filters); stored dates stay in UTC.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'America/Mexico_City'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\RegisterSessionController;
+use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -12,4 +13,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('pos', [PosController::class, 'index'])->name('pos.index');
     Route::post('pos/sales', [PosController::class, 'store'])->name('pos.sales.store');
+
+    Route::get('sales', [SaleController::class, 'index'])->name('sales.index');
+    Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
+    Route::get('sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
+    Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
 });

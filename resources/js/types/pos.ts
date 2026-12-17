@@ -74,3 +74,68 @@ export type PaymentRow = {
     tendered: string;
     reference: string;
 };
+
+export type SaleStatus = 'completed' | 'cancelled';
+
+export type SaleRow = {
+    id: string;
+    receipt_number: string;
+    sold_at: string;
+    store: string;
+    register: string;
+    cashier: string;
+    total_cents: number;
+    status: SaleStatus;
+};
+
+export type SaleFilters = {
+    date: string;
+    store_id: string;
+    register_id: string;
+    status: string;
+    search: string;
+};
+
+export type SaleFilterOption = {
+    id: string;
+    label: string;
+};
+
+export type SaleRegisterOption = SaleFilterOption & {
+    store_id: string;
+};
+
+export type SaleDetail = {
+    id: string;
+    receipt_number: string;
+    sold_at: string;
+    store: string;
+    register: string;
+    cashier: string;
+    customer: string | null;
+    status: SaleStatus;
+    cancelled_by: string | null;
+    cancelled_at: string | null;
+    cancellation_reason: string | null;
+    subtotal_cents: number;
+    discount_cents: number;
+    tax_cents: number;
+    total_cents: number;
+    items: {
+        id: string;
+        name: string;
+        unit: string | null;
+        quantity: number;
+        unit_price_cents: number;
+        discount_cents: number;
+        line_total_cents: number;
+    }[];
+    payments: {
+        id: string;
+        method: PaymentMethod;
+        amount_cents: number;
+        tendered_cents: number | null;
+        change_cents: number;
+        reference: string | null;
+    }[];
+};

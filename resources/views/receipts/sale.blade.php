@@ -1,0 +1,125 @@
+@php
+    use App\Support\Money;
+    use Picqer\Barcode\BarcodeGeneratorPNG;
+
+    $qty = fn (int $thousandths) => rtrim(rtrim(number_format($thousandths / 1000, 3, '.', ''), '0'), '.');
+    $date = fn ($value) => $value->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
+    $taxGroups = $sale->items->groupBy('tax_rate')->sortKeys();
+    $barcode = base64_encode((new BarcodeGeneratorPNG)->getBarcode($sale->receipt_number, BarcodeGeneratorPNG::TYPE_CODE_128, 1, 40));
+@endphp
+<!DOCTYPE html>
+<html lang="{{ app()->getLocale() }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ $sale->receipt_number }}</title>
+    <style>
+        @page { margin: 8pt; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 8pt; color: #000; }
+        table { width: 100%; border-collapse: collapse; }
+        td { vertical-align: top; padding: 1pt 0; }
+        .right { text-align: right; }
+        .center { text-align: center; }
+        .bold { font-weight: bold; }
+        .rule { border-top: 1px dashed #000; margin: 4pt 0; }
+        .title { font-size: 11pt; font-weight: bold; }
+        .total { font-size: 11pt; font-weight: bold; }
+        .cancelled { border: 2px solid #000; text-align: center; font-size: 14pt; font-weight: bold; padding: 4pt; margin: 4pt 0; }
+    </style>
+</head>
+<body>
+    <div class="center">
+        <div class="title">{{ $sale->store->name }}</div>
+        @if ($sale->store->address)<div>{{ $sale->store->address }}</div>@endif
+        @if ($sale->store->phone)<div>{{ __('receipts.phone') }}: {{ $sale->store->phone }}</div>@endif
+        @if ($sale->store->tax_id)<div>{{ __('receipts.tax_id') }}: {{ $sale->store->tax_id }}</div>@endif
+    </div>
+
+    <div class="rule"></div>
+
+    <div class="bold">{{ $sale->receipt_number }}</div>
+    <div>{{ $date($sale->sold_at) }}</div>
+    <div>{{ __('receipts.register') }}: {{ $sale->register->code }}</div>
+    <div>{{ __('receipts.cashier') }}: {{ $sale->user->name }}</div>
+    @if ($sale->customer)<div>{{ __('receipts.customer') }}: {{ $sale->customer->name }}</div>@endif
+
+    @if ($sale->status === 'cancelled')
+        <div class="cancelled">
+            {{ __('receipts.cancelled') }}
+            <div style="font-size: 8pt; font-weight: normal;">
+                {{ $sale->cancelled_at ? $date($sale->cancelled_at) : '' }}<br>
+                {{ $sale->cancellation_reason }}
+            </div>
+        </div>
+    @endif
+
+    <div class="rule"></div>
+
+    <table>
+        @foreach ($sale->items as $item)
+            <tr><td colspan="2" class="bold">{{ $item->product_name }}</td></tr>
+            <tr>
+                <td>{{ $qty($item->quantity) }} {{ $item->product ? __('units.'.$item->product->unit) : '' }} x {{ Money::format($item->unit_price_cents) }}</td>
+                <td class="right">{{ Money::format($item->line_total_cents) }}</td>
+            </tr>
+            @if ($item->discount_cents > 0)
+                <tr>
+                    <td>{{ __('receipts.discount') }}</td>
+                    <td class="right">-{{ Money::format($item->discount_cents) }}</td>
+                </tr>
+            @endif
+        @endforeach
+    </table>
+
+    <div class="rule"></div>
+
+    <table>
+        <tr><td>{{ __('receipts.subtotal') }}</td><td class="right">{{ Money::format($sale->subtotal_cents) }}</td></tr>
+        <tr><td>{{ __('receipts.discount') }}</td><td class="right">-{{ Money::format($sale->discount_cents) }}</td></tr>
+        <tr class="total"><td>{{ __('receipts.total') }}</td><td class="right">{{ Money::format($sale->total_cents) }}</td></tr>
+    </table>
+
+    <div class="rule"></div>
+
+    <div class="bold">{{ __('receipts.tax_included') }}</div>
+    <table>
+        @foreach ($taxGroups as $rate => $group)
+            <tr>
+                @if ((int) $rate === 0)
+                    <td>{{ __('receipts.exempt') }}</td>
+                    <td class="right">{{ Money::format((int) $group->sum('line_total_cents')) }}</td>
+                @else
+                    <td>{{ rtrim(rtrim(number_format($rate / 100, 2, '.', ''), '0'), '.') }}%</td>
+                    <td class="right">{{ Money::format((int) $group->sum('tax_cents')) }}</td>
+                @endif
+            </tr>
+        @endforeach
+    </table>
+
+    <div class="rule"></div>
+
+    <div class="bold">{{ __('receipts.payment') }}</div>
+    <table>
+        @foreach ($sale->payments as $payment)
+            <tr>
+                <td>{{ __('payment_methods.'.$payment->method) }}</td>
+                <td class="right">{{ Money::format($payment->amount_cents) }}</td>
+            </tr>
+            @if ($payment->tendered_cents !== null)
+                <tr><td>{{ __('receipts.tendered') }}</td><td class="right">{{ Money::format($payment->tendered_cents) }}</td></tr>
+                <tr><td>{{ __('receipts.change') }}</td><td class="right">{{ Money::format($payment->change_cents) }}</td></tr>
+            @endif
+            @if ($payment->reference)
+                <tr><td colspan="2">{{ __('receipts.reference') }}: {{ $payment->reference }}</td></tr>
+            @endif
+        @endforeach
+    </table>
+
+    <div class="rule"></div>
+
+    <div class="center">
+        <div>{{ __('receipts.thanks') }}</div>
+        <img src="data:image/png;base64,{{ $barcode }}" alt="{{ $sale->receipt_number }}" style="margin-top: 6pt; width: 180pt; height: 40pt;">
+        <div>{{ $sale->receipt_number }}</div>
+    </div>
+</body>
+</html>

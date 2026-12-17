@@ -2,6 +2,7 @@
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import PosController from '@/actions/App/Http/Controllers/PosController';
+import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -291,6 +292,15 @@ const confirmSale = () => {
                     >{{ $t('pos.change') }}:
                     <strong>{{ format(lastSale.change_cents) }}</strong></span
                 >
+                <Button variant="outline" size="sm" as-child>
+                    <a
+                        :href="SaleController.receipt.url(lastSale.id)"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        {{ $t('sales.print_receipt') }}
+                    </a>
+                </Button>
             </CardContent>
         </Card>
 

@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Sale;
+use Barryvdh\DomPDF\Facade\Pdf as PdfFacade;
+use Barryvdh\DomPDF\PDF;
+use Illuminate\Support\Facades\App;
+
+class ReceiptService
+{
+    /** Renders the 80 mm receipt in the store's locale. */
+    public function render(Sale $sale): PDF
+    {
+        $sale->load(['items.product', 'payments', 'store', 'register', 'user', 'customer', 'cancelledBy']);
+
+        // 80 mm paper (226.77 pt); the height follows the content so there is no blank tail.
+        $height = 420 + 28 * $sale->items->count() + 16 * $sale->payments->count() + ($sale->status === 'cancelled' ? 60 : 0);
+        $previous = App::getLocale();
+        App::setLocale($sale->store->locale);
+
+        try {
+            return PdfFacade::loadView('receipts.sale', ['sale' => $sale])
+                ->setPaper([0, 0, 226.77, $height]);
+        } finally {
+            App::setLocale($previous);
+        }
+    }
+}

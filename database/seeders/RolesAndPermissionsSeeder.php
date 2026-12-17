@@ -14,7 +14,7 @@ class RolesAndPermissionsSeeder extends Seeder
     public const MODULES = [
         'sales' => ['sell', 'cancel sales', 'return sales', 'reprint receipts', 'apply discounts'],
         'register' => ['open register', 'close register', 'manage cash'],
-        'inventory' => ['view inventory', 'record stock entries', 'adjust inventory'],
+        'inventory' => ['view inventory', 'record stock entries', 'adjust inventory', 'transfer stock'],
         'catalog' => ['manage products', 'edit prices', 'manage customers', 'manage suppliers'],
         'reports' => ['view reports', 'export reports'],
         'users' => ['manage users', 'manage roles'],
@@ -25,7 +25,7 @@ class RolesAndPermissionsSeeder extends Seeder
     public const ROLES = [
         User::ADMIN_ROLE => [],
         'cashier' => ['sell', 'reprint receipts', 'open register', 'close register', 'manage cash', 'manage customers', 'view inventory'],
-        'warehouse' => ['manage products', 'view inventory', 'record stock entries', 'adjust inventory'],
+        'warehouse' => ['manage products', 'view inventory', 'record stock entries', 'adjust inventory', 'transfer stock'],
     ];
 
     public function run(): void

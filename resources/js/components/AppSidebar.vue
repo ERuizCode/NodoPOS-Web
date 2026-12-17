@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    ArrowLeftRight,
     BarChart3,
     Boxes,
     ClipboardCheck,
@@ -34,6 +35,7 @@ import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierCon
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import InventoryCountController from '@/actions/App/Http/Controllers/InventoryCountController';
+import StockTransferController from '@/actions/App/Http/Controllers/StockTransferController';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
@@ -117,6 +119,12 @@ const mainNavGroups: NavGroup[] = [
                 href: InventoryCountController.index(),
                 icon: ClipboardCheck,
                 permission: 'adjust inventory',
+            },
+            {
+                title: 'transfers.title',
+                href: StockTransferController.index(),
+                icon: ArrowLeftRight,
+                permission: 'transfer stock',
             },
         ],
     },

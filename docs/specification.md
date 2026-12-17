@@ -130,6 +130,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 6. Cash movements and partial returns (web only). **Done.**
 7. Physical stock counts. **Done.**
 8. Parked sales at the POS. **Done.**
+9. Transfers between stores (two steps). **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -161,7 +162,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Inventory is the sum of movements per store; low stock means `min_stock > 0` and stock below it. Adjustments are signed, need a reason and `adjust inventory`.
 - Stock entries are purchases (`record stock entries`): optional supplier, invoice, date, lines with quantity and unit cost; each line creates a positive `receipt` movement. Cancelling reverses them with `adjustment` movements linked to the purchase; who/when/why is read back from those movements (no extra columns).
 - Dates are stored in UTC and shown in `APP_DISPLAY_TIMEZONE` (default America/Mexico_City); day filters are days in that timezone.
-- Out of scope for now: transfers between stores, sale-level discounts, sync API and devices (phase 5).
+- Out of scope for now: transfers between stores (done in phase 9), sale-level discounts, sync API and devices (phase 5).
 
 ## Phase 4 decisions
 
@@ -203,3 +204,10 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Parked sales are kept in the browser (localStorage, per user), not on the server: no tables, no sync. They hold the cart and the customer as they were when parked; the server recalculates prices when the sale is charged.
 - Resuming a parked sale while another is in progress parks the current one first, so nothing is lost. Discarding asks for confirmation.
 - Limit: they do not follow the cashier to another device or browser. Version 0.8.0.
+
+## Phase 9 decisions (2026-12-17)
+
+- Transfers (`stock_transfers` + `stock_transfer_items`, statuses `sent`, `received`, `cancelled`) move goods in two steps. Sending creates negative `transfer` movements at the origin at once; the destination then confirms the received quantity per line (default: what was sent, never more), which creates positive `transfer` movements there. A shortfall is not moved anywhere: it stays recorded as sent − received.
+- New permission `transfer stock` (warehouse role; added by migration, not by re-running the seeder). Sending needs access to the origin (any active store can be the destination); receiving needs access to the destination; cancelling a transfer still in transit needs access to the origin and puts the goods back there. Both ends see the transfer.
+- Sending more than the origin's stock is allowed (a warning only), like sales; stock may go negative until it is corrected.
+- Inventory movements link to their count or transfer. Web only for now: Desktop neither pulls nor pushes transfers. Version 0.9.0.

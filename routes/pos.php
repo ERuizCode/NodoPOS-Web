@@ -7,6 +7,7 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RegisterSessionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\StockTransferController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -37,6 +38,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('inventory-counts/{count}', [InventoryCountController::class, 'update'])->name('inventory.counts.update');
     Route::post('inventory-counts/{count}/apply', [InventoryCountController::class, 'apply'])->name('inventory.counts.apply');
     Route::post('inventory-counts/{count}/cancel', [InventoryCountController::class, 'cancel'])->name('inventory.counts.cancel');
+
+    Route::get('transfers', [StockTransferController::class, 'index'])->name('transfers.index');
+    Route::get('transfers/create', [StockTransferController::class, 'create'])->name('transfers.create');
+    Route::post('transfers', [StockTransferController::class, 'store'])->name('transfers.store');
+    Route::get('transfers/{transfer}', [StockTransferController::class, 'show'])->name('transfers.show');
+    Route::post('transfers/{transfer}/receive', [StockTransferController::class, 'receive'])->name('transfers.receive');
+    Route::post('transfers/{transfer}/cancel', [StockTransferController::class, 'cancel'])->name('transfers.cancel');
 
     Route::get('purchases', [PurchaseController::class, 'index'])->name('purchases.index');
     Route::get('purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');

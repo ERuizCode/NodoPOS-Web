@@ -37,7 +37,7 @@ class SharedPermissionsTest extends TestCase
     {
         $admin = $this->userWithRole('admin');
         $expected = Permission::pluck('name')->sort()->values()->all();
-        $this->assertCount(23, $expected);
+        $this->assertCount(24, $expected);
 
         $this->actingAs($admin)
             ->get(route('dashboard'))

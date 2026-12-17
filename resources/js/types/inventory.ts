@@ -48,7 +48,7 @@ export type MovementRow = {
     user: string | null;
     notes: string | null;
     source: {
-        type: 'sale' | 'purchase';
+        type: 'sale' | 'purchase' | 'count' | 'transfer';
         id: string;
         label: string;
         linkable: boolean;
@@ -101,4 +101,54 @@ export type MovementProduct = {
     unit: string;
     stock: number;
     min_stock: number;
+};
+
+export type TransferStatus = 'sent' | 'received' | 'cancelled';
+
+export type TransferRow = {
+    id: string;
+    from: string;
+    to: string;
+    status: TransferStatus;
+    user: string;
+    items_count: number;
+    sent_at: string;
+    received_at: string | null;
+};
+
+export type TransferProduct = {
+    id: string;
+    name: string;
+    barcode: string | null;
+    sku: string | null;
+    unit: string;
+    stock: number;
+};
+
+export type TransferLine = {
+    product: TransferProduct;
+    quantity: string;
+};
+
+/** Quantities in thousandths; received is null until the destination confirms. */
+export type TransferItem = {
+    id: string;
+    name: string;
+    code: string | null;
+    unit: string;
+    sent: number;
+    received: number | null;
+};
+
+export type TransferDetail = {
+    id: string;
+    from: string;
+    to: string;
+    status: TransferStatus;
+    notes: string | null;
+    user: string;
+    received_by: string | null;
+    sent_at: string;
+    received_at: string | null;
+    items: TransferItem[];
 };

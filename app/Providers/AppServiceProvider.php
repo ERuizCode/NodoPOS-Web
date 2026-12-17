@@ -7,6 +7,7 @@ use App\Models\InventoryCount;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\SaleReturn;
+use App\Models\StockTransfer;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -48,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
             'sale_return' => SaleReturn::class,
             'purchase' => Purchase::class,
             'inventory_count' => InventoryCount::class,
+            'stock_transfer' => StockTransfer::class,
         ]);
 
         // Behind Nginx/Cloudflare the per-IP rate limits need the real client IP.

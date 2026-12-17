@@ -17,6 +17,7 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 - **Inventory control:** per-store stock based on inventory movements (entries, sales, adjustments, returns, transfers), with low-stock alerts.
 - **Cash register management:** opening and closing (cash count) per register and cashier, with cash in/out movements.
 - **Physical stock counts:** count a store's shelf (all products or one category), save progress and apply it to adjust stock to what was counted.
+- **Transfers between stores:** send goods from one store (they leave its stock) and confirm at the destination what arrived; missing quantities stay recorded.
 - **Parked sales:** put the sale in progress on hold at the POS and resume it later (kept in that browser).
 - **Partial returns:** return some units of a sale, refunded in cash from the open session, with a printed return slip.
 - **Catalogs:** products, categories, customers and suppliers, with Excel import and export of products.
@@ -126,6 +127,7 @@ Authentication uses Sanctum device tokens, one device per register. Push is idem
 - [x] **Phase 6:** cash in/out during a register session and partial returns with refunds, return slips and report columns (web only)
 - [x] **Phase 7:** physical stock counts that adjust stock to the counted quantities
 - [x] **Phase 8:** parked sales at the POS
+- [x] **Phase 9:** two-step transfers between stores
 
 ## License
 

@@ -1,0 +1,188 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\InventoryMovement;
+use App\Models\Product;
+use App\Models\StockTransfer;
+use App\Models\Store;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class StockTransferTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Store $origin;
+
+    private Store $destination;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $this->origin = Store::factory()->create(['code' => 'T01']);
+        $this->destination = Store::factory()->create(['code' => 'T02']);
+    }
+
+    /** @param  array<int, Store>  $stores */
+    private function user(array $stores, string $role = 'warehouse'): User
+    {
+        $user = User::factory()->create();
+        $user->assignRole($role);
+        $user->assignStores(array_map(fn (Store $store) => $store->id, $stores));
+
+        return $user;
+    }
+
+    private function product(int $stock, string $unit = 'piece'): Product
+    {
+        $product = Product::factory()->create(['unit' => $unit, 'price_cents' => 1000, 'tax_rate' => 0]);
+        $product->movements()->create([
+            'store_id' => $this->origin->id, 'type' => 'receipt', 'quantity' => $stock, 'occurred_at' => now(),
+        ]);
+
+        return $product;
+    }
+
+    private function send(User $user, array $items): StockTransfer
+    {
+        $this->actingAs($user)->post(route('transfers.store'), [
+            'from_store_id' => $this->origin->id,
+            'to_store_id' => $this->destination->id,
+            'notes' => 'Weekly restock',
+            'items' => $items,
+        ])->assertSessionHasNoErrors();
+
+        return StockTransfer::query()->latest('id')->firstOrFail();
+    }
+
+    public function test_sending_moves_stock_out_and_receiving_records_differences(): void
+    {
+        $sender = $this->user([$this->origin]);
+        $receiver = $this->user([$this->destination]);
+        $water = $this->product(10000);
+        $rice = $this->product(5000, 'kg');
+
+        $transfer = $this->send($sender, [
+            ['product_id' => $water->id, 'quantity' => '4'],
+            ['product_id' => $rice->id, 'quantity' => '2.5'],
+        ]);
+
+        $this->assertSame('sent', $transfer->status);
+        $this->assertSame(6000, $water->stockAt($this->origin));
+        $this->assertSame(2500, $rice->stockAt($this->origin));
+        $this->assertSame(0, $water->stockAt($this->destination));
+
+        // The sender cannot confirm the arrival; only the destination can.
+        $this->actingAs($sender)->post(route('transfers.receive', $transfer), ['items' => []])->assertForbidden();
+
+        $items = $transfer->items()->get()->keyBy('product_id');
+        $this->actingAs($receiver)->post(route('transfers.receive', $transfer), ['items' => [
+            ['id' => $items[$water->id]->id, 'received' => '3'],
+            ['id' => $items[$rice->id]->id, 'received' => '2.5'],
+        ]])->assertRedirect(route('transfers.show', $transfer));
+
+        $transfer->refresh();
+        $this->assertSame('received', $transfer->status);
+        $this->assertSame($receiver->id, $transfer->received_by);
+        $this->assertSame(3000, $water->stockAt($this->destination));
+        $this->assertSame(2500, $rice->stockAt($this->destination));
+        $this->assertSame(3000, $items[$water->id]->fresh()->quantity_received);
+        $this->assertSame(4, InventoryMovement::query()->where('type', 'transfer')->where('source_type', 'stock_transfer')->count());
+
+        // A received transfer cannot be received or cancelled again.
+        $this->actingAs($receiver)->post(route('transfers.receive', $transfer), ['items' => [
+            ['id' => $items[$water->id]->id, 'received' => '1'],
+        ]])->assertSessionHasErrors(['transfer' => __('transfers.not_sent')]);
+        $this->actingAs($sender)->post(route('transfers.cancel', $transfer))
+            ->assertSessionHasErrors(['transfer' => __('transfers.not_sent')]);
+
+        $this->actingAs($receiver)->get(route('transfers.show', $transfer))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('transfers/Show')
+                ->where('canReceive', false)
+                ->has('transfer.items', 2));
+    }
+
+    public function test_received_quantities_are_validated(): void
+    {
+        $sender = $this->user([$this->origin]);
+        $receiver = $this->user([$this->destination]);
+        $water = $this->product(10000);
+        $transfer = $this->send($sender, [['product_id' => $water->id, 'quantity' => '4']]);
+        $item = $transfer->items()->sole();
+
+        $this->actingAs($receiver)->post(route('transfers.receive', $transfer), ['items' => [
+            ['id' => $item->id, 'received' => '5'],
+        ]])->assertSessionHasErrors(['items.0.received' => __('transfers.too_many')]);
+
+        $this->actingAs($receiver)->post(route('transfers.receive', $transfer), ['items' => [
+            ['id' => $item->id, 'received' => '1.5'],
+        ]])->assertSessionHasErrors(['items.0.received' => __('pos.whole_quantity')]);
+
+        $other = $this->send($sender, [['product_id' => $water->id, 'quantity' => '1']]);
+        $this->actingAs($receiver)->post(route('transfers.receive', $transfer), ['items' => [
+            ['id' => $other->items()->sole()->id, 'received' => '1'],
+        ]])->assertSessionHasErrors(['items.0.received' => __('transfers.invalid_item')]);
+
+        // Nothing arrived: the transfer is received with zero and no stock enters.
+        $this->actingAs($receiver)->post(route('transfers.receive', $transfer), ['items' => [
+            ['id' => $item->id, 'received' => '0'],
+        ]])->assertSessionHasNoErrors();
+        $this->assertSame(0, $water->stockAt($this->destination));
+    }
+
+    public function test_cancelling_returns_the_goods_to_the_origin(): void
+    {
+        $sender = $this->user([$this->origin]);
+        $water = $this->product(10000);
+        $transfer = $this->send($sender, [['product_id' => $water->id, 'quantity' => '4']]);
+
+        $this->actingAs($this->user([$this->destination]))->post(route('transfers.cancel', $transfer))->assertForbidden();
+
+        $this->actingAs($sender)->post(route('transfers.cancel', $transfer))->assertRedirect();
+
+        $this->assertSame('cancelled', $transfer->fresh()->status);
+        $this->assertSame(10000, $water->stockAt($this->origin));
+        $this->assertSame(0, $water->stockAt($this->destination));
+    }
+
+    public function test_sending_rules_and_permissions(): void
+    {
+        $water = $this->product(10000);
+        $sender = $this->user([$this->origin]);
+
+        $this->actingAs($sender)->post(route('transfers.store'), [
+            'from_store_id' => $this->origin->id, 'to_store_id' => $this->origin->id,
+            'items' => [['product_id' => $water->id, 'quantity' => '1']],
+        ])->assertSessionHasErrors('to_store_id');
+
+        // Sending needs access to the origin store.
+        $this->actingAs($this->user([$this->destination]))->post(route('transfers.store'), [
+            'from_store_id' => $this->origin->id, 'to_store_id' => $this->destination->id,
+            'items' => [['product_id' => $water->id, 'quantity' => '1']],
+        ])->assertSessionHasErrors(['from_store_id' => __('common.store_not_allowed')]);
+
+        $cashier = $this->user([$this->origin], 'cashier');
+        $this->actingAs($cashier)->get(route('transfers.index'))->assertForbidden();
+        $this->actingAs($cashier)->post(route('transfers.store'), [])->assertForbidden();
+
+        $transfer = $this->send($sender, [['product_id' => $water->id, 'quantity' => '1']]);
+        $outsider = $this->user([Store::factory()->create()]);
+        $this->actingAs($outsider)->get(route('transfers.show', $transfer))->assertForbidden();
+
+        // Both ends list it; the destination may receive it.
+        $receiver = $this->user([$this->destination]);
+        $this->actingAs($receiver)->get(route('transfers.index'))
+            ->assertInertia(fn (Assert $page) => $page->has('transfers.data', 1));
+        $this->actingAs($receiver)->get(route('transfers.show', $transfer))
+            ->assertInertia(fn (Assert $page) => $page->where('canReceive', true)->where('canCancel', false));
+        $this->actingAs($outsider)->get(route('transfers.index'))
+            ->assertInertia(fn (Assert $page) => $page->has('transfers.data', 0));
+    }
+}

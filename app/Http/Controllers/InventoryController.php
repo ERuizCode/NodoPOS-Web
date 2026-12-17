@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Inventory\StoreAdjustmentRequest;
 use App\Models\Category;
+use App\Models\InventoryCount;
 use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\ProductStore;
 use App\Models\Purchase;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
+use App\Models\StockTransfer;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\InventoryService;
@@ -124,6 +126,18 @@ class InventoryController extends Controller
                             'id' => $source->id,
                             'label' => __('purchases.title').' '.($source->supplier_invoice
                                 ?? $source->purchased_at->setTimezone((string) config('app.display_timezone'))->format('Y-m-d H:i')),
+                            'linkable' => $user->can('view', $source),
+                        ],
+                        $source instanceof InventoryCount => [
+                            'type' => 'count',
+                            'id' => $source->id,
+                            'label' => __('inventory_counts.title'),
+                            'linkable' => $user->can('view', $source),
+                        ],
+                        $source instanceof StockTransfer => [
+                            'type' => 'transfer',
+                            'id' => $source->id,
+                            'label' => __('transfers.title'),
                             'linkable' => $user->can('view', $source),
                         ],
                         default => null,

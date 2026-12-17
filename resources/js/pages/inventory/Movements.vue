@@ -2,8 +2,10 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
+import InventoryCountController from '@/actions/App/Http/Controllers/InventoryCountController';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
+import StockTransferController from '@/actions/App/Http/Controllers/StockTransferController';
 import Heading from '@/components/Heading.vue';
 import AdjustDialog from '@/components/inventory/AdjustDialog.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -49,10 +51,15 @@ const formatDate = (value: string) =>
 const signed = (thousandths: number) =>
     `${thousandths > 0 ? '+' : ''}${formatQuantity(thousandths)}`;
 
+const SOURCE_PAGES = {
+    sale: SaleController.show,
+    purchase: PurchaseController.show,
+    count: InventoryCountController.show,
+    transfer: StockTransferController.show,
+};
+
 const sourceHref = (source: NonNullable<MovementRow['source']>) =>
-    source.type === 'purchase'
-        ? PurchaseController.show(source.id)
-        : SaleController.show(source.id);
+    SOURCE_PAGES[source.type](source.id);
 
 const adjustOpen = ref(false);
 const target = () => ({

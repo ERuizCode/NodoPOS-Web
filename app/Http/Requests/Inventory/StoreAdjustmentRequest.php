@@ -4,6 +4,7 @@ namespace App\Http\Requests\Inventory;
 
 use App\Models\InventoryMovement;
 use App\Models\Product;
+use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -76,6 +77,6 @@ class StoreAdjustmentRequest extends FormRequest
     /** Quantity in thousandths. */
     public function thousandths(): int
     {
-        return (int) round((float) $this->validated('quantity') * 1000);
+        return Money::toThousandths($this->validated('quantity'));
     }
 }

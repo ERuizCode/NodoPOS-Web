@@ -38,6 +38,11 @@ class Store extends Model
         return ['active' => 'boolean'];
     }
 
+    public function getLabelAttribute(): string
+    {
+        return "{$this->code} - {$this->name}";
+    }
+
     /** @return HasMany<Register, $this> */
     public function registers(): HasMany
     {

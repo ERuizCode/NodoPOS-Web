@@ -74,7 +74,7 @@ class SaleController extends Controller
                 'status' => $status ?? '',
                 'search' => $search,
             ],
-            'stores' => $stores->map(fn (Store $store) => ['id' => $store->id, 'label' => "{$store->code} - {$store->name}"])->all(),
+            'stores' => $stores->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label])->all(),
             'registers' => $registers->map(fn (Register $register) => [
                 'id' => $register->id,
                 'store_id' => $register->store_id,
@@ -95,7 +95,7 @@ class SaleController extends Controller
                 'id' => $sale->id,
                 'receipt_number' => $sale->receipt_number,
                 'sold_at' => $sale->sold_at->toIso8601String(),
-                'store' => "{$sale->store->code} - {$sale->store->name}",
+                'store' => $sale->store->label,
                 'register' => "{$sale->register->code} - {$sale->register->name}",
                 'cashier' => $sale->user->name,
                 'customer' => $sale->customer?->name,

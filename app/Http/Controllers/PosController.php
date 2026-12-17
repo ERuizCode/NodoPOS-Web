@@ -49,7 +49,7 @@ class PosController extends Controller
         return Inertia::render('pos/Index', [
             'session' => [
                 'register' => "{$opening->register->code} - {$opening->register->name}",
-                'store' => "{$opening->store->code} - {$opening->store->name}",
+                'store' => $opening->store->label,
             ],
             'results' => $this->searchProducts($search, $storeId, $category),
             'categories' => $categories,

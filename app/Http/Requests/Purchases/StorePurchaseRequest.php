@@ -4,6 +4,7 @@ namespace App\Http\Requests\Purchases;
 
 use App\Models\Product;
 use App\Models\Purchase;
+use App\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -109,8 +110,8 @@ class StorePurchaseRequest extends FormRequest
     {
         return array_map(fn (array $item): array => [
             'product_id' => (string) $item['product_id'],
-            'quantity' => (int) round((float) $item['quantity'] * 1000),
-            'unit_cost_cents' => (int) round((float) $item['unit_cost'] * 100),
+            'quantity' => Money::toThousandths($item['quantity']),
+            'unit_cost_cents' => Money::toCents($item['unit_cost']),
         ], array_values($this->validated('items')));
     }
 }

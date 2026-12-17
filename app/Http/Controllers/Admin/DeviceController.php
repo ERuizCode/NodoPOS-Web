@@ -61,7 +61,7 @@ class DeviceController extends Controller
         $devices->through(fn (Device $device) => [
             'id' => $device->id,
             'name' => $device->name,
-            'store' => "{$device->register->store->code} - {$device->register->store->name}",
+            'store' => $device->register->store->label,
             'register' => "{$device->register->code} - {$device->register->name}",
             'paired_at' => $device->created_at?->toIso8601String(),
             'last_synced_at' => $device->last_synced_at?->toIso8601String(),
@@ -81,7 +81,7 @@ class DeviceController extends Controller
             ->get()
             ->map(fn (PairingCode $code) => [
                 'id' => $code->id,
-                'store' => "{$code->register->store->code} - {$code->register->store->name}",
+                'store' => $code->register->store->label,
                 'register' => "{$code->register->code} - {$code->register->name}",
                 'expires_at' => $code->expires_at->toIso8601String(),
                 'created_by' => $code->user->name,
@@ -106,7 +106,7 @@ class DeviceController extends Controller
             'pending' => $pending,
             'registers' => $registers,
             'stores' => $user->accessibleStores()->orderBy('code')->get(['id', 'code', 'name'])
-                ->map(fn (Store $store) => ['id' => $store->id, 'label' => "{$store->code} - {$store->name}"]),
+                ->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label]),
             'filters' => ['store_id' => $storeId, 'status' => in_array($status, ['active', 'revoked'], true) ? $status : ''],
         ]);
     }

@@ -54,14 +54,14 @@ class PurchaseService
                     throw ValidationException::withMessages(["items.$index.quantity" => __('pos.invalid_amount')]);
                 }
 
-                $total = (int) round($item['quantity'] * $item['unit_cost_cents'] / 1000);
+                $total = SaleService::lineGross($item['unit_cost_cents'], $item['quantity']);
 
                 $lines[] = [
                     'product_id' => $product->id,
                     'quantity' => $item['quantity'],
                     'unit_cost_cents' => $item['unit_cost_cents'],
                     'total' => $total,
-                    'tax' => (int) round($total * $product->tax_rate / (10000 + $product->tax_rate)),
+                    'tax' => SaleService::lineTax($total, $product->tax_rate),
                 ];
             }
 

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Register;
 
 use App\Models\Register;
 use App\Models\RegisterOpening;
+use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -70,6 +71,6 @@ class OpenRegisterRequest extends FormRequest
 
     public function floatCents(): int
     {
-        return (int) round((float) $this->validated('opening_float') * 100);
+        return Money::toCents($this->validated('opening_float'));
     }
 }

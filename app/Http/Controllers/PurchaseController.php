@@ -75,7 +75,7 @@ class PurchaseController extends Controller
                 'date_to' => $to?->toDateString() ?? '',
                 'search' => $search,
             ],
-            'stores' => $stores->map(fn (Store $store) => ['id' => $store->id, 'label' => "{$store->code} - {$store->name}"])->all(),
+            'stores' => $stores->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label])->all(),
             'suppliers' => $suppliers->map(fn (Supplier $supplier) => ['id' => $supplier->id, 'label' => $supplier->name])->all(),
         ]);
     }
@@ -91,7 +91,7 @@ class PurchaseController extends Controller
 
         return Inertia::render('purchases/Create', [
             'stores' => $user->accessibleStores()->where('active', true)->orderBy('name')->get(['id', 'code', 'name'])
-                ->map(fn (Store $store) => ['id' => $store->id, 'label' => "{$store->code} - {$store->name}"])->all(),
+                ->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label])->all(),
             'suppliers' => Supplier::query()->orderBy('name')->get(['id', 'name']),
             'results' => Inertia::optional(fn () => $this->searchProducts($search)),
         ]);
@@ -141,7 +141,7 @@ class PurchaseController extends Controller
             'purchase' => [
                 'id' => $purchase->id,
                 'purchased_at' => $purchase->purchased_at->toIso8601String(),
-                'store' => "{$purchase->store->code} - {$purchase->store->name}",
+                'store' => $purchase->store->label,
                 'supplier' => $purchase->supplier?->name,
                 'invoice' => $purchase->supplier_invoice,
                 'user' => $purchase->user->name,

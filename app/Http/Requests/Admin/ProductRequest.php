@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Product;
+use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
@@ -92,7 +93,7 @@ class ProductRequest extends FormRequest
         $taxRate = $attributes['tax_rate'];
         unset($attributes['price'], $attributes['tax_rate'], $attributes['store_prices']);
 
-        $attributes['price_cents'] = (int) round((float) $price * 100);
+        $attributes['price_cents'] = Money::toCents($price);
         $attributes['tax_rate'] = (int) round((float) $taxRate * 100);
 
         return $attributes;

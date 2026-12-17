@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Register;
 
 use App\Models\RegisterOpening;
+use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -42,6 +43,6 @@ class CloseRegisterRequest extends FormRequest
 
     public function countedCents(): int
     {
-        return (int) round((float) $this->validated('counted_cash') * 100);
+        return Money::toCents($this->validated('counted_cash'));
     }
 }

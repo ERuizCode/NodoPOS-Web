@@ -20,6 +20,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCents } from '@/lib/money';
+import { formatQuantity } from '@/lib/quantity';
 import type { SaleDetail } from '@/types';
 
 const props = defineProps<{
@@ -39,9 +40,6 @@ const page = usePage();
 const format = (cents: number) => formatCents(cents, page.props.locale);
 const formatDate = (value: string) =>
     new Date(value).toLocaleString(page.props.locale);
-
-// Quantities travel in thousandths.
-const quantity = (thousandths: number) => String(thousandths / 1000);
 
 const reason = ref('');
 const errors = ref<Record<string, string>>({});
@@ -249,7 +247,7 @@ const cancelSale = () => {
                                 {{ item.name }}
                             </div>
                             <div class="text-xs text-muted-foreground">
-                                {{ quantity(item.quantity) }}
+                                {{ formatQuantity(item.quantity) }}
                                 {{ item.unit ? $t(`units.${item.unit}`) : '' }}
                                 × {{ format(item.unit_price_cents) }}
                                 <template v-if="item.discount_cents > 0">

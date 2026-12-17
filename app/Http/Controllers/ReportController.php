@@ -67,7 +67,7 @@ class ReportController extends Controller
         return Pdf::loadView("reports.{$report}", [
             'title' => __("reports.{$report}"),
             'data' => $scope['data'],
-            'storeLabel' => $store ? "{$store->code} - {$store->name}" : __('reports.all_stores'),
+            'storeLabel' => $store ? $store->label : __('reports.all_stores'),
             'from' => $scope['fromDate'],
             'to' => $scope['toDate'],
             'generatedAt' => Carbon::now((string) config('app.display_timezone'))->format('Y-m-d H:i'),

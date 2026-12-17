@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\ProductStore;
+use App\Support\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -42,8 +43,8 @@ class ProductService
                         $storePrice = ProductStore::withTrashed()->updateOrCreate(
                             ['product_id' => $product->id, 'store_id' => $entry['store_id']],
                             [
-                                'price_cents' => $price === null ? null : (int) round((float) $price * 100),
-                                'min_stock' => (int) round((float) $entry['min_stock'] * 1000),
+                                'price_cents' => $price === null ? null : Money::toCents($price),
+                                'min_stock' => Money::toThousandths($entry['min_stock']),
                             ],
                         );
 

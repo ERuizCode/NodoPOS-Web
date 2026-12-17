@@ -137,7 +137,7 @@ class RegisterSessionController extends Controller
             'opening' => [
                 'id' => $opening->id,
                 'register' => "{$opening->register->code} - {$opening->register->name}",
-                'store' => "{$opening->store->code} - {$opening->store->name}",
+                'store' => $opening->store->label,
                 'user' => $opening->user->name,
                 'opened_at' => $opening->opened_at->toIso8601String(),
                 'opening_float_cents' => $opening->opening_float_cents,

@@ -31,7 +31,7 @@ class RegisterController extends Controller
             ->withQueryString()
             ->through(fn (Register $register) => [
                 'id' => $register->id,
-                'store' => "{$register->store->code} - {$register->store->name}",
+                'store' => $register->store->label,
                 'code' => $register->code,
                 'name' => $register->name,
                 'active' => $register->active,

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Pos;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SalePayment;
+use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -106,12 +107,12 @@ class StoreSaleRequest extends FormRequest
     public function items(): array
     {
         return array_map(function (array $item): array {
-            $value = (int) round((float) ($item['discount_value'] ?? 0) * 100);
+            $value = Money::toCents($item['discount_value'] ?? 0);
             $type = $value > 0 ? ($item['discount_type'] ?? null) : null;
 
             return [
                 'product_id' => (string) $item['product_id'],
-                'quantity' => (int) round((float) $item['quantity'] * 1000),
+                'quantity' => Money::toThousandths($item['quantity']),
                 'discount_type' => $type,
                 'discount_value' => $type === null ? 0 : $value,
             ];
@@ -125,8 +126,8 @@ class StoreSaleRequest extends FormRequest
     {
         return array_map(fn (array $payment): array => [
             'method' => (string) $payment['method'],
-            'amount' => (int) round((float) $payment['amount'] * 100),
-            'tendered' => isset($payment['tendered']) ? (int) round((float) $payment['tendered'] * 100) : null,
+            'amount' => Money::toCents($payment['amount']),
+            'tendered' => isset($payment['tendered']) ? Money::toCents($payment['tendered']) : null,
             'reference' => isset($payment['reference']) && $payment['reference'] !== '' ? (string) $payment['reference'] : null,
         ], array_values($this->validated('payments') ?? []));
     }

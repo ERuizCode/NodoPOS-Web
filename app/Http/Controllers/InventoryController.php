@@ -75,7 +75,7 @@ class InventoryController extends Controller
                 'category_id' => $categoryId ?? '',
                 'low_only' => $lowOnly,
             ],
-            'stores' => $stores->map(fn (Store $store) => ['id' => $store->id, 'label' => "{$store->code} - {$store->name}"])->all(),
+            'stores' => $stores->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label])->all(),
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             'canAdjust' => $user->can('adjust inventory'),
             'canRecordPurchase' => $user->can('record stock entries'),
@@ -144,7 +144,7 @@ class InventoryController extends Controller
                     ->where('store_id', $store->id)
                     ->value('min_stock'),
             ],
-            'store' => ['id' => $store->id, 'label' => "{$store->code} - {$store->name}"],
+            'store' => ['id' => $store->id, 'label' => $store->label],
             'movements' => $movements,
             'canAdjust' => $user->can('adjust inventory'),
         ]);

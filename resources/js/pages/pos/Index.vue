@@ -27,6 +27,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { formatCents } from '@/lib/money';
+import { formatQuantity } from '@/lib/quantity';
 import { lineTotals, saleTotals, toCents } from '@/lib/sale';
 import type {
     CartItem,
@@ -392,7 +393,7 @@ const confirmSale = () => {
                             $t('pos.add_product', {
                                 name: product.name,
                                 price: format(product.price_cents),
-                                stock: String(product.stock / 1000),
+                                stock: formatQuantity(product.stock),
                             })
                         "
                         @click="addToCart(product)"
@@ -427,7 +428,7 @@ const confirmSale = () => {
                                 "
                             >
                                 {{ $t('pos.stock') }}:
-                                {{ product.stock / 1000 }}
+                                {{ formatQuantity(product.stock) }}
                             </div>
                         </div>
                     </button>

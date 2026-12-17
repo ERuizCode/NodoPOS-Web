@@ -33,4 +33,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->name('purchases.cancel');
 
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/{report}/export', [ReportController::class, 'export'])
+        ->whereIn('report', ['sales_by_day', 'by_store_cashier', 'by_product', 'closings'])
+        ->name('reports.export');
 });

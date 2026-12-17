@@ -4,6 +4,7 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 import ReportController from '@/actions/App/Http/Controllers/ReportController';
 import Heading from '@/components/Heading.vue';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -215,6 +216,19 @@ watch(
     },
 );
 
+const exportUrl = (format: 'xlsx' | 'pdf') =>
+    ReportController.export.url(
+        { report: props.report },
+        {
+            query: {
+                format,
+                from: from.value,
+                to: to.value,
+                store_id: storeId.value === ALL ? '' : storeId.value,
+            },
+        },
+    );
+
 const rowKey = (row: Row, index: number) =>
     String(row.id ?? row.product_id ?? row.date ?? index);
 </script>
@@ -267,6 +281,19 @@ const rowKey = (row: Row, index: number) =>
                     </SelectItem>
                 </SelectContent>
             </Select>
+        </div>
+
+        <div v-if="canExport" class="flex flex-wrap gap-2">
+            <Button as-child variant="outline" size="sm">
+                <a :href="exportUrl('xlsx')" download>{{
+                    $t('reports.export_excel')
+                }}</a>
+            </Button>
+            <Button as-child variant="outline" size="sm">
+                <a :href="exportUrl('pdf')" download>{{
+                    $t('reports.export_pdf')
+                }}</a>
+            </Button>
         </div>
 
         <!-- Phones: cards. -->

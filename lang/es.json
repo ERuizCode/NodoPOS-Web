@@ -803,5 +803,11 @@
     "reports.sales_total": "Ventas",
     "reports.notes": "Notas",
     "reports.totals": "Totales",
-    "reports.no_data": "Sin datos para los filtros seleccionados."
+    "reports.no_data": "Sin datos para los filtros seleccionados.",
+    "reports.export_excel": "Excel",
+    "reports.export_pdf": "PDF",
+    "reports.generated_at": "Generado",
+    "reports.generated_by": "Generado por",
+    "reports.range": "Rango",
+    "reports.unit": "Unidad"
 }

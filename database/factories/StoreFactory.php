@@ -16,7 +16,8 @@ class StoreFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => 'T'.fake()->unique()->numerify('##'),
+            // Three digits so factory codes never clash with the two-digit codes tests set by hand (T01, C01).
+            'code' => 'T'.fake()->unique()->numerify('###'),
             'name' => fake()->company(),
             'address' => fake()->streetAddress(),
             'phone' => fake()->numerify('##########'),

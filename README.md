@@ -21,8 +21,9 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 - **Catalogs:** products, categories, customers and suppliers, with Excel import and export of products.
 - **Dynamic roles and permissions:** built-in roles (admin, cashier, warehouse) plus custom roles created from the admin panel with granular permissions.
 - **Reports:** sales by day, by store and cashier (per payment method), by product and register closings, exportable to Excel and PDF.
-- **Dashboard:** today's sales, tickets, open registers and low stock, a 30-day sales chart and top products, for all stores or one. Stores, registers, users and roles are managed from the admin panel; linked devices come with the sync API.
-- **Sync API:** device pairing and push/pull endpoints for NodoPOS Desktop registers.
+- **Dashboard:** today's sales, tickets, open registers and low stock, a 30-day sales chart and top products, for all stores or one. Stores, registers, users, roles and linked devices (Dispositivos screen: pairing codes, revoke, last sync) are managed from the admin panel.
+- **Register PIN:** each user can have a 4 to 6 digit PIN, synced as a bcrypt hash so the desktop can log in offline.
+- **Sync API:** device pairing, status, pull and push endpoints for NodoPOS Desktop registers ([reference](docs/sync-api.md)).
 
 ## Tech stack
 
@@ -104,13 +105,14 @@ Permissions are fixed and defined in code. Roles are dynamic: admins can create 
 
 ## Sync API (overview)
 
-| Endpoint                     | Purpose                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| `POST /api/devices/pair`     | Pair a desktop register using a code generated in the admin panel         |
-| `POST /api/sync/push`        | Upload sales, cash closings and inventory movements from a register       |
-| `GET /api/sync/pull?since=N` | Download catalog, prices, users and roles changed after change number `N` |
+| Endpoint                     | Purpose                                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| `POST /api/devices/pair`     | Pair a desktop register using a code generated on the Dispositivos screen                          |
+| `GET /api/sync/status`       | Device, store, register, schema version and current change number                                  |
+| `GET /api/sync/pull?since=N` | Download catalog, prices, users and roles changed after change number `N` (paged, with tombstones) |
+| `POST /api/sync/push`        | Upload customers, cash openings and closings, sales and inventory movements from a register        |
 
-Authentication uses Sanctum device tokens. Sales and movements are always accepted; catalog data is owned by the server.
+Authentication uses Sanctum device tokens, one device per register. Push is idempotent by UUID and validates sales with the same formulas as the web POS; catalog data is owned by the server. Full contract: [docs/sync-api.md](docs/sync-api.md).
 
 ## Roadmap
 
@@ -118,7 +120,7 @@ Authentication uses Sanctum device tokens. Sales and movements are always accept
 - [x] **Phase 2:** admin panel for categories, products (per-store prices, Excel import/export), customers, suppliers, stores, registers, users and roles
 - [x] **Phase 3:** register opening/closing, point of sale (discounts, mixed payments), 80 mm PDF receipts, sales history and cancellation, inventory with adjustments, purchases
 - [x] **Phase 4:** reports (sales by day, store and cashier, product, register closings) with Excel/PDF export, dashboard with a 30-day sales chart, About page
-- [ ] **Phase 5:** sync API for NodoPOS Desktop
+- [x] **Phase 5:** sync API for NodoPOS Desktop (pairing, pull, push), devices screen and per-user register PIN
 
 ## License
 

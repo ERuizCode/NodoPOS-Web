@@ -100,11 +100,14 @@ In code, permissions are always checked (`@can`, `can()`, `permission:` middlewa
 
 ## Sync API
 
+Full contract in `docs/sync-api.md`.
+
 - `POST /api/devices/pair`: pairing code → long-lived Sanctum token + assigned store and register.
-- `POST /api/sync/push`: sales, closings and movements. Idempotent by UUID.
-- `GET /api/sync/pull?since=N`: catalog, prices, users, roles and soft deletes with change number > N.
-- Conflicts: sales and movements are always accepted; catalog, prices, users and roles are defined by the server.
-- Tokens with `sync` ability, revocable from the panel, with `last_used_at`.
+- `GET /api/sync/status`: device, store, register, schema version and change number.
+- `GET /api/sync/pull?since=N&limit=M`: catalog, prices, users, roles and soft deletes with change number > N, paged by `upto` / `has_more`.
+- `POST /api/sync/push`: customers, register openings and closings, sales and inventory movements. Idempotent by UUID.
+- Conflicts: sales and movements are validated and kept as received (rejected per record with a key); customers, catalog, prices, users and roles are defined by the server.
+- Tokens with `sync` ability, revocable from the panel.
 - Responses and errors with keys, not translated texts.
 
 ## Security
@@ -123,7 +126,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 2. Catalog CRUDs (start with categories), stores, registers, users and dynamic roles.
 3. Sales screen, receipts, register opening and closing, inventory.
 4. Reports, multi-store admin panel, "About" and footer credit.
-5. Sync API with Sanctum and paired device management.
+5. Sync API with Sanctum and paired device management. **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -165,3 +168,14 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - The dashboard shows numbers only to users with `view reports` (low stock also needs `view inventory`); others get shortcuts to the screens they can open. The chart is plain CSS, with no chart library.
 - About page (version in `config('app.version')`) and a "Powered by NodoPOS" credit in the sidebar and on the login screen replace the starter kit's links.
 - Linked devices move to phase 5 together with the sync API.
+
+## Phase 5 decisions
+
+- Each user may have a register PIN (4 to 6 digits, bcrypt hash) set from the user form or the profile; it is synced so the desktop can log in offline.
+- Dispositivos screen (`pair devices`): generate pairing codes (8 characters, 15 minutes, single use, only the hash is stored), see last sync and revoke. One device per register; pairing again replaces it.
+- A register linked to a device cannot be opened from the web.
+- Pull is paged per table with a change-number cursor (`since`, `upto`, `has_more`); users outside the store arrive as removal markers; roles are a full snapshot.
+- Push applies each record in its own transaction and validation mirrors the web POS formulas (sales are not repriced). The device sends its own inventory movements; the server creates none for pushed sales.
+- Customers are pushed too, with server-wins: an existing id is never updated.
+- Rate limits: pairing 5/min and 10/h per IP; sync 120/min per IP and 60/min per device.
+- Version 0.5.0.

@@ -19,6 +19,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('pos', [PosController::class, 'index'])->name('pos.index');
     Route::post('pos/sales', [PosController::class, 'store'])->name('pos.sales.store');
+    Route::post('pos/discount-authorization', [PosController::class, 'authorizeDiscount'])->name('pos.discount-authorization.store');
 
     Route::get('sales', [SaleController::class, 'index'])->name('sales.index');
     Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');

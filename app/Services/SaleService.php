@@ -59,9 +59,9 @@ class SaleService
      * @param  array<int, array{method: string, amount: int, tendered: int|null, reference: string|null}>  $payments
      * @param  array{type: string, value: int}|null  $saleDiscount  percent in basis points or amount in cents, spread over the lines
      */
-    public function sell(User $user, RegisterOpening $opening, array $items, array $payments, ?string $customerId, ?array $saleDiscount = null): Sale
+    public function sell(User $user, RegisterOpening $opening, array $items, array $payments, ?string $customerId, ?array $saleDiscount = null, ?string $discountAuthorizedBy = null): Sale
     {
-        return DB::transaction(function () use ($user, $opening, $items, $payments, $customerId, $saleDiscount) {
+        return DB::transaction(function () use ($user, $opening, $items, $payments, $customerId, $saleDiscount, $discountAuthorizedBy) {
             $opening = RegisterOpening::query()->whereKey($opening->id)->lockForUpdate()->firstOrFail();
 
             if ($opening->status !== 'open' || $opening->user_id !== $user->id) {
@@ -192,6 +192,8 @@ class SaleService
                 'user_id' => $user->id,
                 'customer_id' => $customerId,
                 'register_opening_id' => $opening->id,
+                // Only kept when the sale really has a discount.
+                'discount_authorized_by' => array_sum(array_column($lines, 'discount')) > 0 ? $discountAuthorizedBy : null,
                 'receipt_number' => Sale::receiptNumber($store, $register, $sequence),
                 'sequence' => $sequence,
                 'sold_at' => now(),

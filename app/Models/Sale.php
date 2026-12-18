@@ -27,12 +27,13 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property Carbon|null $cancelled_at
  * @property string|null $cancelled_by
+ * @property string|null $discount_authorized_by
  * @property string|null $cancellation_reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'store_id', 'register_id', 'user_id', 'customer_id', 'register_opening_id', 'receipt_number', 'sequence', 'sold_at',
+    'store_id', 'register_id', 'user_id', 'customer_id', 'register_opening_id', 'discount_authorized_by', 'receipt_number', 'sequence', 'sold_at',
     'subtotal_cents', 'discount_cents', 'tax_cents', 'total_cents',
     'status', 'cancelled_at', 'cancelled_by', 'cancellation_reason',
 ])]
@@ -93,6 +94,12 @@ class Sale extends Model
     public function cancelledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function discountAuthorizedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'discount_authorized_by');
     }
 
     /** @return BelongsTo<Customer, $this> */

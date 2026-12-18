@@ -139,7 +139,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 15. Kits. **Done.**
 16. Usability pass (PC with scanner, phones and tablets). **Done.**
 17. Fixes and cleanup. **Done.**
-18. POS speed and control: scan multiplier, price check, shortcuts and out-of-stock rule (part 1); supervisor PIN for discounts (part 2). **In progress.**
+18. POS speed and control: scan multiplier, price check, shortcuts and out-of-stock rule (part 1); supervisor PIN for discounts (part 2). **Done.**
 
 ## Decisions taken (2026-12-16)
 
@@ -288,3 +288,5 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Price check (F6): a dialog looks products up by code or name (`priceCheck`, an optional Inertia prop, at most 5, exact code first, variants listed instead of their parent) and shows price, stock and unit without touching the cart.
 - Shortcuts: F6 price check, F9 opens the last sale's receipt while it is shown, Delete removes the last cart line and + / − step its quantity. Cart keys only act outside fields (or with the search box empty) and no key acts while a dialog is open.
 - Out of stock: a business setting `out_of_stock` (`warn` default, or `block`) in Settings › Business. Warn shows a toast with "Add anyway"; block refuses to add it and a cart line over its product's stock stops the charge (a kit mixed with loose units of its components is caught only by the server), and the sale service rejects a sale whose lines (kits counted by their components, summed over the cart) exceed the store's stock.
+- Part 2, supervisor PIN for discounts: a cashier without `apply discounts` asks for authorization; a supervisor (active, with a PIN, the permission and access to the store, never the cashier) picks their name and types their PIN. The authorization lives in the cashier's session, tied to the cashier and the store, lasts 10 minutes and covers the next sale only. Wrong PINs are limited to 5 per cashier per minute; an unknown supervisor and a wrong PIN give the same message.
+- The sale stores who allowed it in `sales.discount_authorized_by` (nullable, only when the sale has a discount), shown in the sale detail. Sales pushed by NodoPOS Desktop leave it empty. Version 0.18.0.

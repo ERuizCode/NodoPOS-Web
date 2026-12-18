@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FiltersQueries;
+use App\Http\Requests\Pos\AuthorizeDiscountRequest;
 use App\Http\Requests\Pos\StoreSaleRequest;
 use App\Models\Category;
 use App\Models\Customer;
@@ -15,6 +16,7 @@ use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\DiscountAuthorizationService;
 use App\Services\SaleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +32,7 @@ class PosController extends Controller
     /** Pseudo category: the store's best sellers of the last days. */
     public const TOP_SELLERS = 'top';
 
-    public function __construct(private SaleService $service) {}
+    public function __construct(private SaleService $service, private DiscountAuthorizationService $authorizations) {}
 
     public function index(Request $request): Response|RedirectResponse
     {
@@ -43,6 +45,9 @@ class PosController extends Controller
         }
 
         $storeId = $opening->store_id;
+        /** @var User $user */
+        $user = $request->user();
+        $authorizer = $user->can('apply discounts') ? null : $this->authorizations->current($request->session(), $user, $storeId);
         $search = $this->queryString($request, 'search');
         $customerSearch = $this->queryString($request, 'customer_search');
 
@@ -78,7 +83,12 @@ class PosController extends Controller
             // Price check (F6): what a code or name costs and how much is left, without touching the cart.
             'priceCheck' => Inertia::optional(fn () => $this->priceCheck($this->queryString($request, 'price_check'), $storeId)),
             'outOfStock' => Setting::values()['out_of_stock'],
-            'canDiscount' => $request->user()->can('apply discounts'),
+            'canDiscount' => $request->user()->can('apply discounts') || $authorizer !== null,
+            'discountAuthorizedBy' => $authorizer?->name,
+            // People who can authorize a discount with their PIN, loaded when the cashier asks.
+            'supervisors' => Inertia::optional(fn () => $this->authorizations->supervisors($user, $storeId)
+                ->map(fn (User $supervisor) => ['id' => $supervisor->id, 'name' => $supervisor->name])
+                ->all()),
             'lastSale' => $request->session()->get('lastSale'),
         ]);
     }
@@ -103,7 +113,11 @@ class PosController extends Controller
             $request->payments(),
             is_string($customerId) && $customerId !== '' ? $customerId : null,
             $request->saleDiscount(),
+            $request->discountAuthorizer()?->id,
         );
+
+        // The supervisor's PIN covered this sale only.
+        $this->authorizations->forget($request->session());
 
         $change = (int) $sale->payments->sum('change_cents');
 
@@ -120,6 +134,30 @@ class PosController extends Controller
         ]);
 
         return to_route('pos.index');
+    }
+
+    public function authorizeDiscount(AuthorizeDiscountRequest $request): RedirectResponse
+    {
+        $opening = $this->openingFor($request);
+
+        if ($opening === null) {
+            return $this->noSession();
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $supervisor = $this->authorizations->authorize(
+            $request->session(),
+            $user,
+            $opening->store_id,
+            (string) $request->validated('supervisor_id'),
+            (string) $request->validated('pin'),
+        );
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('pos.discount_authorized', ['name' => $supervisor->name])]);
+
+        return back();
     }
 
     private function openingFor(Request $request): ?RegisterOpening

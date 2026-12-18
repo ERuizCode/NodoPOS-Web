@@ -155,6 +155,7 @@ export type SaleDetail = {
     cancelled_by: string | null;
     cancelled_at: string | null;
     cancellation_reason: string | null;
+    discount_authorized_by: string | null;
     subtotal_cents: number;
     discount_cents: number;
     tax_cents: number;

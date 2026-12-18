@@ -1185,5 +1185,16 @@
     "business.out_of_stock": "Al vender sin existencia",
     "business.out_of_stock_warn": "Avisar",
     "business.out_of_stock_block": "Bloquear",
-    "business.out_of_stock_help": "Avisar deja agregar el producto tras confirmar; Bloquear no deja venderlo hasta registrar una entrada."
+    "business.out_of_stock_help": "Avisar deja agregar el producto tras confirmar; Bloquear no deja venderlo hasta registrar una entrada.",
+    "pos.request_authorization": "Pedir autorización de descuento",
+    "pos.authorization_help": "Un supervisor elige su nombre y escribe su PIN. Vale para la siguiente venta, durante 10 minutos.",
+    "pos.supervisor": "Supervisor",
+    "pos.choose_supervisor": "Elige un supervisor",
+    "pos.no_supervisors": "No hay supervisores con PIN para esta tienda. El PIN se configura en Configuración › Seguridad.",
+    "pos.authorize": "Autorizar",
+    "pos.pin_invalid": "Supervisor o PIN incorrecto.",
+    "pos.discount_authorized": "Descuento autorizado por :name para la siguiente venta.",
+    "pos.authorized_by": "Descuentos autorizados por :name para esta venta.",
+    "sales.discount_authorized_by": "Descuento autorizado por",
+    "pos.pin_throttled": "Demasiados intentos. Espera :seconds segundos."
 }

@@ -96,7 +96,7 @@ class SaleController extends Controller
         Gate::authorize('view', $sale);
 
         $sale->load([
-            'items.product:id,unit', 'items.returnItems', 'payments', 'store', 'register', 'user', 'customer', 'cancelledBy',
+            'items.product:id,unit', 'items.returnItems', 'payments', 'store', 'register', 'user', 'customer', 'cancelledBy', 'discountAuthorizedBy',
             'returns.user:id,name', 'returns.items.saleItem',
         ]);
 
@@ -156,6 +156,7 @@ class SaleController extends Controller
                 'customer' => $sale->customer?->name,
                 'status' => $sale->status,
                 'cancelled_by' => $sale->cancelledBy?->name,
+                'discount_authorized_by' => $sale->discountAuthorizedBy?->name,
                 'cancelled_at' => $sale->cancelled_at?->toIso8601String(),
                 'cancellation_reason' => $sale->cancellation_reason,
                 'subtotal_cents' => $sale->subtotal_cents,

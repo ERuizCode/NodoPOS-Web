@@ -3,8 +3,11 @@
 namespace App\Http\Requests\Pos;
 
 use App\Models\Product;
+use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\SalePayment;
+use App\Models\User;
+use App\Services\DiscountAuthorizationService;
 use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -80,7 +83,7 @@ class StoreSaleRequest extends FormRequest
                 return;
             }
 
-            $canDiscount = $this->user()->can('apply discounts');
+            $canDiscount = $this->user()->can('apply discounts') || $this->discountAuthorizer() !== null;
             $saleDiscount = (float) ($this->input('discount_value') ?? 0);
 
             if ($saleDiscount > 0 && ! $canDiscount) {
@@ -110,6 +113,17 @@ class StoreSaleRequest extends FormRequest
                 }
             }
         }];
+    }
+
+    /** The supervisor whose PIN allows this cashier's next discount, when the cashier cannot give one alone. */
+    public function discountAuthorizer(): ?User
+    {
+        $user = $this->user();
+        $storeId = RegisterOpening::query()->openFor($user)->value('store_id');
+
+        return is_string($storeId) && ! $user->can('apply discounts')
+            ? app(DiscountAuthorizationService::class)->current($this->session(), $user, $storeId)
+            : null;
     }
 
     /**

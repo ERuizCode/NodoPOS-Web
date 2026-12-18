@@ -1185,5 +1185,16 @@
     "business.out_of_stock": "When selling without stock",
     "business.out_of_stock_warn": "Warn",
     "business.out_of_stock_block": "Block",
-    "business.out_of_stock_help": "Warn lets the product be added after confirming; Block stops the sale until stock is received."
+    "business.out_of_stock_help": "Warn lets the product be added after confirming; Block stops the sale until stock is received.",
+    "pos.request_authorization": "Request discount authorization",
+    "pos.authorization_help": "A supervisor picks their name and types their PIN. It covers the next sale, for 10 minutes.",
+    "pos.supervisor": "Supervisor",
+    "pos.choose_supervisor": "Choose a supervisor",
+    "pos.no_supervisors": "No supervisor with a PIN for this store. The PIN is set in Settings › Security.",
+    "pos.authorize": "Authorize",
+    "pos.pin_invalid": "Wrong supervisor or PIN.",
+    "pos.discount_authorized": "Discount authorized by :name for the next sale.",
+    "pos.authorized_by": "Discounts authorized by :name for this sale.",
+    "sales.discount_authorized_by": "Discount authorized by",
+    "pos.pin_throttled": "Too many tries. Wait :seconds seconds."
 }

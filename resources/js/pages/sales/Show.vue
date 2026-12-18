@@ -355,6 +355,14 @@ const returnSale = () => {
                             {{ sale.customer }}
                         </dd>
                     </div>
+                    <div v-if="sale.discount_authorized_by">
+                        <dt class="text-muted-foreground">
+                            {{ $t('sales.discount_authorized_by') }}
+                        </dt>
+                        <dd class="font-medium break-words">
+                            {{ sale.discount_authorized_by }}
+                        </dd>
+                    </div>
                 </dl>
             </CardContent>
         </Card>

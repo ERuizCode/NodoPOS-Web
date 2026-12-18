@@ -94,7 +94,11 @@ const payments = ref<PaymentRow[]>([]);
 const errors = ref<Record<string, string>>({});
 const processing = ref(false);
 
+// On touch screens focusing the search pops the keyboard up over the products, so only desktops get it.
+const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
 const focusSearch = () =>
+    isTouch ||
     nextTick(() =>
         (searchInput.value?.$el as HTMLInputElement | undefined)?.focus(),
     );
@@ -781,7 +785,7 @@ const confirmSale = () => {
                     ref="searchInput"
                     v-model="search"
                     type="search"
-                    autofocus
+                    :autofocus="!isTouch"
                     autocomplete="off"
                     :aria-label="$t('pos.search_label')"
                     :placeholder="$t('pos.search_placeholder')"

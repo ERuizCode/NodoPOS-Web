@@ -28,7 +28,7 @@ function choose(value: (typeof tabs)[number]['value']) {
 <template>
     <div
         v-bind="tabAccent"
-        class="inline-flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800"
+        class="inline-flex flex-wrap gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800"
     >
         <button
             v-for="{ value, Icon, label } in tabs"

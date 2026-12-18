@@ -233,6 +233,50 @@ const removeItem = (index: number) => {
 
 const quantityStep = (item: CartItem) => stepFor(item.product.unit);
 
+// Units of a product in the cart, in thousandths; a parent counts its variants.
+const inCart = (product: PosProduct): number => {
+    const ids = product.variants?.length
+        ? product.variants.map((variant) => variant.id)
+        : [product.id];
+
+    return cart.value
+        .filter((item) => ids.includes(item.product.id))
+        .reduce(
+            (sum, item) => sum + Math.round(Number(item.quantity) * 1000),
+            0,
+        );
+};
+
+const increaseProduct = (product: PosProduct) => {
+    const item = cart.value.find((line) => line.product.id === product.id);
+
+    if (item) {
+        stepQuantity(item, 1);
+    } else {
+        addToCart(product);
+    }
+};
+
+// Going below one step takes the product out of the cart.
+const decreaseProduct = (product: PosProduct) => {
+    const index = cart.value.findIndex(
+        (line) => line.product.id === product.id,
+    );
+
+    if (index === -1) {
+        return;
+    }
+
+    const item = cart.value[index];
+    const step = isWholeUnit(item.product.unit) ? 1 : 0.1;
+
+    if (Number(item.quantity) <= step) {
+        removeItem(index);
+    } else {
+        stepQuantity(item, -1);
+    }
+};
+
 // Whole units step by 1; bulk products by 0.1 (the field still takes any amount).
 const stepQuantity = (item: CartItem, direction: 1 | -1) => {
     const step = isWholeUnit(item.product.unit) ? 1 : 0.1;
@@ -666,72 +710,115 @@ const confirmSale = () => {
 
                 <div
                     v-if="results.length > 0"
-                    class="grid scrollbar-thin grid-cols-2 gap-2 sm:grid-cols-3 lg:max-h-[26rem] lg:overflow-y-auto xl:grid-cols-4"
+                    class="grid scrollbar-thin grid-cols-3 gap-2 sm:grid-cols-4 lg:max-h-[30rem] lg:overflow-y-auto xl:grid-cols-5"
                 >
-                    <button
+                    <div
                         v-for="product in results"
                         :key="product.id"
-                        type="button"
-                        class="flex flex-col overflow-hidden rounded-md border text-left transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                        :aria-label="
-                            product.variants?.length
-                                ? $t('pos.variants_of', {
-                                      name: product.name,
-                                      count: String(product.variants.length),
-                                  })
-                                : $t('pos.add_product', {
-                                      name: product.name,
-                                      price: format(product.price_cents),
-                                      stock: formatQuantity(product.stock),
-                                  })
-                        "
-                        @click="addToCart(product)"
+                        class="relative flex flex-col overflow-hidden rounded-md border"
+                        :class="{ 'ring-2 ring-primary': inCart(product) > 0 }"
                     >
-                        <img
-                            v-if="product.image_url"
-                            :src="product.image_url"
-                            :alt="product.name"
-                            loading="lazy"
-                            class="aspect-square w-full object-cover"
-                        />
-                        <div
-                            v-else
-                            class="flex aspect-square w-full items-center justify-center bg-muted text-muted-foreground"
-                            aria-hidden="true"
+                        <button
+                            type="button"
+                            class="flex flex-1 flex-col text-left transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            :aria-label="
+                                product.variants?.length
+                                    ? $t('pos.variants_of', {
+                                          name: product.name,
+                                          count: String(
+                                              product.variants.length,
+                                          ),
+                                      })
+                                    : $t('pos.add_product', {
+                                          name: product.name,
+                                          price: format(product.price_cents),
+                                          stock: formatQuantity(product.stock),
+                                      })
+                            "
+                            @click="addToCart(product)"
                         >
-                            <ImageOff class="size-6" />
-                        </div>
-                        <div class="min-w-0 space-y-1 p-2 text-sm">
-                            <div class="line-clamp-2 font-medium">
-                                {{ product.name }}
-                            </div>
-                            <div class="font-semibold">
-                                {{ format(product.price_cents) }}
-                            </div>
-                            <div
-                                v-if="product.variants?.length"
-                                class="text-xs text-muted-foreground"
-                            >
-                                {{
-                                    $t('pos.variant_count', {
-                                        count: String(product.variants.length),
-                                    })
-                                }}
-                            </div>
+                            <img
+                                v-if="product.image_url"
+                                :src="product.image_url"
+                                :alt="product.name"
+                                loading="lazy"
+                                class="aspect-[4/3] w-full object-cover"
+                            />
                             <div
                                 v-else
-                                class="text-xs"
-                                :class="
-                                    product.stock <= 0
-                                        ? 'text-destructive'
-                                        : 'text-muted-foreground'
-                                "
+                                class="flex aspect-[4/3] w-full items-center justify-center bg-muted text-muted-foreground"
+                                aria-hidden="true"
                             >
-                                {{ $t('pos.stock') }}:
-                                {{ formatQuantity(product.stock) }}
+                                <ImageOff class="size-5" />
                             </div>
+                            <div class="min-w-0 space-y-0.5 p-1.5 text-xs">
+                                <div class="line-clamp-2 font-medium">
+                                    {{ product.name }}
+                                </div>
+                                <div class="text-sm font-semibold">
+                                    {{ format(product.price_cents) }}
+                                </div>
+                                <div
+                                    v-if="product.variants?.length"
+                                    class="text-muted-foreground"
+                                >
+                                    {{
+                                        $t('pos.variant_count', {
+                                            count: String(
+                                                product.variants.length,
+                                            ),
+                                        })
+                                    }}
+                                </div>
+                                <div
+                                    v-else
+                                    :class="
+                                        product.stock <= 0
+                                            ? 'text-destructive'
+                                            : 'text-muted-foreground'
+                                    "
+                                >
+                                    {{ $t('pos.stock') }}:
+                                    {{ formatQuantity(product.stock) }}
+                                </div>
+                            </div>
+                        </button>
+                        <!-- How many are in the cart, like a supermarket app. -->
+                        <span
+                            v-if="inCart(product) > 0"
+                            class="pointer-events-none absolute top-1 right-1 min-w-6 rounded-full bg-primary px-1.5 text-center text-xs leading-6 font-semibold text-primary-foreground"
+                            aria-hidden="true"
+                        >
+                            {{ formatQuantity(inCart(product)) }}
+                        </span>
+                        <div
+                            v-if="!product.variants?.length"
+                            class="flex items-center justify-between border-t"
+                        >
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                :disabled="inCart(product) === 0"
+                                :aria-label="`${$t('pos.decrease')}: ${product.name}`"
+                                @click="decreaseProduct(product)"
+                            >
+                                <Minus class="size-4" />
+                            </Button>
+                            <span class="text-sm font-medium tabular-nums">
+                                {{ formatQuantity(inCart(product)) }}
+                            </span>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                :aria-label="`${$t('pos.increase')}: ${product.name}`"
+                                @click="increaseProduct(product)"
+                            >
+                                <Plus class="size-4" />
+                            </Button>
                         </div>
-                    </button>
+                    </div>
                 </div>
                 <p
                     v-else-if="search.trim() !== ''"

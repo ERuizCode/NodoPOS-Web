@@ -306,6 +306,7 @@
     "categories.search_or_create": "Busca o crea una categoría",
     "categories.create_named": "Crear «:name»",
     "categories.no_matches": "No hay categorías que coincidan.",
+    "categories.create_new": "Crear nueva",
     "common.store_not_allowed": "No tienes acceso a esta tienda.",
     "common.cancel": "Cancelar",
     "common.confirm_password": "Confirmar contraseña",

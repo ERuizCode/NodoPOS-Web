@@ -306,6 +306,7 @@
     "categories.search_or_create": "Search or create a category",
     "categories.create_named": "Create “:name”",
     "categories.no_matches": "No matching categories.",
+    "categories.create_new": "Create new",
     "common.store_not_allowed": "You don't have access to this store.",
     "common.cancel": "Cancel",
     "common.confirm_password": "Confirm password",

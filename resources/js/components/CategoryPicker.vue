@@ -13,7 +13,7 @@ import {
     ComboboxTrigger,
     ComboboxViewport,
 } from 'reka-ui';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import InputError from '@/components/InputError.vue';
 
@@ -38,6 +38,14 @@ const selected = computed({
 });
 
 const search = ref('');
+const input = useTemplateRef<{ $el: HTMLInputElement }>('input');
+
+// "Create new": empty the field and put the cursor there to type the name.
+const startNew = async () => {
+    search.value = '';
+    await nextTick();
+    input.value?.$el.focus();
+};
 const error = ref<string>();
 const saving = ref(false);
 
@@ -118,6 +126,7 @@ const create = (event: Event) => {
             >
                 <ComboboxInput
                     :id="id"
+                    ref="input"
                     v-model="search"
                     :display-value="nameOf"
                     :placeholder="$t('categories.search_or_create')"
@@ -184,6 +193,15 @@ const create = (event: Event) => {
                 </ComboboxContent>
             </ComboboxPortal>
         </ComboboxRoot>
+        <button
+            v-if="canCreate"
+            type="button"
+            class="flex w-fit items-center gap-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:underline focus-visible:outline-none"
+            @click="startNew"
+        >
+            <Plus class="size-3.5" />
+            {{ $t('categories.create_new') }}
+        </button>
         <InputError :message="error" />
     </div>
 </template>

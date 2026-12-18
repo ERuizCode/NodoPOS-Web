@@ -233,7 +233,7 @@ function useAsDefault() {
             <template v-if="canSetDefault">
                 <Button @click="useAsDefault">
                     <Save class="size-4" />
-                    {{ $t('common.save_changes') }}
+                    {{ $t('appearance.apply_to_all') }}
                 </Button>
                 <p class="max-w-xs text-sm text-muted-foreground">
                     {{ $t('appearance.set_default_note') }}

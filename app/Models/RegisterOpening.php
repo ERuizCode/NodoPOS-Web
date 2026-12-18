@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +35,18 @@ class RegisterOpening extends Model
             'opening_float_cents' => 'integer',
             'opened_at' => 'datetime',
         ];
+    }
+
+    /** @param Builder<RegisterOpening> $query */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->where('status', 'open');
+    }
+
+    /** @param Builder<RegisterOpening> $query */
+    public function scopeOpenFor(Builder $query, User $user): void
+    {
+        $query->open()->where('user_id', $user->id);
     }
 
     /** @return BelongsTo<Store, $this> */

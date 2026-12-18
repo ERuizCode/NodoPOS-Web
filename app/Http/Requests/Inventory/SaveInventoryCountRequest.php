@@ -51,8 +51,7 @@ class SaveInventoryCountRequest extends FormRequest
             foreach ($lines as $index => $line) {
                 $counted = $line['counted'] ?? null;
 
-                if ($counted !== null && in_array($units[$line['product_id']] ?? null, ['piece', 'box'], true)
-                    && floor((float) $counted) !== (float) $counted) {
+                if ($counted !== null && Product::requiresWholeQuantity($units[$line['product_id']] ?? null, (float) $counted)) {
                     $validator->errors()->add("lines.$index.counted", __('pos.whole_quantity'));
                 }
             }

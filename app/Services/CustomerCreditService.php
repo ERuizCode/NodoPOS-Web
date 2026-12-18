@@ -53,7 +53,7 @@ class CustomerCreditService
     public function collect(User $user, Customer $customer, int $amount): CustomerCreditEntry
     {
         return DB::transaction(function () use ($user, $customer, $amount) {
-            $opening = RegisterOpening::query()->where('user_id', $user->id)->where('status', 'open')->lockForUpdate()->first();
+            $opening = RegisterOpening::query()->openFor($user)->lockForUpdate()->first();
 
             if ($opening === null || ! $user->canAccessStore($opening->store_id)) {
                 throw ValidationException::withMessages(['amount' => __('credit.no_open_session')]);

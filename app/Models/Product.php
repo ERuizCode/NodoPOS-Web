@@ -45,6 +45,14 @@ class Product extends Model
 
     public const UNITS = ['piece', 'kg', 'g', 'liter', 'meter', 'box'];
 
+    public const WHOLE_UNITS = ['piece', 'box'];
+
+    /** Pieces and boxes are counted whole; other units accept up to three decimals. */
+    public static function requiresWholeQuantity(?string $unit, float $quantity): bool
+    {
+        return in_array($unit, self::WHOLE_UNITS, true) && floor($quantity) !== $quantity;
+    }
+
     protected function casts(): array
     {
         return [

@@ -120,11 +120,14 @@ class PosController extends Controller
 
     private function openingFor(Request $request): ?RegisterOpening
     {
-        return RegisterOpening::query()
-            ->where('user_id', $request->user()?->id)
-            ->where('status', 'open')
-            ->with(['register:id,code,name', 'store:id,code,name'])
-            ->first();
+        $user = $request->user();
+
+        return $user instanceof User
+            ? RegisterOpening::query()
+                ->openFor($user)
+                ->with(['register:id,code,name', 'store:id,code,name'])
+                ->first()
+            : null;
     }
 
     /**

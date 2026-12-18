@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Pos;
 
+use App\Models\Product;
 use App\Models\Sale;
 use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -65,7 +66,7 @@ class ReturnSaleRequest extends FormRequest
             foreach ($this->input('items') as $index => $item) {
                 $quantity = (float) $item['quantity'];
 
-                if (in_array($units->get($item['sale_item_id']), ['piece', 'box'], true) && floor($quantity) !== $quantity) {
+                if (Product::requiresWholeQuantity($units->get($item['sale_item_id']), $quantity)) {
                     $validator->errors()->add("items.$index.quantity", __('pos.whole_quantity'));
                 }
             }

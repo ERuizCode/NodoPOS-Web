@@ -198,10 +198,10 @@ class InventoryController extends Controller
             return $store;
         }
 
-        $openStoreId = RegisterOpening::query()
-            ->where('user_id', $request->user()?->id)
-            ->where('status', 'open')
-            ->value('store_id');
+        $user = $request->user();
+        $openStoreId = $user instanceof User
+            ? RegisterOpening::query()->openFor($user)->value('store_id')
+            : null;
 
         return $stores->firstWhere('id', $openStoreId) ?? $stores->first();
     }

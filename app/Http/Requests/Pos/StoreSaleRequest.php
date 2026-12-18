@@ -105,7 +105,7 @@ class StoreSaleRequest extends FormRequest
 
                 $quantity = (float) $item['quantity'];
 
-                if (in_array($units->get($item['product_id']), ['piece', 'box'], true) && floor($quantity) !== $quantity) {
+                if (Product::requiresWholeQuantity($units->get($item['product_id']), $quantity)) {
                     $validator->errors()->add("items.$index.quantity", __('pos.whole_quantity'));
                 }
             }

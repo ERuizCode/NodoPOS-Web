@@ -104,9 +104,8 @@ class SaleController extends Controller
         $user = $request->user();
 
         $hasOpenSession = RegisterOpening::query()
-            ->where('user_id', $user->id)
+            ->openFor($user)
             ->where('store_id', $sale->store_id)
-            ->where('status', 'open')
             ->exists();
 
         $items = $sale->items->map(function ($item) {

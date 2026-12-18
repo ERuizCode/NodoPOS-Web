@@ -68,7 +68,7 @@ class Sale extends Model
     public function sessionStillOpen(): bool
     {
         return $this->register_opening_id === null
-            || $this->registerOpening()->where('status', 'open')->exists();
+            || $this->registerOpening()->open()->exists();
     }
 
     /** @return BelongsTo<Store, $this> */

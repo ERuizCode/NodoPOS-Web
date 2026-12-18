@@ -56,7 +56,7 @@ class DashboardController extends Controller
                     'cancelled_count' => (int) $last['cancelled_count'],
                     'cancelled_cents' => (int) $last['cancelled_cents'],
                 ],
-                'open_registers' => RegisterOpening::query()->where('status', 'open')->whereIn('store_id', $storeIds)->count(),
+                'open_registers' => RegisterOpening::query()->open()->whereIn('store_id', $storeIds)->count(),
                 'low_stock' => $lowStock,
                 'chart' => array_map(fn (array $day) => ['date' => $day['date'], 'total_cents' => (int) $day['total_cents'], 'tickets' => (int) $day['tickets']], $days),
                 'top_products' => array_map(
@@ -93,7 +93,7 @@ class DashboardController extends Controller
             return true;
         }
 
-        $own = RegisterOpening::query()->where('user_id', $user->id)->where('status', 'open')->first();
+        $own = RegisterOpening::query()->openFor($user)->first();
 
         return $own !== null && Gate::forUser($user)->allows('close', $own);
     }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Product;
+use App\Support\Dates;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -25,8 +26,8 @@ class ReportService
         $timezone = (string) config('app.display_timezone');
         $today = Carbon::now($timezone)->startOfDay();
 
-        $fromDay = $this->parseDay($from, $timezone) ?? $today->copy()->startOfMonth();
-        $toDay = $this->parseDay($to, $timezone) ?? $today;
+        $fromDay = Dates::parseDay($from, $timezone) ?? $today->copy()->startOfMonth();
+        $toDay = Dates::parseDay($to, $timezone) ?? $today;
 
         if ($toDay->lt($fromDay)) {
             [$fromDay, $toDay] = [$toDay, $fromDay];
@@ -345,21 +346,5 @@ class ReportService
         }
 
         return $totals;
-    }
-
-    private function parseDay(?string $value, string $timezone): ?Carbon
-    {
-        if ($value === null || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
-            return null;
-        }
-
-        try {
-            $parsed = Carbon::createFromFormat('!Y-m-d', $value, $timezone);
-
-            // Rejects overflowing dates such as 2026-02-30.
-            return $parsed && $parsed->format('Y-m-d') === $value ? $parsed : null;
-        } catch (\Throwable) {
-            return null;
-        }
     }
 }

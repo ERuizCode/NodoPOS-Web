@@ -33,7 +33,7 @@ class SalePolicy
         }
 
         return $user->can('reprint receipts')
-            || ($user->can('sell') && $sale->user_id === $user->id && $sale->registerOpening()->where('status', 'open')->exists());
+            || ($user->can('sell') && $sale->user_id === $user->id && $sale->registerOpening()->open()->exists());
     }
 
     public function cancel(User $user, Sale $sale): bool
@@ -46,7 +46,7 @@ class SalePolicy
     {
         return $user->canAccessStore($sale->store_id)
             && ($user->can('reprint receipts')
-                || ($saleReturn->user_id === $user->id && $saleReturn->registerOpening()->where('status', 'open')->exists()));
+                || ($saleReturn->user_id === $user->id && $saleReturn->registerOpening()->open()->exists()));
     }
 
     public function return(User $user, Sale $sale): bool

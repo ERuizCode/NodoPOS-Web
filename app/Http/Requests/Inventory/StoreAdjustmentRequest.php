@@ -64,7 +64,7 @@ class StoreAdjustmentRequest extends FormRequest
 
             $unit = Product::query()->whereKey($this->input('product_id'))->value('unit');
 
-            if (in_array($unit, ['piece', 'box'], true) && floor($quantity) !== $quantity) {
+            if (Product::requiresWholeQuantity($unit, $quantity)) {
                 $validator->errors()->add('quantity', __('pos.whole_quantity'));
             }
 

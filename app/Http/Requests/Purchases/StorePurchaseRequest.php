@@ -91,7 +91,7 @@ class StorePurchaseRequest extends FormRequest
                     $validator->errors()->add("items.$index.product_id", __('products.not_stockable'));
                 }
 
-                if (in_array($units->get($item['product_id']), ['piece', 'box'], true) && floor($quantity) !== $quantity) {
+                if (Product::requiresWholeQuantity($units->get($item['product_id']), $quantity)) {
                     $validator->errors()->add("items.$index.quantity", __('pos.whole_quantity'));
                 }
             }

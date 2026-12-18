@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Support\Dates;
 use App\Support\Like;
 use Illuminate\Support\Carbon;
 
@@ -21,14 +22,6 @@ trait FiltersQueries
 
     private function parseDate(mixed $value, string $timezone): ?Carbon
     {
-        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
-            return null;
-        }
-
-        try {
-            return Carbon::createFromFormat('!Y-m-d', $value, $timezone) ?: null;
-        } catch (\Throwable) {
-            return null;
-        }
+        return Dates::parseDay($value, $timezone);
     }
 }

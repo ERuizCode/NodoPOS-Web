@@ -29,11 +29,11 @@ class RegisterService
                 throw ValidationException::withMessages(['register_id' => __('register_sessions.register_has_device')]);
             }
 
-            if (RegisterOpening::query()->where('register_id', $register->id)->where('status', 'open')->exists()) {
+            if (RegisterOpening::query()->where('register_id', $register->id)->open()->exists()) {
                 throw ValidationException::withMessages(['register_id' => __('register_sessions.already_open')]);
             }
 
-            if (RegisterOpening::query()->where('user_id', $user->id)->where('status', 'open')->exists()) {
+            if (RegisterOpening::query()->openFor($user)->exists()) {
                 throw ValidationException::withMessages(['register_id' => __('register_sessions.user_has_open')]);
             }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Inventory;
 
+use App\Models\Product;
 use App\Models\StockTransfer;
 use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -67,7 +68,7 @@ class ReceiveStockTransferRequest extends FormRequest
                     $validator->errors()->add("items.$index.received", __('transfers.too_many'));
                 }
 
-                if (in_array($item->product->unit, ['piece', 'box'], true) && floor($quantity) !== $quantity) {
+                if (Product::requiresWholeQuantity($item->product->unit, $quantity)) {
                     $validator->errors()->add("items.$index.received", __('pos.whole_quantity'));
                 }
             }

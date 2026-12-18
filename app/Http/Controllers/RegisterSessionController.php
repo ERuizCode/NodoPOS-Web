@@ -27,7 +27,7 @@ class RegisterSessionController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $own = RegisterOpening::query()->where('user_id', $user->id)->where('status', 'open')->first();
+        $own = RegisterOpening::query()->openFor($user)->first();
         $openSessions = $this->closableSessions($user);
 
         if ($own !== null) {
@@ -46,7 +46,7 @@ class RegisterSessionController extends Controller
                 ->whereHas('store', fn ($query) => $query
                     ->where('active', true)
                     ->whereIn('id', $user->accessibleStores()->select('stores.id')))
-                ->whereDoesntHave('openings', fn ($query) => $query->where('status', 'open'))
+                ->whereDoesntHave('openings', fn ($query) => $query->open())
                 ->whereDoesntHave('device', fn ($query) => $query->whereNull('revoked_at'))
                 ->with('store:id,code,name')
                 ->get()
@@ -129,7 +129,7 @@ class RegisterSessionController extends Controller
     private function closableSessions(User $user): Collection
     {
         return RegisterOpening::query()
-            ->where('status', 'open')
+            ->open()
             ->whereIn('store_id', $user->accessibleStores()->select('stores.id'))
             ->with(['register:id,code,name', 'store:id,code,name', 'user:id,name'])
             ->orderBy('opened_at')

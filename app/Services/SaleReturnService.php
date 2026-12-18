@@ -30,9 +30,8 @@ class SaleReturnService
 
             // The return is booked in the user's current session at the sale's store, not the sale's session.
             $opening = RegisterOpening::query()
-                ->where('user_id', $user->id)
+                ->openFor($user)
                 ->where('store_id', $sale->store_id)
-                ->where('status', 'open')
                 ->lockForUpdate()
                 ->first();
 

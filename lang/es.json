@@ -356,6 +356,7 @@
     "settings.description": "Administra tu perfil y la configuración de tu cuenta",
     "settings.nav.profile": "Perfil",
     "settings.nav.security": "Seguridad",
+    "settings.nav.appearance": "Apariencia",
     "settings.appearance.dark": "Oscuro",
     "settings.appearance.light": "Claro",
     "settings.appearance.system": "Sistema",

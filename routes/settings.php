@@ -10,6 +10,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -24,6 +26,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('settings/pin', [SecurityController::class, 'updatePin'])
         ->middleware('throttle:6,1')
         ->name('pin.update');
-
-    Route::redirect('settings/appearance', '/settings/profile')->name('appearance.edit');
 });

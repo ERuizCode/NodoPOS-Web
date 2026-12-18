@@ -4,6 +4,7 @@ namespace Tests\Feature\Settings;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ProfileUpdateTest extends TestCase
@@ -21,11 +22,12 @@ class ProfileUpdateTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_the_old_appearance_page_opens_the_profile()
+    public function test_appearance_page_is_displayed()
     {
         $this->actingAs(User::factory()->create())
-            ->get('/settings/appearance')
-            ->assertRedirect('/settings/profile');
+            ->get(route('appearance.edit'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('settings/Appearance'));
     }
 
     public function test_profile_information_can_be_updated()

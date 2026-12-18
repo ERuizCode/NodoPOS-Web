@@ -17,7 +17,7 @@ class SettingsController extends Controller
     {
         Gate::authorize('update', Setting::class);
 
-        return Inertia::render('admin/settings/Edit', [
+        return Inertia::render('settings/Business', [
             'settings' => ['default_tax_rate' => Setting::defaultTaxPercent()] + Setting::values(),
             'locales' => SetLocale::locales(),
         ]);

@@ -4,9 +4,7 @@ import {
     ArrowLeftRight,
     BarChart3,
     Boxes,
-    Building2,
     ClipboardCheck,
-    Info,
     LayoutGrid,
     Package,
     PackagePlus,
@@ -27,7 +25,6 @@ import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryCon
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
-import SettingsController from '@/actions/App/Http/Controllers/Admin/SettingsController';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
@@ -54,6 +51,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { about, dashboard } from '@/routes';
+import { edit as editSettings } from '@/routes/profile';
 import type { NavGroup, NavItem } from '@/types';
 
 const mainNavGroups: NavGroup[] = [
@@ -186,18 +184,6 @@ const mainNavGroups: NavGroup[] = [
             },
         ],
     },
-    {
-        title: 'nav.group_settings',
-        icon: Settings,
-        items: [
-            {
-                title: 'nav.business',
-                href: SettingsController.edit(),
-                icon: Building2,
-                permission: 'manage settings',
-            },
-        ],
-    },
 ];
 
 const page = usePage();
@@ -231,9 +217,9 @@ const visibleGroups = computed(() =>
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'nav.about',
-        href: about(),
-        icon: Info,
+        title: 'nav.settings',
+        href: editSettings(),
+        icon: Settings,
     },
 ];
 </script>

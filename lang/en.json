@@ -578,7 +578,6 @@
     "pin.clear": "Clear the PIN",
     "users.cannot_assign_higher_role": "You cannot assign a role with more permissions than your own.",
     "nav.roles": "Roles",
-    "nav.group_settings": "Settings",
     "nav.business": "Business",
     "roles.title": "Roles",
     "roles.new": "New role",

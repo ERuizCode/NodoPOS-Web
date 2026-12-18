@@ -44,15 +44,18 @@ defineOptions({
 <template>
     <Head :title="$t('business.title')" />
 
-    <div class="flex h-full flex-1 flex-col gap-4 p-4">
+    <h1 class="sr-only">{{ $t('business.title') }}</h1>
+
+    <div class="flex flex-col space-y-6">
         <Heading
+            variant="small"
             :title="$t('business.title')"
             :description="$t('business.receipt_help')"
         />
 
         <Form
             v-bind="SettingsController.update.form()"
-            class="max-w-xl space-y-6"
+            class="space-y-6"
             v-slot="{ errors, processing }"
             :options="{ preserveScroll: true }"
         >

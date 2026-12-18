@@ -39,7 +39,7 @@ class SettingsTest extends TestCase
             ->get(route('admin.settings.edit'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/settings/Edit')
+                ->component('settings/Business')
                 ->where('settings.default_tax_rate', '16.00')
                 ->where('settings.default_locale', 'es')
                 ->where('settings.business_name', null));

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { ImageOff, Minus, Plus } from '@lucide/vue';
+import { ImageOff, Minus, Plus, X } from '@lucide/vue';
+import {
+    HoverCardContent,
+    HoverCardPortal,
+    HoverCardRoot,
+    HoverCardTrigger,
+} from 'reka-ui';
 import { useEventListener, useStorage } from '@vueuse/core';
 import { trans } from 'laravel-vue-i18n';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
@@ -20,15 +26,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -500,20 +497,47 @@ const confirmSale = () => {
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
                 <Heading :title="$t('pos.title')" />
-                <!-- Parked sales sit by the title so they take no room in the cart column. -->
-                <DropdownMenu v-if="parked.length > 0">
-                    <DropdownMenuTrigger as-child>
-                        <Button type="button" variant="outline" size="sm">
-                            {{ $t('pos.parked') }} ({{ parked.length }})
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" class="w-64">
-                        <DropdownMenuGroup
-                            v-for="(sale, index) in parked"
-                            :key="sale.id"
+                <!-- Parked sales sit by the title: a click resumes; hovering shows the details and the actions. -->
+                <HoverCardRoot
+                    v-for="(sale, index) in parked"
+                    :key="sale.id"
+                    :open-delay="200"
+                >
+                    <span class="inline-flex items-center">
+                        <HoverCardTrigger as-child>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                :aria-label="`${$t('pos.resume')}: ${format(parkedTotal(sale))}`"
+                                @click="resume(sale)"
+                            >
+                                {{
+                                    $t('pos.parked_number', {
+                                        n: String(index + 1),
+                                    })
+                                }}
+                            </Button>
+                        </HoverCardTrigger>
+                        <!-- Touch screens have no hover: discard stays reachable here. -->
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            class="md:hidden"
+                            :aria-label="`${$t('pos.discard')}: ${format(parkedTotal(sale))}`"
+                            @click="discardParked(sale)"
                         >
-                            <DropdownMenuSeparator v-if="index > 0" />
-                            <DropdownMenuLabel class="font-normal">
+                            <X class="size-4" />
+                        </Button>
+                    </span>
+                    <HoverCardPortal>
+                        <HoverCardContent
+                            align="start"
+                            :side-offset="4"
+                            class="z-50 w-60 space-y-2 rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md"
+                        >
+                            <p>
                                 <span class="font-medium">{{
                                     format(parkedTotal(sale))
                                 }}</span>
@@ -528,16 +552,27 @@ const confirmSale = () => {
                                         { hour: '2-digit', minute: '2-digit' },
                                     )
                                 }}
-                            </DropdownMenuLabel>
-                            <DropdownMenuItem @select="resume(sale)">
-                                {{ $t('pos.resume') }}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem @select="discardParked(sale)">
-                                {{ $t('pos.discard') }}
-                            </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                            </p>
+                            <div class="flex gap-2">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    @click="resume(sale)"
+                                >
+                                    {{ $t('pos.resume') }}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    @click="discardParked(sale)"
+                                >
+                                    {{ $t('pos.discard') }}
+                                </Button>
+                            </div>
+                        </HoverCardContent>
+                    </HoverCardPortal>
+                </HoverCardRoot>
             </div>
             <p class="text-sm text-muted-foreground">
                 {{ session.store }} · {{ session.register }}

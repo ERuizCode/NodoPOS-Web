@@ -47,7 +47,6 @@ import {
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
-    SidebarTrigger,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { about, dashboard } from '@/routes';
@@ -226,19 +225,13 @@ const footerNavItems: NavItem[] = [
 <template>
     <Sidebar collapsible="icon" variant="inset">
         <SidebarHeader>
-            <SidebarMenu
-                class="flex-row items-center group-data-[collapsible=icon]:flex-col"
-            >
-                <SidebarMenuItem class="min-w-0 flex-1">
+            <SidebarMenu>
+                <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
                         <Link :href="dashboard()">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>
-                </SidebarMenuItem>
-                <!-- Desktop collapse toggle; phones open the menu from the top strip. -->
-                <SidebarMenuItem class="hidden md:block">
-                    <SidebarTrigger />
                 </SidebarMenuItem>
             </SidebarMenu>
         </SidebarHeader>

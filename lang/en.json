@@ -898,6 +898,7 @@
     "transfers.stock_at_origin": "Stock at origin",
     "transfers.receive_help": "Enter what arrived. Anything missing stays recorded as a difference.",
     "pos.park": "Park sale",
+    "pos.parked_number": "Parked :n",
     "pos.parked": "Parked sales",
     "pos.resume": "Resume",
     "pos.discard": "Discard",

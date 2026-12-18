@@ -37,6 +37,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { confirmDelete } from '@/lib/confirm';
 import type {
     DeviceRow,
     PairableRegister,
@@ -206,39 +207,28 @@ watch(codeOpen, (open) => {
 
 onUnmounted(stopCountdown);
 
-// Revoke dialog (one for the whole list).
-const revoking = ref<DeviceRow | null>(null);
-const revokeOpen = computed({
-    get: () => revoking.value !== null,
-    set: (value: boolean) => {
-        if (!value) {
-            revoking.value = null;
-        }
-    },
-});
-
-const revoke = () => {
-    if (!revoking.value) {
-        return;
+// Revoking ends the desktop register's access, so it asks first.
+const revoke = async (device: DeviceRow) => {
+    if (
+        await confirmDelete(
+            trans('devices.revoke'),
+            trans('devices.confirm_revoke', { name: device.name }),
+            trans('devices.revoke'),
+        )
+    ) {
+        router.post(
+            DeviceController.revoke.url(device.id),
+            {},
+            {
+                preserveScroll: true,
+                onError: (errors) =>
+                    toast.error(
+                        Object.values(errors)[0] ??
+                            trans('common.something_went_wrong'),
+                    ),
+            },
+        );
     }
-
-    router.post(
-        DeviceController.revoke.url(revoking.value.id),
-        {},
-        {
-            preserveScroll: true,
-            onSuccess: () => {
-                revoking.value = null;
-            },
-            onError: (errors) => {
-                toast.error(
-                    Object.values(errors)[0] ??
-                        trans('common.something_went_wrong'),
-                );
-                revoking.value = null;
-            },
-        },
-    );
 };
 </script>
 
@@ -338,7 +328,7 @@ const revoke = () => {
                         v-if="!device.revoked"
                         variant="destructive"
                         size="sm"
-                        @click="revoking = device"
+                        @click="revoke(device)"
                     >
                         {{ $t('devices.revoke') }}
                     </Button>
@@ -399,7 +389,7 @@ const revoke = () => {
                                 v-if="!device.revoked"
                                 variant="destructive"
                                 size="sm"
-                                @click="revoking = device"
+                                @click="revoke(device)"
                             >
                                 {{ $t('devices.revoke') }}
                             </Button>
@@ -568,31 +558,6 @@ const revoke = () => {
                         $t('common.close')
                     }}</Button>
                 </DialogClose>
-            </DialogFooter>
-        </DialogContent>
-    </Dialog>
-
-    <Dialog v-model:open="revokeOpen">
-        <DialogContent>
-            <DialogHeader>
-                <DialogTitle>{{ $t('devices.revoke') }}</DialogTitle>
-                <DialogDescription>
-                    {{
-                        $t('devices.confirm_revoke', {
-                            name: revoking?.name ?? '',
-                        })
-                    }}
-                </DialogDescription>
-            </DialogHeader>
-            <DialogFooter class="gap-2">
-                <DialogClose as-child>
-                    <Button variant="secondary">{{
-                        $t('common.cancel')
-                    }}</Button>
-                </DialogClose>
-                <Button variant="destructive" @click="revoke">
-                    {{ $t('devices.revoke') }}
-                </Button>
             </DialogFooter>
         </DialogContent>
     </Dialog>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { Check, ChevronsUpDown, Plus } from '@lucide/vue';
-import { trans } from 'laravel-vue-i18n';
 import {
     ComboboxAnchor,
     ComboboxContent,
@@ -49,11 +48,9 @@ const startNew = async () => {
 const error = ref<string>();
 const saving = ref(false);
 
+// No category leaves the field empty so the placeholder shows.
 const nameOf = (value: string) =>
-    value === NONE
-        ? trans('products.no_category')
-        : (props.categories.find((category) => category.id === value)?.name ??
-          '');
+    props.categories.find((category) => category.id === value)?.name ?? '';
 
 // Accents and case do not count: "lacteos" finds "Lácteos".
 const normalize = (value: string) =>

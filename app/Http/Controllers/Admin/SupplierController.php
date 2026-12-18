@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SupplierRequest;
 use App\Models\Supplier;
@@ -13,6 +14,8 @@ use Inertia\Response;
 
 class SupplierController extends Controller
 {
+    use FiltersQueries;
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Supplier::class);
@@ -22,10 +25,10 @@ class SupplierController extends Controller
         $suppliers = Supplier::query()
             ->select(['id', 'name', 'contact_name', 'email', 'phone'])
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('tax_id', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%")))
+                ->whereRaw("name like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("tax_id like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("email like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("phone like ? escape '!'", [$this->like($search)])))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();

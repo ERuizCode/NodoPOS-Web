@@ -24,7 +24,7 @@ class RolePolicy
 
     public function delete(User $user, Role $role): bool
     {
-        return $user->can('manage roles') && $role->name !== User::ADMIN_ROLE && ! $this->isAboveOrOwn($user, $role);
+        return $user->can('manage roles') && $role->name !== User::ADMIN_ROLE && ! $role->isBase() && ! $this->isAboveOrOwn($user, $role);
     }
 
     /**

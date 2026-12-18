@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CustomerRequest;
 use App\Models\Customer;
@@ -16,6 +17,8 @@ use Inertia\Response;
 
 class CustomerController extends Controller
 {
+    use FiltersQueries;
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Customer::class);
@@ -26,10 +29,10 @@ class CustomerController extends Controller
             ->select(['id', 'name', 'tax_id', 'email', 'phone', 'credit_limit_cents'])
             ->withSum('creditEntries as credit_balance_cents', 'amount_cents')
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('tax_id', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%")))
+                ->whereRaw("name like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("tax_id like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("email like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("phone like ? escape '!'", [$this->like($search)])))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()

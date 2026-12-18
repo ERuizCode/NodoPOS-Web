@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
@@ -13,6 +14,8 @@ use Inertia\Response;
 
 class CategoryController extends Controller
 {
+    use FiltersQueries;
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Category::class);
@@ -22,7 +25,7 @@ class CategoryController extends Controller
         $categories = Category::query()
             ->select(['id', 'name', 'description'])
             ->withCount('products')
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->whereRaw("name like ? escape '!'", [$this->like($search)]))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();

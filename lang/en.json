@@ -832,6 +832,7 @@
     "products.no_variants": "No variants.",
     "products.has_variants": "This product has variants; it cannot be a variant of another one.",
     "products.delete_has_variants": "A product with variants cannot be deleted.",
+    "products.delete_used_in_kit": "You can't delete a product that is part of a kit.",
     "products.price_tiers": "Wholesale prices",
     "products.add_tier": "Add tier",
     "products.remove_tier": "Remove tier",

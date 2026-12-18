@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
 use App\Http\Requests\Admin\UserRequest;
@@ -17,6 +18,8 @@ use Inertia\Response;
 
 class UserController extends Controller
 {
+    use FiltersQueries;
+
     private const BASE_ROLES = [User::ADMIN_ROLE, 'cashier', 'warehouse'];
 
     public function index(Request $request): Response
@@ -30,8 +33,8 @@ class UserController extends Controller
             ->select(['id', 'name', 'email', 'active'])
             ->with(['roles:id,name', 'stores:id,code'])
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")))
+                ->whereRaw("name like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("email like ? escape '!'", [$this->like($search)])))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()

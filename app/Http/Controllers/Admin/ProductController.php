@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Exports\ProductsExport;
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Imports\ProductsImport;
@@ -23,6 +24,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
 {
+    use FiltersQueries;
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Product::class);
@@ -33,9 +36,9 @@ class ProductController extends Controller
             ->select(['id', 'category_id', 'parent_id', 'barcode', 'sku', 'name', 'price_cents', 'unit', 'active', 'image_path'])
             ->with(['category' => fn ($query) => $query->withTrashed()->select(['id', 'name']), 'parent' => fn ($query) => $query->withTrashed()->select(['id', 'name'])])
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('barcode', 'like', "%{$search}%")
-                ->orWhere('sku', 'like', "%{$search}%")))
+                ->whereRaw("name like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("barcode like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("sku like ? escape '!'", [$this->like($search)])))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()
@@ -156,6 +159,12 @@ class ProductController extends Controller
 
         if ($product->variants()->exists()) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('products.delete_has_variants')]);
+
+            return back();
+        }
+
+        if (Product::query()->whereHas('kitItems', fn ($query) => $query->where('component_id', $product->id))->exists()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('products.delete_used_in_kit')]);
 
             return back();
         }

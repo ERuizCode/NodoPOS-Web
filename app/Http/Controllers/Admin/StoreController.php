@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
 use App\Http\Requests\Admin\StoreRequest;
@@ -14,6 +15,8 @@ use Inertia\Response;
 
 class StoreController extends Controller
 {
+    use FiltersQueries;
+
     public function index(Request $request): Response|RedirectResponse
     {
         // The menu's Stores entry also opens its Registers and Devices tabs.
@@ -35,8 +38,8 @@ class StoreController extends Controller
             ->select(['id', 'code', 'name', 'phone', 'active'])
             ->withCount('registers')
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->where('code', 'like', "%{$search}%")
-                ->orWhere('name', 'like', "%{$search}%")))
+                ->whereRaw("code like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("name like ? escape '!'", [$this->like($search)])))
             ->orderBy('code')
             ->paginate(15)
             ->withQueryString();

@@ -177,6 +177,26 @@ class RoleTest extends TestCase
         $this->assertDatabaseHas('roles', ['id' => $role->id]);
     }
 
+    public function test_base_roles_cannot_be_deleted(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $manager = $this->manager();
+        $cashier = Role::where('name', 'cashier')->firstOrFail();
+
+        foreach ([$admin, $manager] as $actor) {
+            $this->actingAs($actor)
+                ->delete(route('admin.roles.destroy', $cashier))
+                ->assertForbidden();
+
+            $this->actingAs($actor)
+                ->get(route('admin.roles.index'))
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('roles.data', fn ($roles) => collect($roles)->firstWhere('name', 'cashier')['can_delete'] === false));
+        }
+
+        $this->assertDatabaseHas('roles', ['id' => $cashier->id, 'name' => 'cashier']);
+    }
+
     public function test_nobody_can_touch_the_admin_role(): void
     {
         $admin = $this->userWithRole('admin');

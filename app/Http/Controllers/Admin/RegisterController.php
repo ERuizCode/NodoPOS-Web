@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RegisterRequest;
 use App\Models\Register;
@@ -14,6 +15,8 @@ use Inertia\Response;
 
 class RegisterController extends Controller
 {
+    use FiltersQueries;
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Register::class);
@@ -24,8 +27,8 @@ class RegisterController extends Controller
             ->select(['id', 'store_id', 'code', 'name', 'active'])
             ->with(['store' => fn ($query) => $query->withTrashed()->select(['id', 'code', 'name'])])
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->where('code', 'like', "%{$search}%")
-                ->orWhere('name', 'like', "%{$search}%")))
+                ->whereRaw("code like ? escape '!'", [$this->like($search)])
+                ->orWhereRaw("name like ? escape '!'", [$this->like($search)])))
             ->orderBy('code')
             ->paginate(15)
             ->withQueryString()

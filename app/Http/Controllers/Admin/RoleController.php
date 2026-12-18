@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoleRequest;
 use App\Models\Permission;
@@ -18,6 +19,8 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RoleController extends Controller
 {
+    use FiltersQueries;
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Role::class);
@@ -28,8 +31,9 @@ class RoleController extends Controller
 
         $roles = Role::query()
             ->select(['id', 'name'])
+            ->with('permissions:id,name')
             ->withCount(['users', 'permissions'])
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->whereRaw("name like ? escape '!'", [$this->like($search)]))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()
@@ -37,11 +41,11 @@ class RoleController extends Controller
                 'id' => $role->id,
                 'name' => $role->name,
                 'label' => $this->label($role->name),
-                'is_base' => $this->isBase($role->name),
+                'is_base' => $role->isBase(),
                 'users_count' => $role->users_count,
                 'permissions_count' => $role->name === User::ADMIN_ROLE ? $allPermissions : $role->permissions_count,
                 'can_edit' => $role->name !== User::ADMIN_ROLE && $actor->can('update', $role),
-                'can_delete' => $role->name !== User::ADMIN_ROLE && $actor->can('delete', $role),
+                'can_delete' => $role->name !== User::ADMIN_ROLE && ! $role->isBase() && $actor->can('delete', $role),
             ]);
 
         return Inertia::render('admin/roles/Index', [
@@ -85,7 +89,7 @@ class RoleController extends Controller
         $data = $request->validated();
 
         DB::transaction(function () use ($data, $role) {
-            if (! $this->isBase($role->name)) {
+            if (! $role->isBase()) {
                 $role->update(['name' => $data['name']]);
             }
 
@@ -99,7 +103,8 @@ class RoleController extends Controller
 
     public function destroy(Role $role): RedirectResponse
     {
-        abort_if($role->name === User::ADMIN_ROLE, 403);
+        // Gate::before lets admins bypass the policy, so base roles are blocked explicitly.
+        abort_if($role->isBase(), 403);
         Gate::authorize('delete', $role);
 
         if ($role->users()->exists()) {
@@ -126,7 +131,7 @@ class RoleController extends Controller
                 'id' => $role->id,
                 'name' => $role->name,
                 'label' => $this->label($role->name),
-                'is_base' => $this->isBase($role->name),
+                'is_base' => $role->isBase(),
                 'permissions' => $role->permissions()->pluck('name')->all(),
             ] : null,
             'modules' => collect(RolesAndPermissionsSeeder::MODULES)

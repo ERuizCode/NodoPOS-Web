@@ -832,6 +832,7 @@
     "products.no_variants": "Sin variantes.",
     "products.has_variants": "Este producto tiene variantes; no puede ser variante de otro.",
     "products.delete_has_variants": "No se puede eliminar un producto que tiene variantes.",
+    "products.delete_used_in_kit": "No puedes eliminar un producto que forma parte de un kit.",
     "products.price_tiers": "Precios de mayoreo",
     "products.add_tier": "Agregar escalón",
     "products.remove_tier": "Quitar escalón",

@@ -130,6 +130,27 @@ class ProductKitTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('products.data', fn ($rows) => collect($rows)->pluck('name')->doesntContain('Breakfast')));
     }
 
+    public function test_a_component_of_a_kit_cannot_be_deleted_until_the_kit_is(): void
+    {
+        $response = $this->actingAs($this->admin)
+            ->from(route('admin.products.index'))
+            ->delete(route('admin.products.destroy', $this->coffee))
+            ->assertRedirect(route('admin.products.index'));
+
+        $this->assertSame(__('products.delete_used_in_kit'), $response->baseResponse->getSession()->get('inertia.flash_data')['toast']['message'] ?? null);
+        $this->assertNotSoftDeleted($this->coffee);
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.products.destroy', $this->kit))
+            ->assertRedirect(route('admin.products.index'));
+        $this->assertSoftDeleted($this->kit);
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.products.destroy', $this->coffee))
+            ->assertRedirect(route('admin.products.index'));
+        $this->assertSoftDeleted($this->coffee);
+    }
+
     public function test_kits_are_one_level(): void
     {
         $data = ['unit' => 'piece', 'price' => '10', 'tax_rate' => '16', 'active' => true, 'kit_items_sent' => '1'];

@@ -84,6 +84,29 @@ class CategoryTest extends TestCase
             );
     }
 
+    public function test_search_treats_like_wildcards_literally(): void
+    {
+        $warehouse = $this->userWithRole('warehouse');
+        Category::factory()->create(['name' => 'A B']);
+        Category::factory()->create(['name' => 'A_B']);
+        Category::factory()->create(['name' => '50 items']);
+        Category::factory()->create(['name' => 'Discount 50%']);
+
+        $this->actingAs($warehouse)
+            ->get(route('admin.categories.index', ['search' => 'A_B']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('categories.data', 1)
+                ->where('categories.data.0.name', 'A_B')
+            );
+
+        $this->actingAs($warehouse)
+            ->get(route('admin.categories.index', ['search' => '50%']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('categories.data', 1)
+                ->where('categories.data.0.name', 'Discount 50%')
+            );
+    }
+
     public function test_warehouse_can_create_a_category(): void
     {
         $warehouse = $this->userWithRole('warehouse');

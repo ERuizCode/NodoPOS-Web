@@ -129,9 +129,30 @@ class CategoryTest extends TestCase
         $this->actingAs($warehouse)
             ->from(route('admin.products.create'))
             ->post(route('admin.categories.store'), ['name' => 'Snacks', 'inline' => true])
-            ->assertRedirect(route('admin.products.create'));
+            ->assertRedirect(route('admin.products.create'))
+            ->assertInertiaFlash('created_category.name', 'Snacks');
 
         $this->assertDatabaseHas('categories', ['name' => 'Snacks']);
+    }
+
+    public function test_category_created_from_a_purchase_goes_back_to_the_purchase(): void
+    {
+        $warehouse = $this->userWithRole('warehouse');
+
+        $this->actingAs($warehouse)
+            ->from(route('purchases.create'))
+            ->post(route('admin.categories.store'), ['name' => 'Panadería', 'inline' => true])
+            ->assertRedirect(route('purchases.create'))
+            ->assertInertiaFlash('created_category.name', 'Panadería');
+    }
+
+    public function test_inline_category_needs_the_manage_products_permission(): void
+    {
+        $this->actingAs($this->userWithRole('cashier'))
+            ->post(route('admin.categories.store'), ['name' => 'Sin permiso', 'inline' => true])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('categories', ['name' => 'Sin permiso']);
     }
 
     public function test_name_is_required_and_unique(): void

@@ -2,6 +2,7 @@
 import { router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
+import CategoryPicker from '@/components/CategoryPicker.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,12 +36,9 @@ const emit = defineEmits<{ created: [product: PurchaseProduct] }>();
 
 const open = defineModel<boolean>('open', { required: true });
 
-// Reka's Select does not accept empty values, so "none" stands for no category.
-const NONE = 'none';
-
 const name = ref('');
 const barcode = ref('');
-const categoryId = ref(NONE);
+const categoryId = ref('');
 const unit = ref('piece');
 const price = ref('');
 const taxRate = ref('16');
@@ -59,17 +57,13 @@ watch(open, (value) => {
 
     name.value = isCode ? '' : typed;
     barcode.value = isCode ? typed : '';
-    categoryId.value = NONE;
+    categoryId.value = '';
     unit.value = 'piece';
     price.value = '';
     taxRate.value = '16';
     image.value = null;
     errors.value = {};
 });
-
-const categoryLabel = () =>
-    props.categories.find((category) => category.id === categoryId.value)
-        ?.name ?? '';
 
 const onImage = (event: Event) => {
     image.value = (event.target as HTMLInputElement).files?.[0] ?? null;
@@ -81,7 +75,7 @@ const submit = () => {
         {
             name: name.value,
             barcode: barcode.value,
-            category_id: categoryId.value === NONE ? '' : categoryId.value,
+            category_id: categoryId.value,
             unit: unit.value,
             price: price.value,
             tax_rate: taxRate.value,
@@ -148,27 +142,12 @@ const submit = () => {
                         <Label for="quick-category">{{
                             $t('products.category')
                         }}</Label>
-                        <Select v-model="categoryId">
-                            <SelectTrigger id="quick-category" class="w-full">
-                                <SelectValue>{{
-                                    categoryId === NONE
-                                        ? $t('products.no_category')
-                                        : categoryLabel()
-                                }}</SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem :value="NONE">{{
-                                    $t('products.no_category')
-                                }}</SelectItem>
-                                <SelectItem
-                                    v-for="category in categories"
-                                    :key="category.id"
-                                    :value="category.id"
-                                >
-                                    {{ category.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <CategoryPicker
+                            id="quick-category"
+                            v-model="categoryId"
+                            :categories="categories"
+                            can-create
+                        />
                         <InputError :message="errors.category_id" />
                     </div>
                     <div class="grid gap-2">

@@ -45,12 +45,18 @@ class CategoryController extends Controller
 
     public function store(CategoryRequest $request): RedirectResponse
     {
-        Category::create($request->validated());
+        $category = Category::create($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('categories.created')]);
 
-        // Created from the product form: go back there so the new category can be picked.
-        return $request->boolean('inline') ? back() : to_route('admin.categories.index');
+        if (! $request->boolean('inline')) {
+            return to_route('admin.categories.index');
+        }
+
+        // Created from a category picker: go back there with the new one so it can be selected.
+        Inertia::flash('created_category', $category->only(['id', 'name']));
+
+        return back();
     }
 
     public function edit(Category $category): Response

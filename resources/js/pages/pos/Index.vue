@@ -36,7 +36,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useFormatCents } from '@/lib/money';
-import { formatQuantity, isWholeUnit, stepFor } from '@/lib/quantity';
+import { formatQuantity, stepFor } from '@/lib/quantity';
 import { lineTotals, saleTotals, toCents, unitPrice } from '@/lib/sale';
 import type { SaleDiscount } from '@/lib/sale';
 import type {
@@ -268,9 +268,8 @@ const decreaseProduct = (product: PosProduct) => {
     }
 
     const item = cart.value[index];
-    const step = isWholeUnit(item.product.unit) ? 1 : 0.1;
 
-    if (Number(item.quantity) <= step) {
+    if (Number(item.quantity) <= 1) {
         removeItem(index);
     } else {
         stepQuantity(item, -1);
@@ -278,11 +277,10 @@ const decreaseProduct = (product: PosProduct) => {
 };
 
 // Whole units step by 1; bulk products by 0.1 (the field still takes any amount).
+// Buttons always step by 1, bulk units too; decimals are typed in the quantity field.
 const stepQuantity = (item: CartItem, direction: 1 | -1) => {
-    const step = isWholeUnit(item.product.unit) ? 1 : 0.1;
-    const next =
-        Math.round((Number(item.quantity) + direction * step) * 1000) / 1000;
-    item.quantity = String(Math.max(step, next));
+    const next = Math.round((Number(item.quantity) + direction) * 1000) / 1000;
+    item.quantity = String(Math.max(1, next));
 };
 
 // A line's discount stays folded until asked for, used or rejected.

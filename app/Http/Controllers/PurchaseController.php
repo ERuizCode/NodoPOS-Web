@@ -3,17 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FiltersQueries;
+use App\Http\Requests\Admin\ProductRequest;
 use App\Http\Requests\Purchases\CancelPurchaseRequest;
 use App\Http\Requests\Purchases\StorePurchaseRequest;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use App\Models\Store;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\ProductService;
 use App\Services\PurchaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -90,13 +94,37 @@ class PurchaseController extends Controller
         $user = $request->user();
 
         $search = trim((string) $request->query('search'));
+        $canCreateProducts = Gate::allows('create', Product::class);
 
         return Inertia::render('purchases/Create', [
             'stores' => $user->accessibleStores()->where('active', true)->orderBy('name')->get(['id', 'code', 'name'])
                 ->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label])->all(),
             'suppliers' => Supplier::query()->orderBy('name')->get(['id', 'name']),
             'results' => $this->searchProducts($search),
+            // Only those who may create products get the quick "new product" form.
+            'categories' => $canCreateProducts ? Category::query()->orderBy('name')->get(['id', 'name']) : null,
+            'units' => Product::UNITS,
         ]);
+    }
+
+    /**
+     * Creates a product without leaving the purchase; the page adds it to the lines from the flash.
+     */
+    public function storeProduct(ProductRequest $request, ProductService $products): RedirectResponse
+    {
+        $image = $request->file('image');
+
+        $product = $products->save(
+            new Product,
+            $request->productAttributes(),
+            null,
+            $image instanceof UploadedFile ? $image : null,
+        );
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('products.created')]);
+        Inertia::flash('purchase_product', $this->productRow($product));
+
+        return back();
     }
 
     public function store(StorePurchaseRequest $request): RedirectResponse
@@ -204,16 +232,26 @@ class PurchaseController extends Controller
             ->orderBy('name')
             ->limit($search === '' ? 24 : 20)
             ->get()
-            ->map(fn (Product $product) => [
-                'id' => $product->id,
-                'name' => $product->name,
-                'barcode' => $product->barcode,
-                'sku' => $product->sku,
-                'unit' => $product->unit,
-                'tax_rate' => $product->tax_rate,
-                'last_cost_cents' => $product->getAttribute('last_cost_cents') === null ? null : (int) $product->getAttribute('last_cost_cents'),
-                'image_url' => $product->imageUrl(),
-            ])
+            ->map(fn (Product $product) => $this->productRow($product))
             ->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function productRow(Product $product): array
+    {
+        $lastCost = $product->getAttribute('last_cost_cents');
+
+        return [
+            'id' => $product->id,
+            'name' => $product->name,
+            'barcode' => $product->barcode,
+            'sku' => $product->sku,
+            'unit' => $product->unit,
+            'tax_rate' => $product->tax_rate,
+            'last_cost_cents' => $lastCost === null ? null : (int) $lastCost,
+            'image_url' => $product->imageUrl(),
+        ];
     }
 }

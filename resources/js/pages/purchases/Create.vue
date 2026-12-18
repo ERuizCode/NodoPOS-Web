@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
+import QuickProductDialog from '@/components/purchases/QuickProductDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,6 +40,9 @@ const props = defineProps<{
     stores: PurchaseOption[];
     suppliers: PurchaseSupplier[];
     results: PurchaseProduct[];
+    // Null when the user may not create products.
+    categories: { id: string; name: string }[] | null;
+    units: string[];
 }>();
 
 const format = useFormatCents();
@@ -61,6 +66,7 @@ const search = ref('');
 const lines = ref<PurchaseLine[]>([]);
 const errors = ref<Record<string, string>>({});
 const processing = ref(false);
+const newProductOpen = ref(false);
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -88,9 +94,34 @@ const addProduct = (product: PurchaseProduct) => {
                     : centsToInput(product.last_cost_cents),
         });
     }
+};
 
-    search.value = '';
-    runSearch();
+// Read left to right like the POS grid: up to 6 cards in one row, then two rows that scroll sideways.
+const twoRows = (cards: number) => ({
+    gridTemplateColumns: `repeat(${Math.max(Math.ceil(cards / 2), Math.min(cards, 6))}, 9rem)`,
+});
+
+const inList = (product: PurchaseProduct) =>
+    toThousandths(
+        lines.value.find((line) => line.product.id === product.id)?.quantity ??
+            0,
+    );
+
+const decreaseProduct = (product: PurchaseProduct) => {
+    const index = lines.value.findIndex(
+        (line) => line.product.id === product.id,
+    );
+    const line = lines.value[index];
+
+    if (!line) {
+        return;
+    }
+
+    if (Number(line.quantity) > 1) {
+        line.quantity = String(Number(line.quantity) - 1);
+    } else {
+        lines.value.splice(index, 1);
+    }
 };
 
 const removeLine = (index: number) => {
@@ -268,30 +299,59 @@ const submit = () => {
                     @input="onSearchInput"
                     @keydown.enter.prevent="runSearch"
                 />
-                <p
+                <div
                     v-if="search.trim() !== '' && results.length === 0"
-                    class="rounded-md border p-3 text-sm text-muted-foreground"
+                    class="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm text-muted-foreground"
                 >
                     {{ $t('purchases.no_results') }}
-                </p>
+                    <Button
+                        v-if="categories"
+                        type="button"
+                        size="sm"
+                        @click="newProductOpen = true"
+                    >
+                        <Plus class="size-4" />
+                        {{
+                            $t('purchases.create_named', {
+                                name: search.trim(),
+                            })
+                        }}
+                    </Button>
+                </div>
                 <div
-                    v-else-if="results.length > 0"
-                    class="grid scrollbar-thin grid-cols-3 gap-2 sm:grid-cols-4 lg:max-h-[30rem] lg:overflow-y-auto xl:grid-cols-5"
+                    v-else-if="results.length > 0 || categories"
+                    class="grid scrollbar-thin gap-2 overflow-x-auto pb-2"
+                    :style="twoRows(results.length + (categories ? 1 : 0))"
                 >
+                    <button
+                        v-if="categories"
+                        type="button"
+                        class="flex flex-col items-center justify-center gap-1 rounded-md border border-dashed p-2 text-center text-xs font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        @click="newProductOpen = true"
+                    >
+                        <Plus class="size-6" />
+                        {{ $t('purchases.new_product') }}
+                    </button>
                     <ProductPickCard
                         v-for="product in results"
                         :key="product.id"
                         :name="product.name"
                         :image-url="product.image_url"
-                        :aria-label="`${$t('purchases.add_product')}: ${product.name}`"
-                        @click="addProduct(product)"
+                        :count="inList(product)"
+                        @add="addProduct(product)"
+                        @decrease="decreaseProduct(product)"
                     >
-                        <div class="break-words text-muted-foreground">
+                        <div
+                            v-if="product.last_cost_cents !== null"
+                            class="text-sm font-semibold"
+                        >
+                            <span class="sr-only"
+                                >{{ $t('purchases.last_cost') }}:</span
+                            >
+                            {{ format(product.last_cost_cents) }}
+                        </div>
+                        <div class="truncate text-muted-foreground">
                             {{ product.barcode ?? product.sku }}
-                            <template v-if="product.last_cost_cents !== null">
-                                · {{ $t('purchases.last_cost') }}:
-                                {{ format(product.last_cost_cents) }}
-                            </template>
                         </div>
                     </ProductPickCard>
                 </div>
@@ -396,5 +456,14 @@ const submit = () => {
                 </Button>
             </div>
         </form>
+
+        <QuickProductDialog
+            v-if="categories"
+            v-model:open="newProductOpen"
+            :initial="search"
+            :categories="categories"
+            :units="units"
+            @created="addProduct"
+        />
     </div>
 </template>

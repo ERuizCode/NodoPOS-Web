@@ -312,6 +312,50 @@ class PurchaseTest extends TestCase
                 ->where('results.1.id', $byName->id));
     }
 
+    public function test_quick_product_is_created_and_flashed_back_to_the_purchase(): void
+    {
+        $user = $this->user();
+
+        $this->actingAs($user)->get(route('purchases.create'))
+            ->assertInertia(fn (Assert $page) => $page->has('categories')->where('units.0', 'piece'));
+
+        $this->actingAs($user)
+            ->from(route('purchases.create'))
+            ->post(route('purchases.products.store'), [
+                'name' => 'Galletas nuevas',
+                'barcode' => '7500000000123',
+                'unit' => 'piece',
+                'price' => '18.50',
+                'tax_rate' => '16',
+                'active' => true,
+            ])
+            ->assertRedirect(route('purchases.create'))
+            ->assertInertiaFlash('purchase_product.name', 'Galletas nuevas')
+            ->assertInertiaFlash('purchase_product.last_cost_cents', null);
+
+        $this->assertDatabaseHas('products', ['name' => 'Galletas nuevas', 'price_cents' => 1850, 'tax_rate' => 1600]);
+    }
+
+    public function test_quick_product_needs_the_manage_products_permission(): void
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo('record stock entries');
+        $user->assignStores([$this->store->id]);
+
+        $this->actingAs($user)->get(route('purchases.create'))
+            ->assertInertia(fn (Assert $page) => $page->where('categories', null));
+
+        $this->actingAs($user)->post(route('purchases.products.store'), [
+            'name' => 'Sin permiso',
+            'unit' => 'piece',
+            'price' => '1',
+            'tax_rate' => '16',
+            'active' => true,
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('products', ['name' => 'Sin permiso']);
+    }
+
     public function test_index_filters_by_status_invoice_and_date_in_display_timezone(): void
     {
         $user = $this->user();

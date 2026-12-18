@@ -90,9 +90,34 @@ const addProduct = (product: TransferProduct) => {
     } else {
         lines.value.push({ product, quantity: '1' });
     }
+};
 
-    search.value = '';
-    runSearch();
+// Read left to right like the POS grid: up to 6 cards in one row, then two rows that scroll sideways.
+const twoRows = (cards: number) => ({
+    gridTemplateColumns: `repeat(${Math.max(Math.ceil(cards / 2), Math.min(cards, 6))}, 9rem)`,
+});
+
+const inList = (product: TransferProduct) =>
+    toThousandths(
+        lines.value.find((line) => line.product.id === product.id)?.quantity ??
+            0,
+    );
+
+const decreaseProduct = (product: TransferProduct) => {
+    const index = lines.value.findIndex(
+        (line) => line.product.id === product.id,
+    );
+    const line = lines.value[index];
+
+    if (!line) {
+        return;
+    }
+
+    if (Number(line.quantity) > 1) {
+        line.quantity = String(Number(line.quantity) - 1);
+    } else {
+        lines.value.splice(index, 1);
+    }
 };
 
 const exceeds = (line: TransferLine) =>
@@ -228,15 +253,17 @@ const submit = () =>
                 </p>
                 <div
                     v-else-if="results.length > 0"
-                    class="grid scrollbar-thin grid-cols-3 gap-2 sm:grid-cols-4 lg:max-h-[30rem] lg:overflow-y-auto xl:grid-cols-5"
+                    class="grid scrollbar-thin gap-2 overflow-x-auto pb-2"
+                    :style="twoRows(results.length)"
                 >
                     <ProductPickCard
                         v-for="product in results"
                         :key="product.id"
                         :name="product.name"
                         :image-url="product.image_url"
-                        :aria-label="`${$t('purchases.add_product')}: ${product.name}`"
-                        @click="addProduct(product)"
+                        :count="inList(product)"
+                        @add="addProduct(product)"
+                        @decrease="decreaseProduct(product)"
                     >
                         <div class="text-muted-foreground">
                             {{ $t('transfers.stock_at_origin') }}:

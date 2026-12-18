@@ -365,7 +365,6 @@
     "appearance.accent": "Accent color",
     "appearance.tabs_accent": "Tabs color",
     "appearance.tabs_accent_help": "For the tabs and selectors inside pages.",
-    "appearance.accents.same": "Same as main",
     "appearance.accent_custom": "Custom color",
     "appearance.low_contrast": "This color may make text hard to read.",
     "appearance.accents.neutral": "Neutral",

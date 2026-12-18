@@ -51,16 +51,16 @@ const presets = [
     'brown',
 ] as const;
 
-// Main color, and a second one for the tabs inside pages ("same" follows the main one).
+// Main color, and a second one for the tabs inside pages; until chosen, the tabs row shows the main color selected.
 const pickers = computed(() =>
     (['accent', 'tabs_accent'] as const).map((key) => {
-        const value = current.value[key];
+        const raw = current.value[key];
+        const value = raw === 'same' ? current.value.accent : raw;
         const custom = value.startsWith('#');
 
         return {
             key,
             value,
-            options: key === 'tabs_accent' ? ['same', ...presets] : presets,
             custom,
             customColor: custom ? value : '#2563eb',
             lowContrast:
@@ -157,37 +157,22 @@ function useAsDefault() {
                 "
             />
             <div class="flex flex-wrap items-center gap-3">
-                <template v-for="key in picker.options" :key="key">
-                    <button
-                        v-if="key === 'same'"
-                        type="button"
-                        :aria-pressed="picker.value === key"
-                        :class="[
-                            'h-8 rounded-full border px-3 text-sm ring-offset-2 ring-offset-background transition',
-                            picker.value === key
-                                ? 'ring-2 ring-foreground'
-                                : 'hover:ring-2 hover:ring-muted-foreground/40',
-                        ]"
-                        @click="save(picker.key, key)"
-                    >
-                        {{ $t('appearance.accents.same') }}
-                    </button>
-                    <button
-                        v-else
-                        type="button"
-                        :data-accent="key"
-                        :aria-label="$t(`appearance.accents.${key}`)"
-                        :title="$t(`appearance.accents.${key}`)"
-                        :aria-pressed="picker.value === key"
-                        :class="[
-                            'size-8 rounded-full border bg-primary ring-offset-2 ring-offset-background transition',
-                            picker.value === key
-                                ? 'ring-2 ring-foreground'
-                                : 'hover:ring-2 hover:ring-muted-foreground/40',
-                        ]"
-                        @click="save(picker.key, key)"
-                    />
-                </template>
+                <button
+                    v-for="key in presets"
+                    :key="key"
+                    type="button"
+                    :data-accent="key"
+                    :aria-label="$t(`appearance.accents.${key}`)"
+                    :title="$t(`appearance.accents.${key}`)"
+                    :aria-pressed="picker.value === key"
+                    :class="[
+                        'size-8 rounded-full border bg-primary ring-offset-2 ring-offset-background transition',
+                        picker.value === key
+                            ? 'ring-2 ring-foreground'
+                            : 'hover:ring-2 hover:ring-muted-foreground/40',
+                    ]"
+                    @click="save(picker.key, key)"
+                />
                 <label
                     :class="[
                         'flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1 text-sm',

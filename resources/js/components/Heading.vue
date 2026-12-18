@@ -17,7 +17,7 @@ const withMenuButton = inject('sidebar-layout', false);
 </script>
 
 <template>
-    <header :class="variant === 'small' ? '' : 'mb-4 space-y-0.5 md:mb-8'">
+    <header :class="variant === 'small' ? '' : 'mb-2 space-y-0.5'">
         <div class="flex items-center gap-2">
             <SidebarTrigger
                 v-if="withMenuButton && variant === 'default'"

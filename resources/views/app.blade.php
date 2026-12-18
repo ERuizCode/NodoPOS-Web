@@ -8,6 +8,9 @@
     data-radius="{{ $look['radius'] ?? 'soft' }}"
     data-text-size="{{ $look['text_size'] ?? 'normal' }}"
     data-density="{{ $look['density'] ?? 'normal' }}"
+    @foreach (['font', 'spacing', 'contrast', 'motion', 'focus', 'targets'] as $key)
+        data-{{ $key }}="{{ $look[$key] ?? '' }}"
+    @endforeach
     @if ($accentIsHex) style="--accent-custom: {{ $look['accent'] }}" @endif>
     <head>
         <meta charset="utf-8">

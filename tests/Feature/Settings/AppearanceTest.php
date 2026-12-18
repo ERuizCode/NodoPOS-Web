@@ -58,16 +58,42 @@ class AppearanceTest extends TestCase
         $this->assertSame($before, $user->fresh()->change_number);
     }
 
-    public function test_delete_resets_to_the_factory_look(): void
+    public function test_each_reset_only_restores_its_own_section(): void
     {
-        Setting::store(['appearance' => json_encode(['accent' => 'green'])]);
-        $user = User::factory()->create(['appearance' => ['accent' => 'red']]);
+        Setting::store(['appearance' => json_encode(['accent' => 'green', 'font' => 'dyslexic'])]);
+        $user = User::factory()->create(['appearance' => ['accent' => 'red', 'font' => 'legible']]);
 
         $this->actingAs($user)->delete(route('appearance.destroy'))->assertRedirect();
 
-        $this->assertSame(AppearanceService::DEFAULTS, $user->fresh()->appearance);
-        $this->actingAs($user->fresh())->get(route('appearance.edit'))
-            ->assertInertia(fn (Assert $page) => $page->where('appearance', AppearanceService::DEFAULTS));
+        $this->assertSame('neutral', $user->fresh()->appearance['accent']);
+        $this->assertSame('legible', $user->fresh()->appearance['font']);
+
+        $this->actingAs($user)->delete(route('accessibility.destroy'))->assertRedirect();
+
+        $this->assertSame(AppearanceService::DEFAULTS, array_merge(AppearanceService::DEFAULTS, $user->fresh()->appearance));
+        $this->actingAs($user->fresh())->get(route('accessibility.edit'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/Accessibility')
+                ->where('appearance', AppearanceService::DEFAULTS));
+    }
+
+    public function test_accessibility_options_are_validated(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch(route('appearance.update'), ['font' => 'comic'])->assertSessionHasErrors('font');
+        $this->actingAs($user)->patch(route('appearance.update'), ['font' => 'dyslexic', 'contrast' => 'high'])->assertSessionHasNoErrors();
+        $this->assertSame(['font' => 'dyslexic', 'contrast' => 'high'], $user->fresh()->appearance);
+    }
+
+    public function test_sections_cover_every_option_once(): void
+    {
+        $keys = array_merge(...array_values(AppearanceService::SECTIONS));
+        sort($keys);
+        $options = array_keys(AppearanceService::OPTIONS);
+        sort($options);
+
+        $this->assertSame($options, $keys);
     }
 
     public function test_only_managers_can_set_the_default(): void

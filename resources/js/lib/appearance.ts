@@ -1,3 +1,5 @@
+import { router } from '@inertiajs/vue3';
+import AppearanceController from '@/actions/App/Http/Controllers/Settings/AppearanceController';
 import { storeTheme } from '@/composables/useAppearance';
 import type { AppearancePrefs } from '@/types';
 
@@ -10,6 +12,12 @@ export function applyAppearance(a: AppearancePrefs): void {
     root.dataset.radius = a.radius;
     root.dataset.textSize = a.text_size;
     root.dataset.density = a.density;
+    root.dataset.font = a.font;
+    root.dataset.spacing = a.spacing;
+    root.dataset.contrast = a.contrast;
+    root.dataset.motion = a.motion;
+    root.dataset.focus = a.focus;
+    root.dataset.targets = a.targets;
 
     if (isHex) {
         root.style.setProperty('--accent-custom', a.accent);
@@ -18,6 +26,21 @@ export function applyAppearance(a: AppearancePrefs): void {
     }
 
     storeTheme(a.theme);
+}
+
+let queue = Promise.resolve();
+
+/** Saves options one request at a time: a new Inertia visit would cancel one still running, losing a quick click. */
+export function saveAppearance(values: Partial<AppearancePrefs>): void {
+    queue = queue.then(
+        () =>
+            new Promise<void>((done) =>
+                router.patch(AppearanceController.update(), values, {
+                    preserveScroll: true,
+                    onFinish: () => done(),
+                }),
+            ),
+    );
 }
 
 /** Attributes that give an element (and its children) an accent; "same" adds nothing, so it inherits. */

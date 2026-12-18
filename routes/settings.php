@@ -17,6 +17,8 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('settings/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
     Route::delete('settings/appearance', [AppearanceController::class, 'destroy'])->name('appearance.destroy');
     Route::put('settings/appearance/default', [AppearanceController::class, 'storeDefault'])->name('appearance.default');
+    Route::get('settings/accessibility', [AppearanceController::class, 'editAccessibility'])->name('accessibility.edit');
+    Route::delete('settings/accessibility', [AppearanceController::class, 'destroyAccessibility'])->name('accessibility.destroy');
     Route::inertia('settings/language', 'settings/Language')->name('language.edit');
 });
 

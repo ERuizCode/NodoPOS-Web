@@ -2,6 +2,12 @@
 
 @import 'tw-animate-css';
 
+/* Accessibility fonts: the browser downloads them only when a page uses them. */
+@import '@fontsource/atkinson-hyperlegible-next/400.css';
+@import '@fontsource/atkinson-hyperlegible-next/600.css';
+@import '@fontsource/opendyslexic/400.css';
+@import '@fontsource/opendyslexic/700.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -276,6 +282,87 @@ html[data-density='compact'] {
 
 html[data-density='comfortable'] {
     --spacing: 0.3rem;
+}
+
+/* Accessibility options (Settings > Accessibility). Unlayered, so they win over Tailwind utilities. */
+html[data-font='legible'],
+html[data-font='legible'] :not(code, kbd, pre, samp, .font-mono) {
+    font-family:
+        'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+}
+
+html[data-font='dyslexic'],
+html[data-font='dyslexic'] :not(code, kbd, pre, samp, .font-mono) {
+    font-family: 'OpenDyslexic', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Extra letter, word and line spacing, as in WCAG 1.4.12. */
+html[data-spacing='wide'] body {
+    letter-spacing: 0.05em;
+    word-spacing: 0.12em;
+}
+
+html[data-spacing='wide'] :is(p, li, td, th, label, dd, dt) {
+    line-height: 1.6;
+}
+
+/* High contrast (7:1 text, strong borders); the accent rules keep their own colors. */
+html[data-contrast='high'] {
+    --muted-foreground: oklch(0.3 0 0);
+    --border: oklch(0.45 0 0);
+    --input: oklch(0.35 0 0);
+    --ring: oklch(0.2 0 0);
+}
+
+html.dark[data-contrast='high'] {
+    --muted-foreground: oklch(0.88 0 0);
+    --border: oklch(0.65 0 0);
+    --input: oklch(0.75 0 0);
+    --ring: oklch(0.9 0 0);
+}
+
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-motion='system'] *,
+    html[data-motion='system'] *::before,
+    html[data-motion='system'] *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+html[data-focus='strong'] :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+}
+
+/* 44 px touch targets (WCAG 2.5.5); checkboxes and switches keep their shape. */
+html[data-targets='large']
+    :is(
+        button,
+        a[data-slot='button'],
+        [role='button'],
+        [role='tab'],
+        [role='combobox'],
+        input:not([type='checkbox'], [type='radio'], [type='color']),
+        select
+    ):not([role='checkbox'], [role='switch']) {
+    min-height: 44px;
+}
+
+html[data-targets='large']
+    :is(button, a[data-slot='button']):not([role='checkbox'], [role='switch']) {
+    min-width: 44px;
 }
 
 @layer base {

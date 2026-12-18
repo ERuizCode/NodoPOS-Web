@@ -20,6 +20,18 @@ class AppearanceService
         'text_size' => 'normal',
         'density' => 'normal',
         'sidebar' => 'expanded',
+        'font' => 'normal',
+        'spacing' => 'normal',
+        'contrast' => 'normal',
+        'motion' => 'system',
+        'focus' => 'normal',
+        'targets' => 'normal',
+    ];
+
+    /** Keys each settings page owns, so its reset button only touches its own options. */
+    public const SECTIONS = [
+        'appearance' => ['theme', 'accent', 'tabs_accent', 'radius', 'density', 'sidebar'],
+        'accessibility' => ['text_size', 'font', 'spacing', 'contrast', 'motion', 'focus', 'targets'],
     ];
 
     /** Allowed values per key; both accents also accept a #rrggbb hex. */
@@ -32,6 +44,13 @@ class AppearanceService
         'text_size' => ['small', 'normal', 'large', 'xlarge'],
         'density' => ['compact', 'normal', 'comfortable'],
         'sidebar' => ['expanded', 'icons'],
+        'font' => ['normal', 'legible', 'dyslexic'],
+        'spacing' => ['normal', 'wide'],
+        'contrast' => ['normal', 'high'],
+        // "system" follows the operating system's reduce-motion setting.
+        'motion' => ['system', 'reduce'],
+        'focus' => ['normal', 'strong'],
+        'targets' => ['normal', 'large'],
     ];
 
     /**
@@ -63,10 +82,15 @@ class AppearanceService
         $user->save();
     }
 
-    /** Back to the factory look, stored explicitly so it also wins over the business default. */
-    public function reset(User $user): void
+    /**
+     * Back to the factory values of one section, stored explicitly so they also win over the business default.
+     *
+     * @param  'appearance'|'accessibility'  $section
+     */
+    public function reset(User $user, string $section): void
     {
-        $user->appearance = self::DEFAULTS;
+        $factory = array_intersect_key(self::DEFAULTS, array_flip(self::SECTIONS[$section]));
+        $user->appearance = array_merge($this->known($user->appearance ?? []), $factory);
         $user->save();
     }
 

@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
 import {
-    AArrowDown,
-    AArrowUp,
-    ALargeSmall,
     Circle,
     PanelLeft,
     PanelLeftClose,
@@ -14,16 +11,16 @@ import {
     Rows4,
     Square,
     SquareRoundCorner,
-    Type,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import AppearanceController from '@/actions/App/Http/Controllers/Settings/AppearanceController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import Heading from '@/components/Heading.vue';
+import OptionGroup from '@/components/OptionGroup.vue';
 import { Button } from '@/components/ui/button';
-import { useTabAccent } from '@/composables/useTabAccent';
 import { contrastRatio } from '@/lib/appearance';
 import { edit } from '@/routes/appearance';
+import { saveAppearance } from '@/lib/appearance';
 import type { AppearancePrefs } from '@/types';
 
 defineProps<{
@@ -71,8 +68,6 @@ const pickers = computed(() =>
     }),
 );
 
-const tabAccent = useTabAccent();
-
 const groups = [
     {
         key: 'radius',
@@ -80,15 +75,6 @@ const groups = [
             { value: 'sharp', Icon: Square },
             { value: 'soft', Icon: SquareRoundCorner },
             { value: 'round', Icon: Circle },
-        ],
-    },
-    {
-        key: 'text_size',
-        options: [
-            { value: 'small', Icon: AArrowDown },
-            { value: 'normal', Icon: Type },
-            { value: 'large', Icon: ALargeSmall },
-            { value: 'xlarge', Icon: AArrowUp },
         ],
     },
     {
@@ -109,11 +95,7 @@ const groups = [
 ] as const;
 
 function save(key: keyof AppearancePrefs, value: string) {
-    router.patch(
-        AppearanceController.update(),
-        { [key]: value },
-        { preserveScroll: true },
-    );
+    saveAppearance({ [key]: value });
 }
 
 function reset() {
@@ -198,32 +180,21 @@ function useAsDefault() {
             </p>
         </div>
 
-        <div v-for="group in groups" :key="group.key" class="space-y-3">
-            <Heading variant="small" :title="$t(`appearance.${group.key}`)" />
-            <div
-                v-bind="tabAccent"
-                class="inline-flex flex-wrap gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800"
-            >
-                <button
-                    v-for="{ value, Icon } in group.options"
-                    :key="value"
-                    type="button"
-                    :aria-pressed="current[group.key] === value"
-                    :class="[
-                        'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
-                        current[group.key] === value
-                            ? 'bg-primary text-primary-foreground shadow-xs'
-                            : 'text-neutral-500 hover:bg-neutral-200/60 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-700/60',
-                    ]"
-                    @click="save(group.key, value)"
-                >
-                    <component :is="Icon" class="-ml-1 h-4 w-4" />
-                    <span class="ml-1.5 text-sm">{{
-                        $t(`appearance.${group.key}_options.${value}`)
-                    }}</span>
-                </button>
-            </div>
-        </div>
+        <OptionGroup
+            v-for="group in groups"
+            :key="group.key"
+            :title="$t(`appearance.${group.key}`)"
+            :value="current[group.key]"
+            :options="
+                group.options.map((option) => ({
+                    ...option,
+                    label: $t(
+                        `appearance.${group.key}_options.${option.value}`,
+                    ),
+                }))
+            "
+            @select="save(group.key, $event)"
+        />
 
         <div class="flex flex-wrap items-center gap-3">
             <Button variant="outline" @click="reset">

@@ -37,10 +37,24 @@ class AppearanceController extends Controller
         return back();
     }
 
+    public function editAccessibility(Request $request): Response
+    {
+        return Inertia::render('settings/Accessibility', [
+            'canSetDefault' => $request->user()->can('update', Setting::class),
+        ]);
+    }
+
     public function destroy(Request $request): RedirectResponse
     {
-        $this->appearance->reset($request->user());
+        $this->appearance->reset($request->user(), 'appearance');
         Cookie::queue(Cookie::forget('sidebar_state'));
+
+        return back();
+    }
+
+    public function destroyAccessibility(Request $request): RedirectResponse
+    {
+        $this->appearance->reset($request->user(), 'accessibility');
 
         return back();
     }

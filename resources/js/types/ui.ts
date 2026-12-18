@@ -10,6 +10,12 @@ export type AppearancePrefs = {
     text_size: 'small' | 'normal' | 'large' | 'xlarge';
     density: 'compact' | 'normal' | 'comfortable';
     sidebar: 'expanded' | 'icons';
+    font: 'normal' | 'legible' | 'dyslexic';
+    spacing: 'normal' | 'wide';
+    contrast: 'normal' | 'high';
+    motion: 'system' | 'reduce';
+    focus: 'normal' | 'strong';
+    targets: 'normal' | 'large';
 };
 
 export type Branding = {

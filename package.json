@@ -11,6 +11,8 @@
         "types:check": "vue-tsc --noEmit"
     },
     "dependencies": {
+        "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+        "@fontsource/opendyslexic": "^5.3.1",
         "@inertiajs/vite": "^3.0.0",
         "@inertiajs/vue3": "^3.0.0",
         "@lucide/vue": "^1.17.0",

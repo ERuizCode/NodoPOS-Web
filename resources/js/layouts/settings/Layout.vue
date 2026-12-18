@@ -5,6 +5,7 @@ import {
     Languages,
     LockKeyhole,
     Palette,
+    PersonStanding,
     UserRound,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -15,6 +16,7 @@ import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useTabAccent } from '@/composables/useTabAccent';
 import { toUrl } from '@/lib/utils';
+import { edit as editAccessibility } from '@/routes/accessibility';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editLanguage } from '@/routes/language';
 import { edit as editProfile } from '@/routes/profile';
@@ -38,6 +40,11 @@ const sidebarNavItems = computed<NavItem[]>(() => [
         title: 'settings.nav.appearance',
         href: editAppearance(),
         icon: Palette,
+    },
+    {
+        title: 'settings.nav.accessibility',
+        href: editAccessibility(),
+        icon: PersonStanding,
     },
     {
         title: 'language.title',

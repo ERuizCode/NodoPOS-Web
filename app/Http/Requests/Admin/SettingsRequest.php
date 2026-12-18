@@ -29,6 +29,7 @@ class SettingsRequest extends FormRequest
             'default_locale' => ['required', Rule::in(SetLocale::locales())],
             'logo_type' => ['required', Rule::in(['nodopos', 'initials', 'icon', 'image'])],
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'out_of_stock' => ['required', Rule::in(['warn', 'block'])],
         ];
     }
 

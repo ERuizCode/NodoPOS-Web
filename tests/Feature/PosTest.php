@@ -9,6 +9,7 @@ use App\Models\ProductStore;
 use App\Models\Register;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
+use App\Models\Setting;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\SaleService;
@@ -156,7 +157,7 @@ class PosTest extends TestCase
             ->where('results.0.stock', 5000));
 
         // One query per kind of data (tiers included), never one per product.
-        $this->assertLessThan(19, $queries);
+        $this->assertLessThan(20, $queries);
     }
 
     public function test_grid_lists_exactly_the_active_products_by_name(): void
@@ -692,5 +693,58 @@ class PosTest extends TestCase
         ))->assertSessionHasErrors('items');
 
         $this->assertSame(0, Sale::count());
+    }
+
+    public function test_block_mode_rejects_selling_over_stock_counting_kit_components_and_warn_allows_it(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $bread = $this->product(['name' => 'Bread']);
+        $bread->movements()->create(['store_id' => $this->store->id, 'type' => 'receipt', 'quantity' => 3000, 'occurred_at' => now()]);
+        $kit = $this->product(['name' => 'Bread pack']);
+        $kit->kitItems()->create(['component_id' => $bread->id, 'quantity' => 2000]);
+
+        // 2 loose + 1 pack of 2 = 4 loaves against 3 in stock.
+        $payload = $this->payload(
+            [['product_id' => $bread->id, 'quantity' => 2], ['product_id' => $kit->id, 'quantity' => 1]],
+            [['method' => 'cash', 'amount' => 348]],
+        );
+
+        Setting::store(['out_of_stock' => 'block']);
+        $this->actingAs($user)->post(route('pos.sales.store'), $payload)
+            ->assertSessionHasErrors(['items.0.quantity' => __('pos.out_of_stock', ['name' => 'Bread'])]);
+        $this->assertSame(0, Sale::count());
+
+        $this->actingAs($user)->post(route('pos.sales.store'), $this->payload(
+            [['product_id' => $bread->id, 'quantity' => 1], ['product_id' => $kit->id, 'quantity' => 1]],
+            [['method' => 'cash', 'amount' => 232]],
+        ))->assertSessionHasNoErrors();
+
+        Setting::store(['out_of_stock' => 'warn']);
+        $this->actingAs($user)->post(route('pos.sales.store'), $payload)->assertSessionHasNoErrors();
+        $this->assertSame(2, Sale::count());
+    }
+
+    public function test_price_check_finds_by_code_with_stock_and_lists_variants_alone(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $soda = $this->product(['name' => 'Soda', 'barcode' => '7501', 'price_cents' => 1500]);
+        $soda->movements()->create(['store_id' => $this->store->id, 'type' => 'receipt', 'quantity' => 4000, 'occurred_at' => now()]);
+        $shirt = $this->product(['name' => 'Shirt']);
+        $this->product(['name' => 'Shirt M', 'parent_id' => $shirt->id]);
+
+        $this->actingAs($user)->get(route('pos.index', ['price_check' => '7501']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('outOfStock', 'warn')
+                ->reloadOnly('priceCheck', fn (Assert $reloaded) => $reloaded
+                    ->where('priceCheck.0.id', $soda->id)
+                    ->where('priceCheck.0.price_cents', 1500)
+                    ->where('priceCheck.0.stock', 4000)));
+
+        $this->actingAs($user)->get(route('pos.index', ['price_check' => 'Shirt']))
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('priceCheck', fn (Assert $reloaded) => $reloaded
+                ->has('priceCheck', 1)
+                ->where('priceCheck.0.name', 'Shirt M')));
     }
 }

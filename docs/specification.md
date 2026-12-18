@@ -137,6 +137,9 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 13. Wholesale price tiers. **Done.**
 14. Product variants. **Done.**
 15. Kits. **Done.**
+16. Usability pass (PC with scanner, phones and tablets). **Done.**
+17. Fixes and cleanup. **Done.**
+18. POS speed and control: scan multiplier, price check, shortcuts and out-of-stock rule (part 1); supervisor PIN for discounts (part 2). **In progress.**
 
 ## Decisions taken (2026-12-16)
 
@@ -277,3 +280,11 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Accessibility base (WCAG 2.2 AA, checked with axe-core plus manual tests): focus ring and input borders at 3:1, text at 4.5:1 in light and dark, one `h1` per page (the default `Heading`; section and card titles are `h2`), the sidebar is a labelled navigation landmark, a "Skip to content" link is the first Tab stop, selects grow instead of clipping, and with the dyslexia font or wide spacing truncated texts wrap instead of showing an ellipsis.
 - A user with an open register session cannot be deactivated or deleted: the user form shows the open register and, to whoever may close it (its owner or an admin), a "Close register" button to the normal close form, so the cash is really counted first.
 - POS after phase 17: a "Best sellers" tab after "All" (top 20 units sold in the store over 30 days, variants counted for their parent, returns not subtracted); smaller product cards with − / + and a badge showing the quantity in the cart. Card taps and every − / + button step by 1, bulk units too; decimals are typed in the cart. Parked sales are chips beside the title, each with a fixed number (kept when resumed and parked again, restarting at 1 once none are parked) and a summary (customer, or first product and how many more, plus the total); the sale in the cart keeps its chip in the row, highlighted, and the cart shows which one it is; it can be discarded from its chip too. The menu button sits beside the logo in the sidebar, and on phones in a thin top strip (language lives in Settings). Deletions and discards ask with a SweetAlert2 dialog (`lib/confirm.ts`) that follows the light/dark mode.
+
+## Phase 18 decisions (2026-12-18)
+
+- Part 1, web only (no schema or sync change):
+- Scan multiplier: `6*` before a code or name adds 6 at once (up to 3 decimals for bulk units; pieces and boxes stay whole). A variant chosen afterwards keeps the quantity.
+- Price check (F6): a dialog looks products up by code or name (`priceCheck`, an optional Inertia prop, at most 5, exact code first, variants listed instead of their parent) and shows price, stock and unit without touching the cart.
+- Shortcuts: F6 price check, F9 opens the last sale's receipt while it is shown, Delete removes the last cart line and + / − step its quantity. Cart keys only act outside fields (or with the search box empty) and no key acts while a dialog is open.
+- Out of stock: a business setting `out_of_stock` (`warn` default, or `block`) in Settings › Business. Warn shows a toast with "Add anyway"; block refuses to add it and a cart line over its product's stock stops the charge (a kit mixed with loose units of its components is caught only by the server), and the sale service rejects a sale whose lines (kits counted by their components, summed over the cart) exceed the store's stock.

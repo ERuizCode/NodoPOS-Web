@@ -10,6 +10,7 @@ import {
 import { useEventListener, useStorage } from '@vueuse/core';
 import { trans } from 'laravel-vue-i18n';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import Swal from 'sweetalert2';
 import { toast } from 'vue-sonner';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
@@ -40,7 +41,12 @@ import {
 import { confirmDelete } from '@/lib/confirm';
 import { formatDateTime } from '@/lib/date';
 import { centsToInput, toCents, useFormatCents } from '@/lib/money';
-import { formatQuantity, stepFor, toThousandths } from '@/lib/quantity';
+import {
+    formatQuantity,
+    isWholeUnit,
+    stepFor,
+    toThousandths,
+} from '@/lib/quantity';
 import { lineTotals, saleTotals, unitPrice } from '@/lib/sale';
 import type { SaleDiscount } from '@/lib/sale';
 import type {
@@ -69,6 +75,8 @@ const props = defineProps<{
     customers?: PosCustomer[];
     canDiscount: boolean;
     lastSale: LastSale | null;
+    priceCheck?: PosProduct[];
+    outOfStock: 'warn' | 'block';
 }>();
 
 const page = usePage();
@@ -132,11 +140,20 @@ onMounted(() => {
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
+// "6*" before a code adds 6 at once (decimals for bulk units): the usual multiplier of a counter.
+const parseSearch = (text: string): { quantity: number; term: string } => {
+    const match = /^(\d+(?:\.\d{1,3})?)\*(.*)$/.exec(text.trim());
+
+    return match
+        ? { quantity: Number(match[1]), term: match[2].trim() }
+        : { quantity: 1, term: text.trim() };
+};
+
 const runSearch = (onDone?: () => void, allCategories = false) => {
     router.reload({
         only: ['results', 'categories'],
         data: {
-            search: search.value.trim(),
+            search: parseSearch(search.value).term,
             category: allCategories ? '' : category.value,
         },
         onSuccess: onDone,
@@ -174,9 +191,16 @@ const isExact = (product: PosProduct, code: string) =>
 const onEnter = () => {
     clearTimeout(searchTimer);
 
-    const code = search.value.trim();
+    const { quantity, term: code } = parseSearch(search.value);
 
     if (code === '') {
+        return;
+    }
+
+    if (!(quantity > 0)) {
+        toast.error(trans('pos.invalid_amount'));
+        clearSearch();
+
         return;
     }
 
@@ -185,7 +209,7 @@ const onEnter = () => {
         const exact = props.results.filter((product) => isExact(product, code));
 
         if (exact.length === 1) {
-            addToCart(exact[0]);
+            addToCart(exact[0], quantity);
         } else {
             runSearch();
         }
@@ -194,27 +218,76 @@ const onEnter = () => {
 
 // A product with variants opens a chooser; the variant is what goes in the cart.
 const choosing = ref<PosProduct | null>(null);
+// Quantity typed with the multiplier, kept while the variant is chosen.
+const choosingQuantity = ref(1);
 
-const addToCart = (product: PosProduct) => {
+const putInCart = (product: PosProduct, quantity: number) => {
+    const existing = cart.value.find((item) => item.product.id === product.id);
+
+    if (existing) {
+        existing.quantity = String(
+            Math.round((Number(existing.quantity) + quantity) * 1000) / 1000,
+        );
+    } else {
+        cart.value.push({
+            product,
+            quantity: String(quantity),
+            discountType: 'percent',
+            discountValue: '',
+        });
+    }
+};
+
+// A card tapped after typing "6*name" takes the 6 too.
+const addToCart = (
+    product: PosProduct,
+    quantity = parseSearch(search.value).quantity,
+) => {
     if (product.variants?.length) {
         choosing.value = product;
+        choosingQuantity.value = quantity;
 
         return;
     }
 
     choosing.value = null;
-    const existing = cart.value.find((item) => item.product.id === product.id);
 
-    if (existing) {
-        existing.quantity = String(Number(existing.quantity) + 1);
-    } else {
-        cart.value.push({
-            product,
-            quantity: '1',
-            discountType: 'percent',
-            discountValue: '',
-        });
+    if (isWholeUnit(product.unit) && !Number.isInteger(quantity)) {
+        toast.error(trans('pos.whole_quantity'));
+        clearSearch();
+        focusSearch();
+
+        return;
     }
+
+    // What the cart would hold against the store's stock (kits count as many as their components allow).
+    if (toThousandths(quantity) + inCart(product) > product.stock) {
+        const message = trans('pos.out_of_stock', { name: product.name });
+
+        if (props.outOfStock === 'block') {
+            toast.error(message, { id: 'pos-stock' });
+        } else {
+            toast.warning(message, {
+                id: 'pos-stock',
+                // Long enough to reach the button while the customer waits.
+                duration: 8000,
+                action: {
+                    label: trans('pos.add_anyway'),
+                    onClick: () => {
+                        putInCart(product, quantity);
+                        focusSearch();
+                    },
+                },
+            });
+        }
+
+        clearSearch();
+        focusSearch();
+
+        return;
+    }
+
+    putInCart(product, quantity);
 
     // On phones and tablets the cart is out of sight: confirm the tap.
     if (window.matchMedia('(max-width: 1023px)').matches) {
@@ -226,14 +299,17 @@ const addToCart = (product: PosProduct) => {
         });
     }
 
-    // An empty search already lists the right products: no reload per tap.
+    clearSearch();
+    focusSearch();
+};
+
+// An empty search already lists the right products: no reload per tap.
+function clearSearch() {
     if (search.value !== '') {
         search.value = '';
         runSearch();
     }
-
-    focusSearch();
-};
+}
 
 const removeItem = (index: number) => {
     cart.value.splice(index, 1);
@@ -312,7 +388,14 @@ const lineProblem = (item: CartItem): string | null => {
         return trans('pos.invalid_amount');
     }
 
-    return lineTotals(item).total < 0 ? trans('pos.discount_too_large') : null;
+    if (lineTotals(item).total < 0) {
+        return trans('pos.discount_too_large');
+    }
+
+    // shortcut: a kit plus loose units of its components is only caught by the server, the cart does not know the recipe.
+    return props.outOfStock === 'block' && isLowStock(item)
+        ? trans('pos.out_of_stock', { name: item.product.name })
+        : null;
 };
 
 const canCharge = computed(
@@ -511,17 +594,105 @@ const submitPayment = () => {
     }
 };
 
-// F2 search, F4 charge, F8 park: the usual keys of a counter with a scanner.
+// Price check (F6): looks a product up without adding it.
+const priceOpen = ref(false);
+const priceCode = ref('');
+// Results of an earlier check stay in the props: show them only after a check in this opening.
+const priceChecked = ref(false);
+// Each opening gets a number, so a late answer from an earlier one is ignored.
+let priceOpening = 0;
+
+const openPriceCheck = () => {
+    priceOpening++;
+    priceCode.value = '';
+    priceChecked.value = false;
+    priceOpen.value = true;
+};
+
+// The code stays selected so the next scan replaces it.
+const runPriceCheck = (event: KeyboardEvent) => {
+    const field = event.target as HTMLInputElement;
+    const code = priceCode.value.trim();
+    const opening = priceOpening;
+
+    if (code !== '') {
+        router.reload({
+            only: ['priceCheck'],
+            data: { price_check: code },
+            onSuccess: () => {
+                if (opening === priceOpening && priceOpen.value) {
+                    priceChecked.value = true;
+                    field.select();
+                }
+            },
+        });
+    }
+};
+
+// SweetAlert confirmations (discarding a sale) count too.
+const anyDialog = () =>
+    dialogOpen.value ||
+    priceOpen.value ||
+    choosing.value !== null ||
+    Swal.isVisible();
+
+// Typing in a field keeps its keys; the empty search box lets the cart keys through.
+const isTyping = (target: EventTarget | null) => {
+    if (!(target instanceof HTMLElement)) {
+        return false;
+    }
+
+    if (target === searchInput.value?.$el) {
+        return search.value !== '';
+    }
+
+    return (
+        target.isContentEditable ||
+        /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
+    );
+};
+
+// F2 search, F4 charge, F6 price, F8 park, F9 last receipt; Delete and +/- act on the last cart line.
 useEventListener(window, 'keydown', (event: KeyboardEvent) => {
-    if (event.key === 'F2' && !dialogOpen.value) {
+    if (anyDialog()) {
+        return;
+    }
+
+    const last = cart.value.at(-1);
+
+    if (event.key === 'F2') {
         event.preventDefault();
         focusSearch();
-    } else if (event.key === 'F4' && canCharge.value && !dialogOpen.value) {
+    } else if (event.key === 'F4' && canCharge.value) {
         event.preventDefault();
         openCharge();
-    } else if (event.key === 'F8' && !dialogOpen.value) {
+    } else if (event.key === 'F6') {
+        event.preventDefault();
+        openPriceCheck();
+    } else if (event.key === 'F8') {
         event.preventDefault();
         park();
+    } else if (event.key === 'F9' && props.lastSale && !event.repeat) {
+        event.preventDefault();
+        window.open(
+            SaleController.receipt.url(props.lastSale.id),
+            '_blank',
+            'noopener',
+        );
+    } else if (
+        last &&
+        !isTyping(event.target) &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+    ) {
+        if (event.key === 'Delete') {
+            event.preventDefault();
+            removeItem(cart.value.length - 1);
+        } else if (event.key === '+' || event.key === '-') {
+            event.preventDefault();
+            stepQuantity(last, event.key === '+' ? 1 : -1);
+        }
     }
 });
 
@@ -1503,7 +1674,7 @@ const confirmSale = () => {
                         type="button"
                         variant="outline"
                         class="h-auto justify-between gap-4 py-2 text-left"
-                        @click="addToCart(variant)"
+                        @click="addToCart(variant, choosingQuantity)"
                     >
                         <span class="min-w-0 truncate">{{ variant.name }}</span>
                         <span class="shrink-0 text-right text-xs">
@@ -1515,6 +1686,64 @@ const confirmSale = () => {
                         </span>
                     </Button>
                 </div>
+            </DialogContent>
+        </Dialog>
+
+        <Dialog v-model:open="priceOpen">
+            <DialogContent class="max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>{{ $t('pos.price_check') }}</DialogTitle>
+                    <DialogDescription>
+                        {{ $t('pos.price_check_help') }}
+                    </DialogDescription>
+                </DialogHeader>
+                <Input
+                    v-model="priceCode"
+                    type="search"
+                    autocomplete="off"
+                    :aria-label="$t('pos.search_label')"
+                    :placeholder="$t('pos.search_placeholder')"
+                    @keydown.enter.prevent="runPriceCheck"
+                />
+                <ul
+                    v-if="priceChecked && priceCheck?.length"
+                    class="grid gap-2"
+                    aria-live="polite"
+                >
+                    <li
+                        v-for="product in priceCheck"
+                        :key="product.id"
+                        class="flex items-center justify-between gap-4 rounded-md border p-3"
+                    >
+                        <span class="min-w-0">
+                            <span class="block font-medium">{{
+                                product.name
+                            }}</span>
+                            <span
+                                class="text-sm"
+                                :class="
+                                    product.stock <= 0
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground'
+                                "
+                            >
+                                {{ $t('pos.stock') }}:
+                                {{ formatQuantity(product.stock) }}
+                                · {{ $t(`units.${product.unit}`) }}
+                            </span>
+                        </span>
+                        <span class="shrink-0 text-lg font-semibold">{{
+                            format(product.price_cents)
+                        }}</span>
+                    </li>
+                </ul>
+                <p
+                    v-else-if="priceChecked"
+                    class="text-sm text-muted-foreground"
+                    aria-live="polite"
+                >
+                    {{ $t('pos.no_results') }}
+                </p>
             </DialogContent>
         </Dialog>
     </div>

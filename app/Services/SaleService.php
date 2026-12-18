@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\Register;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
+use App\Models\Setting;
+use App\Models\Store;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +16,40 @@ use Illuminate\Validation\ValidationException;
 class SaleService
 {
     public function __construct(private CustomerCreditService $credit) {}
+
+    /**
+     * Rejects a sale that takes more than the store has; kits count their components, summed over the whole cart.
+     *
+     * @param  array<int, array{product: Product, quantity: int}>  $lines
+     */
+    private function ensureStock(Store $store, array $lines): void
+    {
+        $needed = [];
+        $lineOf = [];
+
+        foreach ($lines as $index => $line) {
+            foreach ($line['product']->stockLines($line['quantity']) as $productId => $quantity) {
+                $needed[$productId] = ($needed[$productId] ?? 0) + $quantity;
+                $lineOf[$productId] ??= $index;
+            }
+        }
+
+        // shortcut: not locked, so two registers selling the last units at the same instant can both pass; lock the product rows if that ever matters.
+        $stock = InventoryMovement::query()
+            ->where('store_id', $store->id)
+            ->whereIn('product_id', array_keys($needed))
+            ->groupBy('product_id')
+            ->selectRaw('product_id, sum(quantity) as total')
+            ->pluck('total', 'product_id');
+
+        foreach ($needed as $productId => $quantity) {
+            if ($quantity > (int) ($stock[$productId] ?? 0)) {
+                $index = $lineOf[$productId];
+
+                throw ValidationException::withMessages(["items.$index.quantity" => __('pos.out_of_stock', ['name' => $lines[$index]['product']->name])]);
+            }
+        }
+    }
 
     /**
      * Registers a completed sale. Money is in cents, quantities in thousandths, rates in basis points.
@@ -87,6 +124,10 @@ class SaleService
                     'tax_rate' => $product->tax_rate,
                     'ieps_rate' => $product->ieps_rate,
                 ];
+            }
+
+            if (Setting::values()['out_of_stock'] === 'block') {
+                $this->ensureStock($store, $lines);
             }
 
             $shares = self::spreadDiscount(array_map(fn (array $line) => $line['gross'] - $line['discount'], $lines), $saleDiscount);

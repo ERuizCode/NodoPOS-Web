@@ -13,6 +13,7 @@ use App\Models\ProductPriceTier;
 use App\Models\ProductStore;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\SaleService;
 use Illuminate\Http\RedirectResponse;
@@ -74,6 +75,9 @@ class PosController extends Controller
                         ? $customer->credit_limit_cents - (int) $customer->getAttribute('credit_balance_cents')
                         : null,
                 ])),
+            // Price check (F6): what a code or name costs and how much is left, without touching the cart.
+            'priceCheck' => Inertia::optional(fn () => $this->priceCheck($this->queryString($request, 'price_check'), $storeId)),
+            'outOfStock' => Setting::values()['out_of_stock'],
             'canDiscount' => $request->user()->can('apply discounts'),
             'lastSale' => $request->session()->get('lastSale'),
         ]);
@@ -237,6 +241,36 @@ class PosController extends Controller
 
         return $products
             ->map(fn (Product $product) => [...$map($product), 'variants' => $byParent->get($product->id, collect())->map($map)->values()->all()])
+            ->all();
+    }
+
+    /**
+     * Sellable products for a price check: exact code matches first, variants listed on their own, at most 5.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function priceCheck(string $term, string $storeId): array
+    {
+        if ($term === '') {
+            return [];
+        }
+
+        // A product with variants is not sold itself: its variants stand in for it.
+        $found = [];
+
+        foreach ($this->searchProducts($term, $storeId, '') as $product) {
+            $variants = $product['variants'];
+
+            foreach (is_array($variants) && $variants !== [] ? $variants : [$product] as $item) {
+                $found[] = $item;
+            }
+        }
+
+        return collect($found)
+            ->unique('id')
+            ->sortByDesc(fn (array $product) => $product['barcode'] === $term || $product['sku'] === $term)
+            ->take(5)
+            ->values()
             ->all();
     }
 }

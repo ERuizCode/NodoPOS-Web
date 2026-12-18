@@ -866,7 +866,7 @@
     "pos.items_count": "Artículos: :count",
     "pos.added": "Agregado: :name",
     "pos.exact": "Exacto",
-    "pos.shortcuts_hint": "F2 buscar · F4 cobrar · F8 poner en espera",
+    "pos.shortcuts_hint": "F2 buscar · F4 cobrar · F6 consultar precio · F8 poner en espera · F9 último ticket · Supr quitar la última línea · + / − cantidad · 6* antes del código agrega 6",
     "common.filters": "Filtros",
     "common.add": "Agregar",
     "common.increase": "Aumentar",
@@ -1177,5 +1177,13 @@
     "nav.skip_to_content": "Saltar al contenido",
     "users.has_open_register": "Tiene abierta «:register». Ciérrala primero, contando el efectivo.",
     "users.open_register_notice": "Este usuario tiene abierta «:register». Para desactivarlo o eliminarlo, primero ciérrala.",
-    "users.close_register": "Cerrar caja"
+    "users.close_register": "Cerrar caja",
+    "pos.out_of_stock": "No hay existencia suficiente de :name.",
+    "pos.add_anyway": "Agregar de todos modos",
+    "pos.price_check": "Consultar precio",
+    "pos.price_check_help": "Escanea o escribe un producto para ver su precio y existencia sin agregarlo al carrito.",
+    "business.out_of_stock": "Al vender sin existencia",
+    "business.out_of_stock_warn": "Avisar",
+    "business.out_of_stock_block": "Bloquear",
+    "business.out_of_stock_help": "Avisar deja agregar el producto tras confirmar; Bloquear no deja venderlo hasta registrar una entrada."
 }

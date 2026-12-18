@@ -866,7 +866,7 @@
     "pos.items_count": "Items: :count",
     "pos.added": "Added: :name",
     "pos.exact": "Exact",
-    "pos.shortcuts_hint": "F2 search · F4 charge · F8 park",
+    "pos.shortcuts_hint": "F2 search · F4 charge · F6 price check · F8 park · F9 last receipt · Delete removes the last line · + / − quantity · 6* before a code adds 6",
     "common.filters": "Filters",
     "common.add": "Add",
     "common.increase": "Increase",
@@ -1177,5 +1177,13 @@
     "nav.skip_to_content": "Skip to content",
     "users.has_open_register": "They have “:register” open. Close it first, counting the cash.",
     "users.open_register_notice": "This user has “:register” open. To deactivate or delete them, close it first.",
-    "users.close_register": "Close register"
+    "users.close_register": "Close register",
+    "pos.out_of_stock": "Not enough stock of :name.",
+    "pos.add_anyway": "Add anyway",
+    "pos.price_check": "Price check",
+    "pos.price_check_help": "Scan or type a product to see its price and stock without adding it to the cart.",
+    "business.out_of_stock": "When selling without stock",
+    "business.out_of_stock_warn": "Warn",
+    "business.out_of_stock_block": "Block",
+    "business.out_of_stock_help": "Warn lets the product be added after confirming; Block stops the sale until stock is received."
 }

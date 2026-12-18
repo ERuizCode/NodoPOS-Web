@@ -32,6 +32,7 @@ class SettingsTest extends TestCase
             'default_tax_rate' => '16.5',
             'default_locale' => 'en',
             'logo_type' => 'nodopos',
+            'out_of_stock' => 'warn',
             ...$overrides,
         ];
     }
@@ -73,14 +74,15 @@ class SettingsTest extends TestCase
             'appearance' => null,
             'logo_type' => 'nodopos',
             'logo_path' => null,
+            'out_of_stock' => 'warn',
         ], Setting::values());
     }
 
     public function test_invalid_values_are_rejected(): void
     {
         $this->actingAs($this->userWithRole('admin'))
-            ->put(route('business.update'), $this->payload(['default_tax_rate' => '101', 'default_locale' => 'xx']))
-            ->assertSessionHasErrors(['default_tax_rate', 'default_locale']);
+            ->put(route('business.update'), $this->payload(['default_tax_rate' => '101', 'default_locale' => 'xx', 'out_of_stock' => 'maybe']))
+            ->assertSessionHasErrors(['default_tax_rate', 'default_locale', 'out_of_stock']);
 
         $this->assertDatabaseCount('settings', 0);
     }

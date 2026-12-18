@@ -26,6 +26,7 @@ const props = defineProps<{
         default_tax_rate: string;
         default_locale: string;
         logo_type: string;
+        out_of_stock: string;
     };
     locales: string[];
 }>();
@@ -216,6 +217,31 @@ defineOptions({
                     <InputError :message="errors.default_locale" />
                 </div>
             </div>
+
+            <fieldset class="grid gap-2" aria-describedby="out_of_stock-help">
+                <legend class="mb-2 text-sm font-medium">
+                    {{ $t('business.out_of_stock') }}
+                </legend>
+                <div class="flex flex-wrap gap-4">
+                    <label
+                        v-for="mode in ['warn', 'block']"
+                        :key="mode"
+                        class="flex items-center gap-2 text-sm"
+                    >
+                        <input
+                            type="radio"
+                            name="out_of_stock"
+                            :value="mode"
+                            :checked="settings.out_of_stock === mode"
+                        />
+                        {{ $t(`business.out_of_stock_${mode}`) }}
+                    </label>
+                </div>
+                <p id="out_of_stock-help" class="text-sm text-muted-foreground">
+                    {{ $t('business.out_of_stock_help') }}
+                </p>
+                <InputError :message="errors.out_of_stock" />
+            </fieldset>
 
             <Button :disabled="processing">{{ $t('common.save') }}</Button>
         </Form>

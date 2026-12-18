@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { Languages } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
@@ -169,7 +170,10 @@ defineOptions({
                 <Label for="locale">{{ $t('stores.locale') }}</Label>
                 <Select v-model="locale">
                     <SelectTrigger id="locale" class="w-full">
-                        <SelectValue>{{ localeLabel }}</SelectValue>
+                        <span class="flex items-center gap-2">
+                            <Languages class="size-4 text-muted-foreground" />
+                            <SelectValue>{{ localeLabel }}</SelectValue>
+                        </span>
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem

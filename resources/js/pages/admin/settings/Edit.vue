@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { Languages } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import SettingsController from '@/actions/App/Http/Controllers/Admin/SettingsController';
@@ -136,7 +137,12 @@ defineOptions({
                             class="w-full"
                             aria-describedby="default_locale-help"
                         >
-                            <SelectValue>{{ localeLabel }}</SelectValue>
+                            <span class="flex items-center gap-2">
+                                <Languages
+                                    class="size-4 text-muted-foreground"
+                                />
+                                <SelectValue>{{ localeLabel }}</SelectValue>
+                            </span>
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem

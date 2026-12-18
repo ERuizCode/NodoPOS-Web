@@ -414,6 +414,17 @@ const discardParked = (sale: ParkedSale) => {
     }
 };
 
+// Drops the resumed sale in the cart, as discarding it from the row would.
+const discardCurrent = () => {
+    if (window.confirm(trans('pos.parked_discard_confirm'))) {
+        cart.value = [];
+        customer.value = null;
+        saleDiscount.value = { type: 'percent', value: '' };
+        errors.value = {};
+        focusSearch();
+    }
+};
+
 const parkedTotal = (sale: ParkedSale) =>
     saleTotals(sale.cart, sale.discount ?? null).total;
 
@@ -589,21 +600,61 @@ const confirmSale = () => {
                 <Heading :title="$t('pos.title')" />
                 <!-- Parked sales sit by the title: a click resumes; hovering shows the details and the actions. -->
                 <template v-for="row in parkedRow" :key="row.number">
-                    <!-- The sale in the cart: highlighted, it is the chosen one. -->
-                    <Button
-                        v-if="row.sale === null"
-                        type="button"
-                        size="sm"
-                        class="max-w-56"
-                        aria-current="true"
-                        @click="focusSearch"
-                    >
-                        <span class="truncate">
-                            #{{ row.number }} ·
-                            {{ parkedLabel({ customer, cart }) }} ·
-                            {{ format(totals.total) }}
+                    <!-- The sale in the cart: highlighted, it is the chosen one; hovering offers to discard it. -->
+                    <HoverCardRoot v-if="row.sale === null" :open-delay="200">
+                        <span class="inline-flex items-center">
+                            <HoverCardTrigger as-child>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    class="max-w-56"
+                                    aria-current="true"
+                                    @click="focusSearch"
+                                >
+                                    <span class="truncate">
+                                        #{{ row.number }} ·
+                                        {{ parkedLabel({ customer, cart }) }} ·
+                                        {{ format(totals.total) }}
+                                    </span>
+                                </Button>
+                            </HoverCardTrigger>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                class="md:hidden"
+                                :aria-label="`${$t('pos.discard')}: #${row.number}`"
+                                @click="discardCurrent"
+                            >
+                                <X class="size-4" />
+                            </Button>
                         </span>
-                    </Button>
+                        <HoverCardPortal>
+                            <HoverCardContent
+                                align="start"
+                                :side-offset="4"
+                                class="z-50 w-60 space-y-2 rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md"
+                            >
+                                <p>
+                                    <span class="font-medium">{{
+                                        format(totals.total)
+                                    }}</span>
+                                    ·
+                                    {{
+                                        customer?.name ?? $t('pos.no_customer')
+                                    }}
+                                </p>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    @click="discardCurrent"
+                                >
+                                    {{ $t('pos.discard') }}
+                                </Button>
+                            </HoverCardContent>
+                        </HoverCardPortal>
+                    </HoverCardRoot>
                     <HoverCardRoot v-else :open-delay="200">
                         <span class="inline-flex items-center">
                             <HoverCardTrigger as-child>

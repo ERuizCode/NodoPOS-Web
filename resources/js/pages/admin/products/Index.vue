@@ -236,7 +236,7 @@ const submitImport = () => {
                         <TableCell class="max-md:hidden">
                             <Badge
                                 :variant="
-                                    product.active ? 'default' : 'secondary'
+                                    product.active ? 'success' : 'secondary'
                                 "
                             >
                                 {{

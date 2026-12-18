@@ -302,7 +302,7 @@ const revoke = async (device: DeviceRow) => {
                             </p>
                         </div>
                         <Badge
-                            :variant="device.revoked ? 'secondary' : 'default'"
+                            :variant="device.revoked ? 'secondary' : 'success'"
                         >
                             {{
                                 $t(
@@ -369,7 +369,7 @@ const revoke = async (device: DeviceRow) => {
                         <TableCell>
                             <Badge
                                 :variant="
-                                    device.revoked ? 'secondary' : 'default'
+                                    device.revoked ? 'secondary' : 'success'
                                 "
                             >
                                 {{

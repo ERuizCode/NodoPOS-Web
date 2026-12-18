@@ -98,7 +98,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
                         <TableCell class="max-md:hidden">
                             <Badge
                                 :variant="
-                                    store.active ? 'default' : 'secondary'
+                                    store.active ? 'success' : 'secondary'
                                 "
                             >
                                 {{

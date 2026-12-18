@@ -20,6 +20,15 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -489,7 +498,47 @@ const confirmSale = () => {
 
     <div class="flex h-full min-w-0 flex-1 flex-col gap-4 p-4 pb-28 lg:pb-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <Heading :title="$t('pos.title')" />
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+                <Heading :title="$t('pos.title')" />
+                <!-- Parked sales sit by the title so they take no room in the cart column. -->
+                <DropdownMenu v-if="parked.length > 0">
+                    <DropdownMenuTrigger as-child>
+                        <Button type="button" variant="outline" size="sm">
+                            {{ $t('pos.parked') }} ({{ parked.length }})
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" class="w-64">
+                        <DropdownMenuGroup
+                            v-for="(sale, index) in parked"
+                            :key="sale.id"
+                        >
+                            <DropdownMenuSeparator v-if="index > 0" />
+                            <DropdownMenuLabel class="font-normal">
+                                <span class="font-medium">{{
+                                    format(parkedTotal(sale))
+                                }}</span>
+                                ·
+                                {{
+                                    sale.customer?.name ?? $t('pos.no_customer')
+                                }}
+                                ·
+                                {{
+                                    new Date(sale.parked_at).toLocaleTimeString(
+                                        page.props.locale,
+                                        { hour: '2-digit', minute: '2-digit' },
+                                    )
+                                }}
+                            </DropdownMenuLabel>
+                            <DropdownMenuItem @select="resume(sale)">
+                                {{ $t('pos.resume') }}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem @select="discardParked(sale)">
+                                {{ $t('pos.discard') }}
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
             <p class="text-sm text-muted-foreground">
                 {{ session.store }} · {{ session.register }}
             </p>
@@ -714,66 +763,6 @@ const confirmSale = () => {
                         >
                             {{ errors.customer_id }}
                         </p>
-                    </CardContent>
-                </Card>
-
-                <Card v-if="parked.length > 0">
-                    <CardHeader>
-                        <CardTitle class="text-sm font-medium">
-                            {{ $t('pos.parked') }} ({{ parked.length }})
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <ul class="divide-y text-sm">
-                            <li
-                                v-for="sale in parked"
-                                :key="sale.id"
-                                class="flex flex-wrap items-center justify-between gap-2 py-2"
-                            >
-                                <span class="min-w-0">
-                                    <span class="font-medium">{{
-                                        format(parkedTotal(sale))
-                                    }}</span>
-                                    ·
-                                    {{
-                                        sale.customer?.name ??
-                                        $t('pos.no_customer')
-                                    }}
-                                    ·
-                                    {{
-                                        new Date(
-                                            sale.parked_at,
-                                        ).toLocaleTimeString(
-                                            page.props.locale,
-                                            {
-                                                hour: '2-digit',
-                                                minute: '2-digit',
-                                            },
-                                        )
-                                    }}
-                                </span>
-                                <span class="flex gap-2">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        :aria-label="`${$t('pos.resume')}: ${format(parkedTotal(sale))}`"
-                                        @click="resume(sale)"
-                                    >
-                                        {{ $t('pos.resume') }}
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        :aria-label="`${$t('pos.discard')}: ${format(parkedTotal(sale))}`"
-                                        @click="discardParked(sale)"
-                                    >
-                                        {{ $t('pos.discard') }}
-                                    </Button>
-                                </span>
-                            </li>
-                        </ul>
                     </CardContent>
                 </Card>
 

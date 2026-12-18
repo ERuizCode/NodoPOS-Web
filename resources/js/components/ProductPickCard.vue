@@ -5,11 +5,18 @@ import { Button } from '@/components/ui/button';
 import { formatQuantity } from '@/lib/quantity';
 
 // Same look as the POS cards: tap to add, a badge with what is already in the list, and -/+.
-defineProps<{
-    name: string;
-    imageUrl: string | null;
-    count: number;
-}>();
+withDefaults(
+    defineProps<{
+        name: string;
+        imageUrl: string | null;
+        count: number;
+        // Screen reader text for the card; defaults to "Add: <name>".
+        label?: string;
+        // Products with variants open a picker instead, so they get no -/+.
+        controls?: boolean;
+    }>(),
+    { label: undefined, controls: true },
+);
 
 defineEmits<{
     add: [];
@@ -25,10 +32,10 @@ defineEmits<{
         <button
             type="button"
             class="flex flex-1 flex-col text-left transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            :aria-label="`${$t('common.add')}: ${name}`"
+            :aria-label="label ?? `${$t('common.add')}: ${name}`"
             @click="$emit('add')"
         >
-            <div class="aspect-[4/3] w-full">
+            <div class="aspect-square w-full overflow-hidden">
                 <ProductImage :src="imageUrl" :alt="name" />
             </div>
             <div class="min-w-0 space-y-1 p-2 text-xs">
@@ -45,7 +52,7 @@ defineEmits<{
         >
             {{ formatQuantity(count) }}
         </span>
-        <div class="flex items-center justify-between border-t">
+        <div v-if="controls" class="flex items-center justify-between border-t">
             <Button
                 type="button"
                 variant="ghost"

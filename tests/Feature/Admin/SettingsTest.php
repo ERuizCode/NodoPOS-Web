@@ -6,6 +6,8 @@ use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -29,6 +31,7 @@ class SettingsTest extends TestCase
             'receipt_footer' => '',
             'default_tax_rate' => '16.5',
             'default_locale' => 'en',
+            'logo_type' => 'nodopos',
             ...$overrides,
         ];
     }
@@ -67,6 +70,9 @@ class SettingsTest extends TestCase
             'receipt_footer' => null,
             'default_tax_rate' => '1650',
             'default_locale' => 'en',
+            'appearance' => null,
+            'logo_type' => 'nodopos',
+            'logo_path' => null,
         ], Setting::values());
     }
 
@@ -88,5 +94,66 @@ class SettingsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('defaultTaxRate', '8.00'));
         $this->actingAs($admin)->get(route('admin.stores.create'))
             ->assertInertia(fn (Assert $page) => $page->where('defaultLocale', 'en'));
+    }
+
+    public function test_logo_upload_is_stored_under_branding(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->userWithRole('admin'))
+            ->put(route('business.update'), $this->payload([
+                'logo_type' => 'image',
+                'logo' => UploadedFile::fake()->image('logo.png', 200, 200),
+            ]))
+            ->assertRedirect(route('business.edit'));
+
+        $path = Setting::values()['logo_path'];
+        $this->assertStringStartsWith('branding/', (string) $path);
+        Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_image_logo_needs_a_file(): void
+    {
+        $this->actingAs($this->userWithRole('admin'))
+            ->put(route('business.update'), $this->payload(['logo_type' => 'image']))
+            ->assertSessionHasErrors('logo');
+    }
+
+    public function test_switching_away_from_image_deletes_the_logo(): void
+    {
+        Storage::fake('public');
+        $admin = $this->userWithRole('admin');
+        $this->actingAs($admin)->put(route('business.update'), $this->payload([
+            'logo_type' => 'image',
+            'logo' => UploadedFile::fake()->image('logo.png'),
+        ]));
+        $path = (string) Setting::values()['logo_path'];
+
+        $this->actingAs($admin)->put(route('business.update'), $this->payload(['logo_type' => 'initials']))
+            ->assertSessionHasNoErrors();
+
+        Storage::disk('public')->assertMissing($path);
+        $this->assertNull(Setting::values()['logo_path']);
+    }
+
+    public function test_business_form_keeps_the_default_appearance(): void
+    {
+        Setting::store(['appearance' => '{"accent":"blue"}']);
+
+        $this->actingAs($this->userWithRole('admin'))->put(route('business.update'), $this->payload());
+
+        $this->assertSame('{"accent":"blue"}', Setting::values()['appearance']);
+    }
+
+    public function test_brand_icon_renders_initials_and_redirects_for_nodopos(): void
+    {
+        $this->get(route('brand-icon'))->assertRedirect('/favicon.svg');
+
+        Setting::store(['business_name' => 'Tienda <Lupita>', 'logo_type' => 'initials']);
+
+        $this->get(route('brand-icon'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml')
+            ->assertSee('T&lt;', false);
     }
 }

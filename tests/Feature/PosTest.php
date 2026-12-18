@@ -156,7 +156,7 @@ class PosTest extends TestCase
             ->where('results.0.stock', 5000));
 
         // One query per kind of data (tiers included), never one per product.
-        $this->assertLessThan(18, $queries);
+        $this->assertLessThan(19, $queries);
     }
 
     public function test_grid_lists_exactly_the_active_products_by_name(): void

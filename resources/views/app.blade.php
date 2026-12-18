@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+@php
+    $look = $appearanceAttrs ?? [];
+    $accentIsHex = str_starts_with($look['accent'] ?? '', '#');
+@endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'system') == 'dark'])
+    data-accent="{{ $accentIsHex ? 'custom' : ($look['accent'] ?? 'neutral') }}"
+    data-radius="{{ $look['radius'] ?? 'soft' }}"
+    data-text-size="{{ $look['text_size'] ?? 'normal' }}"
+    data-density="{{ $look['density'] ?? 'normal' }}"
+    @if ($accentIsHex) style="--accent-custom: {{ $look['accent'] }}" @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,15 +39,14 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="{{ route('brand-icon') }}?v={{ $brandVersion ?? '' }}">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         @fonts
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ $brandName ?? config('app.name', 'Laravel') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

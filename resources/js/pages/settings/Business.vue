@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, usePage } from '@inertiajs/vue3';
 import { Languages } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
@@ -25,10 +25,15 @@ const props = defineProps<{
         receipt_footer: string | null;
         default_tax_rate: string;
         default_locale: string;
+        logo_type: string;
     };
     locales: string[];
 }>();
 
+const logoType = ref(props.settings.logo_type);
+const logoTypes = ['nodopos', 'initials', 'icon', 'image'] as const;
+const page = usePage();
+const branding = computed(() => page.props.branding);
 const locale = ref(props.settings.default_locale);
 const localeLabel = computed(() => trans(`language.${locale.value}`));
 
@@ -71,6 +76,48 @@ defineOptions({
                     autocomplete="off"
                 />
                 <InputError :message="errors.business_name" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label>{{ $t('business.logo') }}</Label>
+                <div class="flex items-center gap-4">
+                    <img
+                        v-if="
+                            branding.logo_type === 'image' && branding.logo_url
+                        "
+                        :src="branding.logo_url"
+                        alt=""
+                        class="size-12 rounded-md object-cover"
+                    />
+                    <div class="flex flex-wrap gap-4">
+                        <label
+                            v-for="type in logoTypes"
+                            :key="type"
+                            class="flex items-center gap-2 text-sm"
+                        >
+                            <input
+                                v-model="logoType"
+                                type="radio"
+                                name="logo_type"
+                                :value="type"
+                            />
+                            {{ $t(`business.logo_type.${type}`) }}
+                        </label>
+                    </div>
+                </div>
+                <Input
+                    v-if="logoType === 'image'"
+                    id="logo"
+                    name="logo"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    :aria-label="$t('business.logo_upload')"
+                />
+                <p class="text-sm text-muted-foreground">
+                    {{ $t('business.logo_help') }}
+                </p>
+                <InputError :message="errors.logo" />
+                <InputError :message="errors.logo_type" />
             </div>
 
             <div class="grid gap-2">

@@ -17,23 +17,23 @@ class ProductImageService
 
     private const MAX_PIXELS = 24_000_000;
 
-    public function store(UploadedFile $file): string
+    public function store(UploadedFile $file, string $folder = 'products', string $field = 'image'): string
     {
         $contents = (string) $file->get();
         $size = @getimagesizefromstring($contents);
 
         if ($size === false || $size[0] < 1 || $size[1] < 1) {
-            throw ValidationException::withMessages(['image' => __('products.image_invalid')]);
+            throw ValidationException::withMessages([$field => __('products.image_invalid')]);
         }
 
         // Cap pixels before decoding so a small compressed image cannot exhaust memory.
         if ($size[0] * $size[1] > self::MAX_PIXELS) {
-            throw ValidationException::withMessages(['image' => __('products.image_too_large')]);
+            throw ValidationException::withMessages([$field => __('products.image_too_large')]);
         }
 
         $image = @imagecreatefromstring($contents);
         if ($image === false) {
-            throw ValidationException::withMessages(['image' => __('products.image_invalid')]);
+            throw ValidationException::withMessages([$field => __('products.image_invalid')]);
         }
 
         if ($size[2] === IMAGETYPE_JPEG) {
@@ -57,7 +57,7 @@ class ProductImageService
                 IMG_BICUBIC,
             );
             if ($resized === false) {
-                throw ValidationException::withMessages(['image' => __('products.image_invalid')]);
+                throw ValidationException::withMessages([$field => __('products.image_invalid')]);
             }
             $image = $resized;
             imagealphablending($image, false);
@@ -69,10 +69,10 @@ class ProductImageService
         $bytes = (string) ob_get_clean();
 
         if (! $encoded || $bytes === '') {
-            throw ValidationException::withMessages(['image' => __('products.image_invalid')]);
+            throw ValidationException::withMessages([$field => __('products.image_invalid')]);
         }
 
-        $path = 'products/'.Str::uuid().'.webp';
+        $path = $folder.'/'.Str::uuid().'.webp';
         if (! Storage::disk('public')->put($path, $bytes)) {
             throw new RuntimeException('Could not store the product image.');
         }

@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Models\Permission;
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\AppearanceService;
 use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -40,6 +42,13 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        $settings = $request->attributes->get('settings') ?? Setting::values();
+        $appearance = app(AppearanceService::class)->forUser($user instanceof User ? $user : null, $settings);
+
+        // Guests keep the theme their browser remembers, as in the first render.
+        if (! $user instanceof User && in_array($request->cookie('appearance'), AppearanceService::OPTIONS['theme'], true)) {
+            $appearance['theme'] = $request->cookie('appearance');
+        }
 
         return [
             ...parent::share($request),
@@ -57,7 +66,10 @@ class HandleInertiaRequests extends Middleware
             'locale' => app()->getLocale(),
             'locales' => SetLocale::locales(),
             'timezone' => (string) config('app.display_timezone'),
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'appearance' => $appearance,
+            'branding' => fn () => app(AppearanceService::class)->branding($settings),
+            // The sidebar the user toggled by hand (cookie) wins; otherwise their saved preference decides.
+            'sidebarOpen' => $request->hasCookie('sidebar_state') ? $request->cookie('sidebar_state') === 'true' : $appearance['sidebar'] !== 'icons',
         ];
     }
 }

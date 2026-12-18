@@ -1,15 +1,19 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { i18nVue } from 'laravel-vue-i18n';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
+import { applyAppearance } from '@/lib/appearance';
 import { initializeFlashToast } from '@/lib/flashToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'NodoPOS';
 
+// The business name (Settings > Business) replaces the app name in the tab title.
+let brandName = appName;
+
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => (title ? `${title} - ${brandName}` : brandName),
     layout: (name) => {
         switch (true) {
             case name.startsWith('auth/'):
@@ -46,6 +50,14 @@ void createInertiaApp({
 
 // This will set light / dark mode on page load...
 initializeTheme();
+
+// Each page carries the user's effective look and the business branding.
+router.on('navigate', (event) => {
+    const { appearance, branding } = event.detail.page.props;
+
+    brandName = branding?.name || appName;
+    applyAppearance(appearance);
+});
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();

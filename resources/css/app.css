@@ -132,6 +132,112 @@
     --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* Appearance: accent, corners, text size and density, chosen per user (data attributes on <html>, or on a swatch). */
+[data-accent='blue'] {
+    --primary: oklch(0.546 0.245 262.881);
+}
+
+.dark [data-accent='blue'],
+.dark[data-accent='blue'] {
+    --primary: oklch(0.623 0.214 259.815);
+}
+
+[data-accent='green'] {
+    --primary: oklch(0.527 0.154 150.069);
+}
+
+.dark [data-accent='green'],
+.dark[data-accent='green'] {
+    --primary: oklch(0.627 0.194 149.214);
+}
+
+[data-accent='violet'] {
+    --primary: oklch(0.541 0.281 293.009);
+}
+
+.dark [data-accent='violet'],
+.dark[data-accent='violet'] {
+    --primary: oklch(0.606 0.25 292.717);
+}
+
+[data-accent='pink'] {
+    --primary: oklch(0.592 0.249 0.584);
+}
+
+.dark [data-accent='pink'],
+.dark[data-accent='pink'] {
+    --primary: oklch(0.656 0.241 354.308);
+}
+
+[data-accent='orange'] {
+    --primary: oklch(0.646 0.222 41.116);
+}
+
+.dark [data-accent='orange'],
+.dark[data-accent='orange'] {
+    --primary: oklch(0.705 0.213 47.604);
+}
+
+[data-accent='red'] {
+    --primary: oklch(0.577 0.245 27.325);
+}
+
+.dark [data-accent='red'],
+.dark[data-accent='red'] {
+    --primary: oklch(0.637 0.237 25.331);
+}
+
+[data-accent='brown'] {
+    --primary: oklch(0.473 0.137 46.201);
+}
+
+.dark [data-accent='brown'],
+.dark[data-accent='brown'] {
+    --primary: oklch(0.555 0.163 48.998);
+}
+
+[data-accent='custom'] {
+    --primary: var(--accent-custom);
+}
+
+/* shortcut: relative color syntax needs Chrome 119+/Safari 16.4+/Firefox 128+; precompute foregrounds if older browsers matter */
+[data-accent]:not([data-accent='neutral']) {
+    --primary-foreground: oklch(
+        from var(--primary) clamp(0, (0.62 - l) * 1000, 1) 0 0
+    );
+    --ring: var(--primary);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+}
+
+html[data-radius='sharp'] {
+    --radius: 0.25rem;
+}
+
+html[data-radius='round'] {
+    --radius: 1rem;
+}
+
+html[data-text-size='small'] {
+    font-size: 14px;
+}
+
+html[data-text-size='large'] {
+    font-size: 18px;
+}
+
+html[data-text-size='xlarge'] {
+    font-size: 20px;
+}
+
+html[data-density='compact'] {
+    --spacing: 0.2rem;
+}
+
+html[data-density='comfortable'] {
+    --spacing: 0.3rem;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

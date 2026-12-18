@@ -9,9 +9,9 @@ trait Syncable
 {
     public static function bootSyncable(): void
     {
-        // remember_token and updated_at alone are not business changes (e.g. login with "remember me").
+        // remember_token, updated_at and appearance alone are not business changes (login "remember me", a personal look that is never synced).
         static::saving(function ($model) {
-            if (! $model->exists || array_diff_key($model->getDirty(), ['remember_token' => true, 'updated_at' => true]) !== []) {
+            if (! $model->exists || array_diff_key($model->getDirty(), ['remember_token' => true, 'updated_at' => true, 'appearance' => true]) !== []) {
                 $model->change_number = ChangeCounter::next();
             }
         });

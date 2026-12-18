@@ -1,6 +1,23 @@
 export type Appearance = 'light' | 'dark' | 'system';
 export type ResolvedAppearance = 'light' | 'dark';
 
+/** Effective look of the current user; accent is a preset name or a #rrggbb hex. */
+export type AppearancePrefs = {
+    theme: Appearance;
+    accent: string;
+    radius: 'sharp' | 'soft' | 'round';
+    text_size: 'small' | 'normal' | 'large' | 'xlarge';
+    density: 'compact' | 'normal' | 'comfortable';
+    sidebar: 'expanded' | 'icons';
+};
+
+export type Branding = {
+    name: string;
+    logo_type: 'nodopos' | 'initials' | 'icon' | 'image';
+    logo_url: string | null;
+    initials: string;
+};
+
 export type AppVariant = 'header' | 'sidebar';
 
 export type FlashToast = {

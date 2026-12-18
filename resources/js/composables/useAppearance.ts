@@ -85,6 +85,14 @@ export function initializeTheme(): void {
 
 const appearance = ref<Appearance>('system');
 
+/** Applies a theme and remembers it in this browser (localStorage for the client, cookie for the first render). */
+export function storeTheme(value: Appearance): void {
+    appearance.value = value;
+    localStorage.setItem('appearance', value);
+    setCookie('appearance', value);
+    updateTheme(value);
+}
+
 export function useAppearance(): UseAppearanceReturn {
     onMounted(() => {
         const savedAppearance = localStorage.getItem(
@@ -105,15 +113,7 @@ export function useAppearance(): UseAppearanceReturn {
     });
 
     function updateAppearance(value: Appearance) {
-        appearance.value = value;
-
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', value);
-
-        // Store in cookie for SSR...
-        setCookie('appearance', value);
-
-        updateTheme(value);
+        storeTheme(value);
     }
 
     return {

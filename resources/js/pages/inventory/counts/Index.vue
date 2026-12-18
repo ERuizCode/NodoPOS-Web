@@ -34,6 +34,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
+import { formatDateTime } from '@/lib/date';
 import type {
     InventoryCategory,
     InventoryCountRow,
@@ -79,7 +80,7 @@ watch(storeFilter, (value) =>
 );
 
 const formatDate = (value: string | null) =>
-    value ? new Date(value).toLocaleString(page.props.locale) : '';
+    value ? formatDateTime(value, page.props.locale, page.props.timezone) : '';
 
 const statusVariant = (status: InventoryCountRow['status']) =>
     status === 'open'

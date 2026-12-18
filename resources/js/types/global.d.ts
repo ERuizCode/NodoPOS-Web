@@ -20,6 +20,7 @@ declare module '@inertiajs/core' {
             name: string;
             locale: string;
             locales: string[];
+            timezone: string;
             auth: Auth;
             lowStock: number | null;
             sidebarOpen: boolean;

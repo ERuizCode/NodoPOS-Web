@@ -36,6 +36,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { confirmDelete } from '@/lib/confirm';
+import { formatDateTime } from '@/lib/date';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity, stepFor } from '@/lib/quantity';
 import { lineTotals, saleTotals, toCents, unitPrice } from '@/lib/sale';
@@ -714,10 +715,10 @@ const confirmSale = () => {
                                     }}
                                     ·
                                     {{
-                                        new Date(
+                                        formatDateTime(
                                             row.sale.parked_at,
-                                        ).toLocaleTimeString(
                                             page.props.locale,
+                                            page.props.timezone,
                                             {
                                                 hour: '2-digit',
                                                 minute: '2-digit',

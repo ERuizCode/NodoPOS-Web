@@ -26,6 +26,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { formatDateTime } from '@/lib/date';
 import { useFormatCents } from '@/lib/money';
 import type {
     Paginated,
@@ -53,7 +54,7 @@ const page = usePage();
 
 const format = useFormatCents();
 const formatDate = (value: string) =>
-    new Date(value).toLocaleString(page.props.locale);
+    formatDateTime(value, page.props.locale, page.props.timezone);
 
 // Reka's Select does not accept empty values, so "all" stands for no filter.
 const ALL = 'all';

@@ -258,6 +258,9 @@ class SaleHistoryTest extends TestCase
 
         $this->actingAs($manager)->post(route('sales.cancel', $sale), ['reason' => 'Not my store'])->assertForbidden();
         $this->assertSame('completed', $sale->fresh()->status);
+
+        $this->expectException(ValidationException::class);
+        app(SaleService::class)->cancel($manager, $sale, 'Not my store');
     }
 
     public function test_day_filter_uses_the_display_timezone(): void

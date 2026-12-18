@@ -22,6 +22,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { formatDateTime } from '@/lib/date';
 import type { Paginated, TransferRow, TransferStatus } from '@/types';
 
 defineOptions({
@@ -60,7 +61,7 @@ watch(status, (value) =>
 );
 
 const formatDate = (value: string | null) =>
-    value ? new Date(value).toLocaleString(page.props.locale) : '';
+    value ? formatDateTime(value, page.props.locale, page.props.timezone) : '';
 </script>
 
 <template>

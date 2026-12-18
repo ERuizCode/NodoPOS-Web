@@ -21,6 +21,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { formatDateTime } from '@/lib/date';
 import { formatQuantity, signed } from '@/lib/quantity';
 import type {
     InventoryOption,
@@ -47,7 +48,7 @@ const props = defineProps<{
 const page = usePage();
 
 const formatDate = (value: string) =>
-    new Date(value).toLocaleString(page.props.locale);
+    formatDateTime(value, page.props.locale, page.props.timezone);
 
 const SOURCE_PAGES = {
     sale: SaleController.show,

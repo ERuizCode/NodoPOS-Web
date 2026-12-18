@@ -20,6 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { formatDateTime } from '@/lib/date';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
 import type { SaleDetail, SaleReturn } from '@/types';
@@ -42,7 +43,7 @@ const page = usePage();
 
 const format = useFormatCents();
 const formatDate = (value: string) =>
-    new Date(value).toLocaleString(page.props.locale);
+    formatDateTime(value, page.props.locale, page.props.timezone);
 
 const reason = ref('');
 const errors = ref<Record<string, string>>({});

@@ -24,6 +24,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { formatDateTime } from '@/lib/date';
 import { formatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
 import type {
@@ -68,7 +69,7 @@ const num = (value: Cell) => String(value ?? '');
 const day = (value: Cell) =>
     new Date(`${value}T00:00:00`).toLocaleDateString(locale.value);
 const dateTime = (value: Cell) =>
-    new Date(String(value)).toLocaleString(locale.value);
+    formatDateTime(String(value), locale.value, page.props.timezone);
 const percent = (bp: Cell) => `${(Number(bp) / 100).toFixed(2)}%`;
 const moneyTotal = (key: string) => (totals: Record<string, number>) =>
     formatCents(totals[key] ?? 0, locale.value);

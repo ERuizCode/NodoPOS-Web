@@ -38,6 +38,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { confirmDelete } from '@/lib/confirm';
+import { formatDateTime } from '@/lib/date';
 import type {
     DeviceRow,
     PairableRegister,
@@ -66,7 +67,7 @@ const page = usePage();
 
 const formatDate = (value: string | null) =>
     value
-        ? new Date(value).toLocaleString(page.props.locale)
+        ? formatDateTime(value, page.props.locale, page.props.timezone)
         : trans('devices.never');
 
 // Reka's Select does not accept empty values, so "all" stands for no filter.

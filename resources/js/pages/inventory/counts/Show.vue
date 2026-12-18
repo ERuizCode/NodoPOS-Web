@@ -28,6 +28,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { formatDateTime } from '@/lib/date';
 import { formatQuantity, signed, stepFor } from '@/lib/quantity';
 import type {
     InventoryCountDetail,
@@ -57,7 +58,7 @@ const props = defineProps<{
 const page = usePage();
 
 const formatDate = (value: string | null) =>
-    value ? new Date(value).toLocaleString(page.props.locale) : '';
+    value ? formatDateTime(value, page.props.locale, page.props.timezone) : '';
 
 const search = ref(props.filters.search);
 

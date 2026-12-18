@@ -24,6 +24,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { formatDateTime } from '@/lib/date';
 import { formatQuantity, isWholeUnit } from '@/lib/quantity';
 import type { TransferDetail, TransferItem } from '@/types';
 
@@ -47,7 +48,7 @@ const props = defineProps<{
 const page = usePage();
 
 const formatDate = (value: string | null) =>
-    value ? new Date(value).toLocaleString(page.props.locale) : '';
+    value ? formatDateTime(value, page.props.locale, page.props.timezone) : '';
 
 // Received quantities default to what was sent; the destination lowers what did not arrive.
 const received = ref<Record<string, string>>({});

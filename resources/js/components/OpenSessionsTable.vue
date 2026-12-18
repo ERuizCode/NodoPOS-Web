@@ -10,6 +10,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { formatDateTime } from '@/lib/date';
 import type { OpenSession } from '@/types';
 
 defineProps<{ sessions: OpenSession[] }>();
@@ -17,7 +18,7 @@ defineProps<{ sessions: OpenSession[] }>();
 const page = usePage();
 
 const formatDate = (value: string) =>
-    new Date(value).toLocaleString(page.props.locale);
+    formatDateTime(value, page.props.locale, page.props.timezone);
 </script>
 
 <template>

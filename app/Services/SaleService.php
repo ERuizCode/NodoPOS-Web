@@ -260,6 +260,10 @@ class SaleService
                 throw ValidationException::withMessages(['reason' => __('sales.already_cancelled')]);
             }
 
+            if (! $user->canAccessStore($sale->store_id)) {
+                throw ValidationException::withMessages(['reason' => __('common.store_not_allowed')]);
+            }
+
             if ($sale->returns()->exists()) {
                 throw ValidationException::withMessages(['reason' => __('sales.has_returns')]);
             }

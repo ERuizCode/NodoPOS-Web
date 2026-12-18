@@ -56,6 +56,7 @@ class HandleInertiaRequests extends Middleware
                 : null,
             'locale' => app()->getLocale(),
             'locales' => SetLocale::locales(),
+            'timezone' => (string) config('app.display_timezone'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

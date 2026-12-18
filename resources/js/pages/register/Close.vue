@@ -21,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { formatDateTime } from '@/lib/date';
 import { useFormatCents } from '@/lib/money';
 import type {
     CashMovement,
@@ -169,8 +170,10 @@ const cards = computed(() => [
                 </dt>
                 <dd class="font-medium">
                     {{
-                        new Date(opening.opened_at).toLocaleString(
+                        formatDateTime(
+                            opening.opened_at,
                             page.props.locale,
+                            page.props.timezone,
                         )
                     }}
                 </dd>
@@ -242,9 +245,11 @@ const cards = computed(() => [
                             <div class="text-xs text-muted-foreground">
                                 {{ movement.user }} ·
                                 {{
-                                    new Date(
+                                    formatDateTime(
                                         movement.occurred_at,
-                                    ).toLocaleString(page.props.locale)
+                                        page.props.locale,
+                                        page.props.timezone,
+                                    )
                                 }}
                             </div>
                         </div>

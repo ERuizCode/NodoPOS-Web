@@ -4,6 +4,7 @@ namespace Tests\Feature\Settings;
 
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\AppearanceService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -57,16 +58,16 @@ class AppearanceTest extends TestCase
         $this->assertSame($before, $user->fresh()->change_number);
     }
 
-    public function test_delete_resets_to_the_business_default(): void
+    public function test_delete_resets_to_the_factory_look(): void
     {
         Setting::store(['appearance' => json_encode(['accent' => 'green'])]);
         $user = User::factory()->create(['appearance' => ['accent' => 'red']]);
 
         $this->actingAs($user)->delete(route('appearance.destroy'))->assertRedirect();
 
-        $this->assertNull($user->fresh()->appearance);
+        $this->assertSame(AppearanceService::DEFAULTS, $user->fresh()->appearance);
         $this->actingAs($user->fresh())->get(route('appearance.edit'))
-            ->assertInertia(fn (Assert $page) => $page->where('appearance.accent', 'green'));
+            ->assertInertia(fn (Assert $page) => $page->where('appearance', AppearanceService::DEFAULTS));
     }
 
     public function test_only_managers_can_set_the_default(): void

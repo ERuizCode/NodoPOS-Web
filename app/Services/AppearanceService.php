@@ -63,9 +63,10 @@ class AppearanceService
         $user->save();
     }
 
+    /** Back to the factory look, stored explicitly so it also wins over the business default. */
     public function reset(User $user): void
     {
-        $user->appearance = null;
+        $user->appearance = self::DEFAULTS;
         $user->save();
     }
 

@@ -392,7 +392,7 @@
     "appearance.sidebar": "Menú",
     "appearance.sidebar_options.expanded": "Expandido",
     "appearance.sidebar_options.icons": "Solo iconos",
-    "appearance.reset": "Restablecer al predeterminado",
+    "appearance.reset": "Restablecer valores de fábrica",
     "appearance.set_default_note": "Los cambios de apariencia del administrador se usarán para los usuarios sin apariencia personalizada.",
     "appearance.default_saved": "Apariencia predeterminada guardada.",
     "powered_by": "Powered by NodoPOS",

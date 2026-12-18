@@ -266,6 +266,34 @@ class PosTest extends TestCase
                 ->count('results', 3)));
     }
 
+    public function test_top_sellers_rank_by_units_sold_and_variants_count_for_their_parent(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $once = $this->product(['name' => 'Once']);
+        $often = $this->product(['name' => 'Often']);
+        $this->product(['name' => 'Never']);
+        $shirt = $this->product(['name' => 'Shirt']);
+        $small = $this->product(['name' => 'Shirt S', 'parent_id' => $shirt->id]);
+
+        $this->actingAs($user)->get(route('pos.index', ['category' => 'top']))
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('results', fn (Assert $reloaded) => $reloaded->count('results', 0)));
+
+        foreach ([[$often, 3], [$small, 2], [$once, 1]] as [$product, $quantity]) {
+            $this->actingAs($user)->post(route('pos.sales.store'), $this->payload(
+                [['product_id' => $product->id, 'quantity' => $quantity]],
+                [['method' => 'card', 'amount' => 116 * $quantity]],
+            ))->assertSessionHasNoErrors();
+        }
+
+        $this->actingAs($user)->get(route('pos.index', ['category' => 'top']))
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('results', fn (Assert $reloaded) => $reloaded
+                ->count('results', 3)
+                ->where('results.0.id', $often->id)
+                ->where('results.1.id', $shirt->id)
+                ->where('results.2.id', $once->id)));
+    }
+
     public function test_sale_happy_path(): void
     {
         $user = $this->user();

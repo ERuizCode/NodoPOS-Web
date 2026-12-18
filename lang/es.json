@@ -679,6 +679,8 @@
     "pos.remove_item": "Quitar :name",
     "pos.add_product": "Agregar :name, :price, existencia :stock",
     "pos.discount_type": "Tipo de descuento",
+    "pos.top_sellers": "Más vendidos",
+    "pos.no_top_sellers": "Aún no hay ventas en los últimos 30 días en esta tienda.",
     "pos.all_categories": "Todas",
     "sales.title": "Ventas",
     "sales.receipt": "Ticket",

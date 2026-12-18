@@ -679,6 +679,8 @@
     "pos.remove_item": "Remove :name",
     "pos.add_product": "Add :name, :price, stock :stock",
     "pos.discount_type": "Discount type",
+    "pos.top_sellers": "Best sellers",
+    "pos.no_top_sellers": "No sales in this store in the last 30 days yet.",
     "pos.all_categories": "All",
     "sales.title": "Sales",
     "sales.receipt": "Receipt",

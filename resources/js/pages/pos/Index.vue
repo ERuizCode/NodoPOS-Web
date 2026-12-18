@@ -76,6 +76,8 @@ const METHODS: PaymentMethod[] = ['cash', 'card', 'transfer'];
 const searchInput = ref<InstanceType<typeof Input> | null>(null);
 const search = ref('');
 const category = ref('');
+// Same key as PosController::TOP_SELLERS.
+const TOP_SELLERS = 'top';
 const cart = ref<CartItem[]>([]);
 const customer = ref<PosCustomer | null>(null);
 const customerSearch = ref('');
@@ -104,8 +106,9 @@ onMounted(() => {
 
     // A category that no longer exists (deleted or emptied) falls back to all.
     if (
-        initialCategory &&
-        props.categories.some((item) => item.id === initialCategory)
+        initialCategory === TOP_SELLERS ||
+        (initialCategory &&
+            props.categories.some((item) => item.id === initialCategory))
     ) {
         category.value = initialCategory;
     }
@@ -142,6 +145,7 @@ watch(
     (list) => {
         if (
             category.value !== '' &&
+            category.value !== TOP_SELLERS &&
             !list.some((item) => item.id === category.value)
         ) {
             category.value = '';
@@ -635,6 +639,18 @@ const confirmSale = () => {
                         {{ $t('pos.all_categories') }}
                     </Button>
                     <Button
+                        type="button"
+                        size="sm"
+                        class="shrink-0"
+                        :variant="
+                            category === TOP_SELLERS ? 'default' : 'outline'
+                        "
+                        :aria-pressed="category === TOP_SELLERS"
+                        @click="selectCategory(TOP_SELLERS)"
+                    >
+                        {{ $t('pos.top_sellers') }}
+                    </Button>
+                    <Button
                         v-for="item in categories"
                         :key="item.id"
                         type="button"
@@ -722,6 +738,12 @@ const confirmSale = () => {
                     class="rounded-md border p-3 text-sm text-muted-foreground"
                 >
                     {{ $t('pos.no_results') }}
+                </p>
+                <p
+                    v-else-if="category === TOP_SELLERS"
+                    class="rounded-md border p-3 text-sm text-muted-foreground"
+                >
+                    {{ $t('pos.no_top_sellers') }}
                 </p>
             </div>
 

@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\SaleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -25,6 +26,9 @@ use Inertia\Response;
 class PosController extends Controller
 {
     use FiltersQueries;
+
+    /** Pseudo category: the store's best sellers of the last days. */
+    public const TOP_SELLERS = 'top';
 
     public function __construct(private SaleService $service) {}
 
@@ -49,7 +53,7 @@ class PosController extends Controller
             ->get(['id', 'name']);
 
         $requested = $this->queryString($request, 'category');
-        $category = $categories->contains('id', $requested) ? $requested : '';
+        $category = $requested === self::TOP_SELLERS || $categories->contains('id', $requested) ? $requested : '';
 
         return Inertia::render('pos/Index', [
             'session' => [
@@ -124,6 +128,28 @@ class PosController extends Controller
             ->first();
     }
 
+    /**
+     * Products sold the most in this store over the last 30 days, best first; a variant counts for its parent.
+     *
+     * @return array<int, string>
+     */
+    private function topSellerIds(string $storeId): array
+    {
+        // shortcut: gross units sold (returns not subtracted) and a fixed 30-day window; refine if owners ask.
+        return DB::table('sale_items')
+            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+            ->join('products', 'products.id', '=', 'sale_items.product_id')
+            ->where('sales.store_id', $storeId)
+            ->where('sales.status', 'completed')
+            ->where('sales.sold_at', '>=', now()->subDays(30))
+            ->groupByRaw('coalesce(products.parent_id, products.id)')
+            ->orderByRaw('sum(sale_items.quantity) desc')
+            ->limit(20)
+            ->pluck(DB::raw('coalesce(products.parent_id, products.id) as id'))
+            ->map(fn ($id) => (string) $id)
+            ->all();
+    }
+
     /** Array query params (?search[]=x) are ignored instead of failing the page. */
     private function queryString(Request $request, string $key): string
     {
@@ -146,13 +172,16 @@ class PosController extends Controller
      */
     private function searchProducts(string $search, string $storeId, string $category = ''): array
     {
+        $top = $category === self::TOP_SELLERS ? $this->topSellerIds($storeId) : null;
+
         // shortcut: first 60 products only; add paging when the catalog grows
         // Browsing shows parents with their variants nested; a search also finds variants directly (e.g. by barcode).
         $products = Product::query()
             ->with(['priceTiers', 'kitItems'])
             ->where('active', true)
             ->when($search === '', fn ($query) => $query->whereNull('parent_id'))
-            ->when($category !== '', fn ($query) => $query->where('category_id', $category))
+            ->when($top !== null, fn ($query) => $query->whereIn('id', $top))
+            ->when($top === null && $category !== '', fn ($query) => $query->where('category_id', $category))
             ->when($search !== '', fn ($query) => $query
                 ->where(fn ($query) => $query
                     ->where('barcode', $search)
@@ -162,6 +191,10 @@ class PosController extends Controller
             ->orderBy('name')
             ->limit(60)
             ->get();
+
+        if ($top !== null) {
+            $products = $products->sortBy(fn (Product $product) => array_search($product->id, $top, true))->values();
+        }
 
         $variants = Product::query()
             ->with(['priceTiers', 'kitItems'])

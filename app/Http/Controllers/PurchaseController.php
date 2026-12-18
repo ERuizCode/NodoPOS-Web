@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
+use App\Models\Setting;
 use App\Models\Store;
 use App\Models\Supplier;
 use App\Models\User;
@@ -104,6 +105,7 @@ class PurchaseController extends Controller
             // Only those who may create products get the quick "new product" form.
             'categories' => $canCreateProducts ? Category::query()->orderBy('name')->get(['id', 'name']) : null,
             'units' => Product::UNITS,
+            'defaultTaxRate' => Setting::defaultTaxPercent(),
         ]);
     }
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
 use App\Http\Requests\Admin\StoreRequest;
+use App\Models\Setting;
 use App\Models\Store;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,7 @@ class StoreController extends Controller
         return Inertia::render('admin/stores/Form', [
             'store' => null,
             'locales' => SetLocale::locales(),
+            'defaultLocale' => Setting::values()['default_locale'],
         ]);
     }
 

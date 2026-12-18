@@ -1,5 +1,8 @@
 @php
+    use App\Models\Setting;
     use App\Support\Money;
+
+    $settings ??= Setting::values();
 
     $qty = fn (int $thousandths) => rtrim(rtrim(number_format($thousandths / 1000, 3, '.', ''), '0'), '.');
     $date = fn ($value) => $value->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
@@ -25,10 +28,12 @@
 </head>
 <body>
     <div class="center">
-        <div class="title">{{ $saleReturn->store->name }}</div>
+        @if ($settings['business_name'])<div class="title">{{ $settings['business_name'] }}</div>@endif
+        <div class="{{ $settings['business_name'] ? 'bold' : 'title' }}">{{ $saleReturn->store->name }}</div>
         @if ($saleReturn->store->address)<div>{{ $saleReturn->store->address }}</div>@endif
         @if ($saleReturn->store->phone)<div>{{ __('receipts.phone') }}: {{ $saleReturn->store->phone }}</div>@endif
         @if ($saleReturn->store->tax_id)<div>{{ __('receipts.tax_id') }}: {{ $saleReturn->store->tax_id }}</div>@endif
+        @if ($settings['receipt_header'])<div style="margin-top: 4pt;">{!! nl2br(e($settings['receipt_header'])) !!}</div>@endif
     </div>
 
     <div class="rule"></div>
@@ -83,6 +88,6 @@
 
     <div class="rule"></div>
 
-
+    @if ($settings['receipt_footer'])<div class="center">{!! nl2br(e($settings['receipt_footer'])) !!}</div>@endif
 </body>
 </html>

@@ -44,6 +44,7 @@ const props = defineProps<{
     // Null when the user may not create products.
     categories: { id: string; name: string }[] | null;
     units: string[];
+    defaultTaxRate: string;
 }>();
 
 const format = useFormatCents();
@@ -464,6 +465,7 @@ const submit = () => {
             :initial="search"
             :categories="categories"
             :units="units"
+            :default-tax-rate="defaultTaxRate"
             @created="addProduct"
         />
     </div>

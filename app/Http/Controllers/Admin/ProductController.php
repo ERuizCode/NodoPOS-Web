@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\ProductRequest;
 use App\Imports\ProductsImport;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\ProductService;
@@ -210,6 +211,7 @@ class ProductController extends Controller
             ] : null,
             'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
             'units' => Product::UNITS,
+            'defaultTaxRate' => Setting::defaultTaxPercent(),
             'canEditStorePrices' => $canEditStorePrices,
             'variants' => $product?->variants()->get(['id', 'name'])->all() ?? [],
             // Kit components: plain stock items only (no kits, no products with variants).

@@ -22,6 +22,7 @@ import type { Store } from '@/types';
 const props = defineProps<{
     store: Store | null;
     locales: string[];
+    defaultLocale?: string;
 }>();
 
 const title = computed(() => (props.store ? 'stores.edit' : 'stores.new'));
@@ -32,7 +33,7 @@ const form = computed(() =>
         : StoreController.store.form(),
 );
 
-const locale = ref(props.store?.locale ?? 'es');
+const locale = ref(props.store?.locale ?? props.defaultLocale ?? 'es');
 const active = ref(props.store?.active ?? true);
 
 const localeLabel = computed(() => trans(`language.${locale.value}`));

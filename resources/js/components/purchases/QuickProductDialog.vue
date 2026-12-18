@@ -30,6 +30,7 @@ const props = defineProps<{
     initial: string;
     categories: { id: string; name: string }[];
     units: string[];
+    defaultTaxRate: string;
 }>();
 
 const emit = defineEmits<{ created: [product: PurchaseProduct] }>();
@@ -41,7 +42,7 @@ const barcode = ref('');
 const categoryId = ref('');
 const unit = ref('piece');
 const price = ref('');
-const taxRate = ref('16');
+const taxRate = ref(props.defaultTaxRate);
 const image = ref<File | null>(null);
 const errors = ref<Record<string, string>>({});
 const processing = ref(false);
@@ -60,7 +61,7 @@ watch(open, (value) => {
     categoryId.value = '';
     unit.value = 'piece';
     price.value = '';
-    taxRate.value = '16';
+    taxRate.value = props.defaultTaxRate;
     image.value = null;
     errors.value = {};
 });

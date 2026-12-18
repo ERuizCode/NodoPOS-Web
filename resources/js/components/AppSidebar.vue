@@ -4,12 +4,14 @@ import {
     ArrowLeftRight,
     BarChart3,
     Boxes,
+    Building2,
     ClipboardCheck,
     Info,
     LayoutGrid,
     Package,
     PackagePlus,
     Receipt,
+    Settings,
     Settings2,
     ShieldCheck,
     ShoppingCart,
@@ -25,6 +27,7 @@ import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryCon
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
+import SettingsController from '@/actions/App/Http/Controllers/Admin/SettingsController';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
@@ -180,6 +183,18 @@ const mainNavGroups: NavGroup[] = [
                 href: RoleController.index(),
                 icon: ShieldCheck,
                 permission: 'manage roles',
+            },
+        ],
+    },
+    {
+        title: 'nav.group_settings',
+        icon: Settings,
+        items: [
+            {
+                title: 'nav.business',
+                href: SettingsController.edit(),
+                icon: Building2,
+                permission: 'manage settings',
             },
         ],
     },

@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Register;
 use App\Models\RegisterOpening;
 use App\Models\Sale;
+use App\Models\Setting;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\ReceiptService;
@@ -61,6 +62,24 @@ class ReceiptTest extends TestCase
             [['method' => 'cash', 'amount' => 17000, 'tendered' => 20000, 'reference' => null]],
             null,
         );
+    }
+
+    public function test_receipt_shows_business_name_header_and_footer(): void
+    {
+        $sale = $this->sellAs($this->user(['sell']));
+
+        $html = view('receipts.sale', ['sale' => $sale])->render();
+        $this->assertStringContainsString(e(__('receipts.thanks')), $html);
+
+        Setting::store(['business_name' => 'Abarrotes Lupita', 'receipt_header' => "Open 8-22\n<b>Daily</b>", 'receipt_footer' => 'See you soon']);
+        $html = view('receipts.sale', ['sale' => $sale])->render();
+
+        $this->assertStringContainsString('Abarrotes Lupita', $html);
+        $this->assertStringContainsString('Open 8-22<br />', $html);
+        $this->assertStringContainsString('&lt;b&gt;Daily&lt;/b&gt;', $html);
+        $this->assertStringContainsString('See you soon', $html);
+        $this->assertStringNotContainsString(e(__('receipts.thanks')), $html);
+        app(ReceiptService::class)->render($sale)->output();
     }
 
     private function closeSessionOf(User $user): void

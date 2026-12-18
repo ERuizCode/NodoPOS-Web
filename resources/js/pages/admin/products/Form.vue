@@ -26,6 +26,7 @@ const props = defineProps<{
     product: ProductForm | null;
     categories: Pick<Category, 'id' | 'name'>[];
     units: string[];
+    defaultTaxRate: string;
     canEditStorePrices: boolean;
     stores?: ProductStorePrice[];
     parents: { id: string; name: string }[];
@@ -327,7 +328,9 @@ defineOptions({
                                 type="text"
                                 inputmode="decimal"
                                 class="pr-7"
-                                :default-value="source?.tax_rate ?? '16'"
+                                :default-value="
+                                    source?.tax_rate ?? defaultTaxRate
+                                "
                                 required
                                 autocomplete="off"
                             />

@@ -1,6 +1,9 @@
 @php
+    use App\Models\Setting;
     use App\Support\Money;
     use Picqer\Barcode\BarcodeGeneratorPNG;
+
+    $settings ??= Setting::values();
 
     $qty = fn (int $thousandths) => rtrim(rtrim(number_format($thousandths / 1000, 3, '.', ''), '0'), '.');
     $date = fn ($value) => $value->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
@@ -28,10 +31,12 @@
 </head>
 <body>
     <div class="center">
-        <div class="title">{{ $sale->store->name }}</div>
+        @if ($settings['business_name'])<div class="title">{{ $settings['business_name'] }}</div>@endif
+        <div class="{{ $settings['business_name'] ? 'bold' : 'title' }}">{{ $sale->store->name }}</div>
         @if ($sale->store->address)<div>{{ $sale->store->address }}</div>@endif
         @if ($sale->store->phone)<div>{{ __('receipts.phone') }}: {{ $sale->store->phone }}</div>@endif
         @if ($sale->store->tax_id)<div>{{ __('receipts.tax_id') }}: {{ $sale->store->tax_id }}</div>@endif
+        @if ($settings['receipt_header'])<div style="margin-top: 4pt;">{!! nl2br(e($settings['receipt_header'])) !!}</div>@endif
     </div>
 
     <div class="rule"></div>
@@ -117,7 +122,7 @@
     <div class="rule"></div>
 
     <div class="center">
-        <div>{{ __('receipts.thanks') }}</div>
+        <div>{!! $settings['receipt_footer'] ? nl2br(e($settings['receipt_footer'])) : e(__('receipts.thanks')) !!}</div>
         <img src="data:image/png;base64,{{ $barcode }}" alt="{{ $sale->receipt_number }}" style="margin-top: 6pt; width: 180pt; height: 40pt;">
         <div>{{ $sale->receipt_number }}</div>
     </div>

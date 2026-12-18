@@ -1,3 +1,4 @@
+import type { AppearancePrefs, Branding } from '@/types';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { i18nVue } from 'laravel-vue-i18n';
 import { initializeTheme } from '@/composables/useAppearance';
@@ -52,12 +53,20 @@ void createInertiaApp({
 initializeTheme();
 
 // Each page carries the user's effective look and the business branding.
-router.on('navigate', (event) => {
-    const { appearance, branding } = event.detail.page.props;
-
+const applyPage = ({
+    appearance,
+    branding,
+}: {
+    appearance: AppearancePrefs;
+    branding?: Branding;
+}) => {
     brandName = branding?.name || appName;
     applyAppearance(appearance);
-});
+};
+
+router.on('navigate', (event) => applyPage(event.detail.page.props));
+// A save that returns to the same page may not fire "navigate"; apply it on every successful visit too.
+router.on('success', (event) => applyPage(event.detail.page.props));
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();

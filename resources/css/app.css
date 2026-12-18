@@ -208,6 +208,22 @@
     --ring: var(--primary);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
+    /* Tints so the accent shows beyond buttons: hovers, selected items, the active menu entry and the sidebar. */
+    --accent: color-mix(in oklab, var(--primary) 14%, var(--background));
+    --sidebar-accent: color-mix(in oklab, var(--primary) 18%, var(--sidebar));
+    --sidebar-accent-foreground: color-mix(
+        in oklab,
+        var(--primary) 65%,
+        var(--sidebar-foreground)
+    );
+    --sidebar: color-mix(in oklab, var(--primary) 5%, oklch(0.985 0 0));
+    --sidebar-border: color-mix(in oklab, var(--primary) 15%, oklch(0.922 0 0));
+}
+
+.dark[data-accent]:not([data-accent='neutral']),
+.dark [data-accent]:not([data-accent='neutral']) {
+    --sidebar: color-mix(in oklab, var(--primary) 8%, oklch(0.205 0 0));
+    --sidebar-border: color-mix(in oklab, var(--primary) 20%, oklch(0.269 0 0));
 }
 
 html[data-radius='sharp'] {

@@ -48,9 +48,8 @@ const tabs = computed(() =>
             variant="ghost"
             size="sm"
             :class="{
-                'bg-accent text-primary hover:bg-accent': isCurrentUrl(
-                    tab.href,
-                ),
+                'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground':
+                    isCurrentUrl(tab.href),
             }"
             as-child
         >

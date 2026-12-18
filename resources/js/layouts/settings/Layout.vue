@@ -80,7 +80,7 @@ const tabAccent = useTabAccent();
                         :class="[
                             'w-full justify-start',
                             {
-                                'bg-accent text-primary hover:bg-accent':
+                                'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground':
                                     isCurrentOrParentUrl(item.href),
                             },
                         ]"

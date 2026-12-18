@@ -227,7 +227,7 @@ function useAsDefault() {
                     :class="[
                         'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
                         current[group.key] === value
-                            ? 'bg-white text-primary shadow-xs dark:bg-neutral-700'
+                            ? 'bg-primary text-primary-foreground shadow-xs'
                             : 'text-neutral-500 hover:bg-neutral-200/60 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-700/60',
                     ]"
                     @click="save(group.key, value)"

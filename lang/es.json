@@ -900,7 +900,7 @@
     "transfers.stock_at_origin": "Existencia en origen",
     "transfers.receive_help": "Captura lo que llegó. Lo que falte queda registrado como diferencia.",
     "pos.park": "Poner en espera",
-    "pos.parked_number": "En espera :n",
+    "pos.resumed_parked": "Venta en espera #:n",
     "pos.parked": "Ventas en espera",
     "pos.resume": "Retomar",
     "pos.discard": "Descartar",

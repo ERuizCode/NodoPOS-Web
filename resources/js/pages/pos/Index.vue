@@ -328,18 +328,54 @@ const parked = useStorage<ParkedSale[]>(
     [],
 );
 
+// Number of the parked sale now in the cart, so parking it again keeps its number.
+const resumedNumber = ref<number | null>(null);
+
+// Numbers start at 1 again once nothing is parked.
+const nextParkedNumber = () =>
+    Math.max(
+        0,
+        resumedNumber.value ?? 0,
+        ...parked.value.map((sale) => sale.number ?? 0),
+    ) + 1;
+
+// Sales parked before numbers existed get one now.
+parked.value.forEach((sale) => (sale.number ??= nextParkedNumber()));
+
+watch(
+    () => cart.value.length === 0,
+    (empty) => {
+        if (empty) {
+            resumedNumber.value = null;
+        }
+    },
+);
+
+// Shown by number so each sale keeps its place in the row.
+const parkedByNumber = computed(() =>
+    [...parked.value].sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),
+);
+
+// Customer, or first product and how many more: enough to tell sales apart at a glance.
+const parkedLabel = (sale: ParkedSale) =>
+    sale.customer?.name ??
+    `${sale.cart[0]?.product.name ?? ''}${sale.cart.length > 1 ? ` +${sale.cart.length - 1}` : ''}`;
+
 const park = () => {
     if (cart.value.length === 0) {
         return;
     }
 
     const now = new Date();
+    const number = resumedNumber.value ?? nextParkedNumber();
+    resumedNumber.value = null;
 
     parked.value = [
         ...parked.value,
         {
             // crypto.randomUUID() needs https; a timestamp plus a random suffix is unique enough per browser.
             id: `${now.getTime()}-${Math.random()}`,
+            number,
             parked_at: now.toISOString(),
             customer: customer.value,
             cart: cart.value,
@@ -359,6 +395,7 @@ const resume = (sale: ParkedSale) => {
     parked.value = rest;
     park();
     cart.value = sale.cart;
+    resumedNumber.value = sale.number ?? null;
     customer.value = sale.customer;
     saleDiscount.value = sale.discount ?? { type: 'percent', value: '' };
     focusSearch();
@@ -545,7 +582,7 @@ const confirmSale = () => {
                 <Heading :title="$t('pos.title')" />
                 <!-- Parked sales sit by the title: a click resumes; hovering shows the details and the actions. -->
                 <HoverCardRoot
-                    v-for="(sale, index) in parked"
+                    v-for="sale in parkedByNumber"
                     :key="sale.id"
                     :open-delay="200"
                 >
@@ -555,14 +592,15 @@ const confirmSale = () => {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                :aria-label="`${$t('pos.resume')}: ${format(parkedTotal(sale))}`"
+                                class="max-w-56"
+                                :aria-label="`${$t('pos.resume')}: #${sale.number} · ${parkedLabel(sale)} · ${format(parkedTotal(sale))}`"
                                 @click="resume(sale)"
                             >
-                                {{
-                                    $t('pos.parked_number', {
-                                        n: String(index + 1),
-                                    })
-                                }}
+                                <span class="truncate">
+                                    #{{ sale.number }} ·
+                                    {{ parkedLabel(sale) }} ·
+                                    {{ format(parkedTotal(sale)) }}
+                                </span>
                             </Button>
                         </HoverCardTrigger>
                         <!-- Touch screens have no hover: discard stays reachable here. -->
@@ -833,6 +871,12 @@ const confirmSale = () => {
             </div>
 
             <div id="pos-cart" class="min-w-0 scroll-mt-4 space-y-4">
+                <p
+                    v-if="resumedNumber !== null"
+                    class="rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-sm font-medium"
+                >
+                    {{ $t('pos.resumed_parked', { n: String(resumedNumber) }) }}
+                </p>
                 <Card>
                     <CardHeader>
                         <CardTitle class="text-sm font-medium">

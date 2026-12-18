@@ -88,6 +88,8 @@ export type DiscountType = 'percent' | 'amount';
 
 export type ParkedSale = {
     id: string;
+    // Fixed while the sale is parked, resumed and parked again; missing in sales parked before it existed.
+    number?: number;
     parked_at: string;
     customer: PosCustomer | null;
     cart: CartItem[];

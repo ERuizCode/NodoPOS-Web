@@ -86,7 +86,7 @@ defineOptions({
                         :key="module.key"
                         class="grid content-start gap-2 rounded-md border p-4"
                     >
-                        <h3 class="text-sm font-medium">{{ module.label }}</h3>
+                        <h2 class="text-sm font-medium">{{ module.label }}</h2>
                         <div
                             v-for="permission in module.permissions"
                             :key="permission.name"

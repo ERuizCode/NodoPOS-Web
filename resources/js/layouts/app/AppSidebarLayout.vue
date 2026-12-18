@@ -17,8 +17,19 @@ withDefaults(defineProps<Props>(), {
 
 <template>
     <AppShell variant="sidebar">
+        <a
+            href="#main-content"
+            class="sr-only z-50 rounded-md bg-background px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:ring-2 focus:ring-ring"
+        >
+            {{ $t('nav.skip_to_content') }}
+        </a>
         <AppSidebar />
-        <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
+        <AppContent
+            id="main-content"
+            tabindex="-1"
+            variant="sidebar"
+            class="min-w-0 overflow-x-clip outline-none"
+        >
             <AppSidebarHeader />
             <slot />
         </AppContent>

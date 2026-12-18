@@ -14,8 +14,6 @@ defineOptions({
 <template>
     <Head :title="$t('language.title')" />
 
-    <h1 class="sr-only">{{ $t('language.title') }}</h1>
-
     <div class="space-y-6">
         <Heading
             variant="small"

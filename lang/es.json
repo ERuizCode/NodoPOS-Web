@@ -1173,5 +1173,6 @@
     "accessibility.targets_help": "Botones y campos de al menos 44 px, cómodos en pantallas táctiles.",
     "accessibility.targets_options.normal": "Normal",
     "accessibility.targets_options.large": "Grande",
-    "accessibility.set_default_note": "Tus cambios se guardan solo para ti. Este botón aplica tu apariencia y accesibilidad a los usuarios que no tienen una personalizada."
+    "accessibility.set_default_note": "Tus cambios se guardan solo para ti. Este botón aplica tu apariencia y accesibilidad a los usuarios que no tienen una personalizada.",
+    "nav.skip_to_content": "Saltar al contenido"
 }

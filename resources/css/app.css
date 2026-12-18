@@ -306,6 +306,26 @@ html[data-spacing='wide'] :is(p, li, td, th, label, dd, dt) {
     line-height: 1.6;
 }
 
+/* Wider letters must wrap, not hide behind an ellipsis (WCAG 1.4.12). */
+html:is([data-font='dyslexic'], [data-spacing='wide'])
+    :is(
+        .truncate,
+        [class*='line-clamp-'],
+        [data-sidebar='menu-button'] > span:last-child
+    ) {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    -webkit-line-clamp: none;
+    overflow-wrap: anywhere;
+}
+
+html:is([data-font='dyslexic'], [data-spacing='wide'])
+    [data-sidebar='menu-button'] {
+    height: auto;
+    min-height: 2rem;
+}
+
 /* High contrast (7:1 text, strong borders); the accent rules keep their own colors. */
 html[data-contrast='high'] {
     --muted-foreground: oklch(0.3 0 0);

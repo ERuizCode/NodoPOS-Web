@@ -32,8 +32,6 @@ defineOptions({
 <template>
     <Head :title="$t('settings.security.title')" />
 
-    <h1 class="sr-only">{{ $t('settings.security.title') }}</h1>
-
     <div class="space-y-6">
         <Heading
             variant="small"

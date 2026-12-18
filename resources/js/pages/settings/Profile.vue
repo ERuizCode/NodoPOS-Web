@@ -27,8 +27,6 @@ const user = computed(() => page.props.auth.user);
 <template>
     <Head :title="$t('settings.profile.title')" />
 
-    <h1 class="sr-only">{{ $t('settings.profile.title') }}</h1>
-
     <div class="flex flex-col space-y-6">
         <Heading
             variant="small"

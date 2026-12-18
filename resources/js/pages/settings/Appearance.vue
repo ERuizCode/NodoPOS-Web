@@ -114,8 +114,6 @@ function useAsDefault() {
 <template>
     <Head :title="$t('settings.nav.appearance')" />
 
-    <h1 class="sr-only">{{ $t('settings.nav.appearance') }}</h1>
-
     <div class="space-y-8">
         <Heading
             variant="small"

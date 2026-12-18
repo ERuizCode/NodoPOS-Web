@@ -244,7 +244,7 @@ const footerNavItems: NavItem[] = [
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent role="navigation" :aria-label="$t('nav.menu')">
             <NavMain :groups="visibleGroups" />
         </SidebarContent>
 

@@ -126,8 +126,6 @@ function useAsDefault() {
 <template>
     <Head :title="$t('settings.nav.accessibility')" />
 
-    <h1 class="sr-only">{{ $t('settings.nav.accessibility') }}</h1>
-
     <div class="space-y-8">
         <Heading
             variant="small"

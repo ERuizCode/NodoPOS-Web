@@ -31,8 +31,10 @@ defineEmits<{
             <div class="aspect-[4/3] w-full">
                 <ProductImage :src="imageUrl" :alt="name" />
             </div>
-            <div class="min-w-0 space-y-0.5 p-1.5 text-xs">
-                <div class="line-clamp-2 font-medium">{{ name }}</div>
+            <div class="min-w-0 space-y-1 p-2 text-xs">
+                <div class="line-clamp-2 min-h-8 leading-4 font-medium">
+                    {{ name }}
+                </div>
                 <slot />
             </div>
         </button>

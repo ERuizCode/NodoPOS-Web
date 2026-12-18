@@ -7,6 +7,7 @@ import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
 import QuickProductDialog from '@/components/purchases/QuickProductDialog.vue';
+import { useTwoRowLimit } from '@/composables/useTwoRowLimit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -96,10 +97,11 @@ const addProduct = (product: PurchaseProduct) => {
     }
 };
 
-// Read left to right like the POS grid: up to 6 cards in one row, then two rows that scroll sideways.
-const twoRows = (cards: number) => ({
-    gridTemplateColumns: `repeat(${Math.max(Math.ceil(cards / 2), Math.min(cards, 6))}, 9rem)`,
-});
+// Two rows of cards only; searching finds the rest.
+const twoRows = useTwoRowLimit();
+const visibleResults = computed(() =>
+    props.results.slice(0, twoRows.value - (props.categories ? 1 : 0)),
+);
 
 const inList = (product: PurchaseProduct) =>
     toThousandths(
@@ -320,20 +322,23 @@ const submit = () => {
                 </div>
                 <div
                     v-else-if="results.length > 0 || categories"
-                    class="grid scrollbar-thin gap-2 overflow-x-auto pb-2"
-                    :style="twoRows(results.length + (categories ? 1 : 0))"
+                    class="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8"
                 >
                     <button
                         v-if="categories"
                         type="button"
-                        class="flex flex-col items-center justify-center gap-1 rounded-md border border-dashed p-2 text-center text-xs font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        class="flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed p-2 text-center text-xs font-medium transition-colors outline-none hover:border-primary hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
                         @click="newProductOpen = true"
                     >
-                        <Plus class="size-6" />
+                        <span
+                            class="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                        >
+                            <Plus class="size-5" />
+                        </span>
                         {{ $t('purchases.new_product') }}
                     </button>
                     <ProductPickCard
-                        v-for="product in results"
+                        v-for="product in visibleResults"
                         :key="product.id"
                         :name="product.name"
                         :image-url="product.image_url"
@@ -341,18 +346,14 @@ const submit = () => {
                         @add="addProduct(product)"
                         @decrease="decreaseProduct(product)"
                     >
-                        <div
-                            v-if="product.last_cost_cents !== null"
-                            class="text-sm font-semibold"
-                        >
-                            <span class="sr-only"
-                                >{{ $t('purchases.last_cost') }}:</span
-                            >
-                            {{ format(product.last_cost_cents) }}
-                        </div>
-                        <div class="truncate text-muted-foreground">
-                            {{ product.barcode ?? product.sku }}
-                        </div>
+                        <template v-if="product.last_cost_cents !== null">
+                            <div class="truncate text-muted-foreground">
+                                {{ $t('purchases.last_cost') }}
+                            </div>
+                            <div class="text-sm font-semibold">
+                                {{ format(product.last_cost_cents) }}
+                            </div>
+                        </template>
                     </ProductPickCard>
                 </div>
             </div>

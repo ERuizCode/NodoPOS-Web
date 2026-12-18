@@ -5,6 +5,7 @@ import StockTransferController from '@/actions/App/Http/Controllers/StockTransfe
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
+import { useTwoRowLimit } from '@/composables/useTwoRowLimit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -92,10 +93,9 @@ const addProduct = (product: TransferProduct) => {
     }
 };
 
-// Read left to right like the POS grid: up to 6 cards in one row, then two rows that scroll sideways.
-const twoRows = (cards: number) => ({
-    gridTemplateColumns: `repeat(${Math.max(Math.ceil(cards / 2), Math.min(cards, 6))}, 9rem)`,
-});
+// Two rows of cards only; searching finds the rest.
+const twoRows = useTwoRowLimit();
+const visibleResults = computed(() => props.results.slice(0, twoRows.value));
 
 const inList = (product: TransferProduct) =>
     toThousandths(
@@ -253,11 +253,10 @@ const submit = () =>
                 </p>
                 <div
                     v-else-if="results.length > 0"
-                    class="grid scrollbar-thin gap-2 overflow-x-auto pb-2"
-                    :style="twoRows(results.length)"
+                    class="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8"
                 >
                     <ProductPickCard
-                        v-for="product in results"
+                        v-for="product in visibleResults"
                         :key="product.id"
                         :name="product.name"
                         :image-url="product.image_url"
@@ -265,10 +264,20 @@ const submit = () =>
                         @add="addProduct(product)"
                         @decrease="decreaseProduct(product)"
                     >
-                        <div class="text-muted-foreground">
-                            {{ $t('transfers.stock_at_origin') }}:
+                        <div
+                            class="truncate text-muted-foreground"
+                            :title="$t('transfers.stock_at_origin')"
+                        >
+                            {{ $t('inventory.stock') }}
+                        </div>
+                        <div
+                            class="text-sm font-semibold"
+                            :class="{ 'text-destructive': product.stock <= 0 }"
+                        >
                             {{ formatQuantity(product.stock) }}
-                            {{ $t(`units.${product.unit}`) }}
+                            <span class="text-xs font-normal">{{
+                                $t(`units.${product.unit}`)
+                            }}</span>
                         </div>
                     </ProductPickCard>
                 </div>

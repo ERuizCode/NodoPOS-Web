@@ -85,9 +85,15 @@ watch(search, () => visit());
                     <TableRow>
                         <TableHead>{{ $t('stores.code') }}</TableHead>
                         <TableHead>{{ $t('stores.name') }}</TableHead>
-                        <TableHead>{{ $t('stores.phone') }}</TableHead>
-                        <TableHead>{{ $t('stores.registers') }}</TableHead>
-                        <TableHead>{{ $t('stores.status') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('stores.phone')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('stores.registers')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('stores.status')
+                        }}</TableHead>
                         <TableHead class="text-right">{{
                             $t('Actions')
                         }}</TableHead>
@@ -99,9 +105,13 @@ watch(search, () => visit());
                             store.code
                         }}</TableCell>
                         <TableCell>{{ store.name }}</TableCell>
-                        <TableCell>{{ store.phone }}</TableCell>
-                        <TableCell>{{ store.registers_count }}</TableCell>
-                        <TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            store.phone
+                        }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            store.registers_count
+                        }}</TableCell>
+                        <TableCell class="max-md:hidden">
                             <Badge
                                 :variant="
                                     store.active ? 'default' : 'secondary'
@@ -117,7 +127,9 @@ watch(search, () => visit());
                             </Badge>
                         </TableCell>
                         <TableCell class="text-right">
-                            <div class="flex justify-end gap-2">
+                            <div
+                                class="flex justify-end gap-2 max-md:flex-col max-md:items-end"
+                            >
                                 <Button variant="outline" size="sm" as-child>
                                     <Link
                                         :href="StoreController.edit(store.id)"

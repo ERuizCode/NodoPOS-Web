@@ -334,7 +334,7 @@ class SaleReturnTest extends TestCase
         ], 'Damaged item');
 
         $reports = app(ReportService::class);
-        [$from, $to] = $reports->rangeFromInput(now()->toDateString(), now()->toDateString());
+        [$from, $to] = $reports->rangeFromInput($today = now(config('app.display_timezone'))->toDateString(), $today);
 
         // The returner sold nothing in the range but their refund still has a row and reaches the totals.
         $byCashier = $reports->salesByStoreAndCashier([$this->store->id], $from, $to);

@@ -120,9 +120,15 @@ watch(search, () => visit());
                 <TableHeader>
                     <TableRow>
                         <TableHead>{{ $t('customers.name') }}</TableHead>
-                        <TableHead>{{ $t('customers.tax_id') }}</TableHead>
-                        <TableHead>{{ $t('customers.email') }}</TableHead>
-                        <TableHead>{{ $t('customers.phone') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('customers.tax_id')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('customers.email')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('customers.phone')
+                        }}</TableHead>
                         <TableHead class="text-right">{{
                             $t('credit.balance')
                         }}</TableHead>
@@ -136,13 +142,20 @@ watch(search, () => visit());
                         v-for="customer in customers.data"
                         :key="customer.id"
                     >
-                        <TableCell class="font-medium">{{
-                            customer.name
+                        <TableCell
+                            class="font-medium max-md:whitespace-normal"
+                            >{{ customer.name }}</TableCell
+                        >
+                        <TableCell class="max-md:hidden">{{
+                            customer.tax_id
                         }}</TableCell>
-                        <TableCell>{{ customer.tax_id }}</TableCell>
-                        <TableCell>{{ customer.email }}</TableCell>
-                        <TableCell>{{ customer.phone }}</TableCell>
-                        <TableCell class="text-right">
+                        <TableCell class="max-md:hidden">{{
+                            customer.email
+                        }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            customer.phone
+                        }}</TableCell>
+                        <TableCell class="text-right max-md:whitespace-normal">
                             <template
                                 v-if="
                                     customer.credit_limit_cents > 0 ||
@@ -157,7 +170,9 @@ watch(search, () => visit());
                             </template>
                         </TableCell>
                         <TableCell class="text-right">
-                            <div class="flex justify-end gap-2">
+                            <div
+                                class="flex justify-end gap-2 max-md:flex-col max-md:items-end"
+                            >
                                 <Button
                                     v-if="
                                         canCollect &&

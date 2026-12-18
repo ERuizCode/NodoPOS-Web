@@ -83,10 +83,14 @@ watch(search, () => visit());
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>{{ $t('registers.store') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('registers.store')
+                        }}</TableHead>
                         <TableHead>{{ $t('registers.code') }}</TableHead>
                         <TableHead>{{ $t('registers.name') }}</TableHead>
-                        <TableHead>{{ $t('registers.status') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('registers.status')
+                        }}</TableHead>
                         <TableHead class="text-right">{{
                             $t('Actions')
                         }}</TableHead>
@@ -97,12 +101,14 @@ watch(search, () => visit());
                         v-for="register in registers.data"
                         :key="register.id"
                     >
-                        <TableCell>{{ register.store }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            register.store
+                        }}</TableCell>
                         <TableCell class="font-medium">{{
                             register.code
                         }}</TableCell>
                         <TableCell>{{ register.name }}</TableCell>
-                        <TableCell>
+                        <TableCell class="max-md:hidden">
                             <Badge
                                 :variant="
                                     register.active ? 'default' : 'secondary'
@@ -118,7 +124,9 @@ watch(search, () => visit());
                             </Badge>
                         </TableCell>
                         <TableCell class="text-right">
-                            <div class="flex justify-end gap-2">
+                            <div
+                                class="flex justify-end gap-2 max-md:flex-col max-md:items-end"
+                            >
                                 <Button variant="outline" size="sm" as-child>
                                     <Link
                                         :href="

@@ -84,10 +84,18 @@ watch(search, () => visit());
                 <TableHeader>
                     <TableRow>
                         <TableHead>{{ $t('users.name') }}</TableHead>
-                        <TableHead>{{ $t('users.email') }}</TableHead>
-                        <TableHead>{{ $t('users.roles') }}</TableHead>
-                        <TableHead>{{ $t('users.stores') }}</TableHead>
-                        <TableHead>{{ $t('users.status') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('users.email')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('users.roles')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('users.stores')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('users.status')
+                        }}</TableHead>
                         <TableHead class="text-right">{{
                             $t('Actions')
                         }}</TableHead>
@@ -98,8 +106,10 @@ watch(search, () => visit());
                         <TableCell class="font-medium">{{
                             user.name
                         }}</TableCell>
-                        <TableCell>{{ user.email }}</TableCell>
-                        <TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            user.email
+                        }}</TableCell>
+                        <TableCell class="max-md:hidden">
                             <div class="flex flex-wrap gap-1">
                                 <Badge
                                     v-for="role in user.roles"
@@ -110,8 +120,10 @@ watch(search, () => visit());
                                 </Badge>
                             </div>
                         </TableCell>
-                        <TableCell>{{ user.stores.join(', ') }}</TableCell>
-                        <TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            user.stores.join(', ')
+                        }}</TableCell>
+                        <TableCell class="max-md:hidden">
                             <Badge
                                 :variant="user.active ? 'default' : 'secondary'"
                             >
@@ -125,7 +137,9 @@ watch(search, () => visit());
                             </Badge>
                         </TableCell>
                         <TableCell class="text-right">
-                            <div class="flex justify-end gap-2">
+                            <div
+                                class="flex justify-end gap-2 max-md:flex-col max-md:items-end"
+                            >
                                 <Button
                                     v-if="user.can_edit"
                                     variant="outline"

@@ -4,6 +4,7 @@ import { useDebounceFn } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
+import MobileFilters from '@/components/MobileFilters.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -116,72 +117,84 @@ watch(storeId, () => {
         <Heading :title="$t('sales.title')" />
 
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-            <Input v-model="date" type="date" :aria-label="$t('sales.date')" />
-            <Select v-model="storeId">
-                <SelectTrigger class="w-full" :aria-label="$t('sales.store')">
-                    <SelectValue>{{
-                        optionLabel(stores, storeId, $t('sales.all_stores'))
-                    }}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem :value="ALL">{{
-                        $t('sales.all_stores')
-                    }}</SelectItem>
-                    <SelectItem
-                        v-for="store in stores"
-                        :key="store.id"
-                        :value="store.id"
+            <MobileFilters>
+                <Input
+                    v-model="date"
+                    type="date"
+                    :aria-label="$t('sales.date')"
+                />
+                <Select v-model="storeId">
+                    <SelectTrigger
+                        class="w-full"
+                        :aria-label="$t('sales.store')"
                     >
-                        {{ store.label }}
-                    </SelectItem>
-                </SelectContent>
-            </Select>
-            <Select v-model="registerId">
-                <SelectTrigger
-                    class="w-full"
-                    :aria-label="$t('sales.register')"
-                >
-                    <SelectValue>{{
-                        optionLabel(
-                            visibleRegisters,
-                            registerId,
-                            $t('sales.all_registers'),
-                        )
-                    }}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem :value="ALL">{{
-                        $t('sales.all_registers')
-                    }}</SelectItem>
-                    <SelectItem
-                        v-for="register in visibleRegisters"
-                        :key="register.id"
-                        :value="register.id"
+                        <SelectValue>{{
+                            optionLabel(stores, storeId, $t('sales.all_stores'))
+                        }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">{{
+                            $t('sales.all_stores')
+                        }}</SelectItem>
+                        <SelectItem
+                            v-for="store in stores"
+                            :key="store.id"
+                            :value="store.id"
+                        >
+                            {{ store.label }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select v-model="registerId">
+                    <SelectTrigger
+                        class="w-full"
+                        :aria-label="$t('sales.register')"
                     >
-                        {{ register.label }}
-                    </SelectItem>
-                </SelectContent>
-            </Select>
-            <Select v-model="status">
-                <SelectTrigger class="w-full" :aria-label="$t('sales.status')">
-                    <SelectValue>{{
-                        status === ALL
-                            ? $t('sales.all_statuses')
-                            : $t(`sales.statuses.${status}`)
-                    }}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem :value="ALL">{{
-                        $t('sales.all_statuses')
-                    }}</SelectItem>
-                    <SelectItem value="completed">{{
-                        $t('sales.statuses.completed')
-                    }}</SelectItem>
-                    <SelectItem value="cancelled">{{
-                        $t('sales.statuses.cancelled')
-                    }}</SelectItem>
-                </SelectContent>
-            </Select>
+                        <SelectValue>{{
+                            optionLabel(
+                                visibleRegisters,
+                                registerId,
+                                $t('sales.all_registers'),
+                            )
+                        }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">{{
+                            $t('sales.all_registers')
+                        }}</SelectItem>
+                        <SelectItem
+                            v-for="register in visibleRegisters"
+                            :key="register.id"
+                            :value="register.id"
+                        >
+                            {{ register.label }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select v-model="status">
+                    <SelectTrigger
+                        class="w-full"
+                        :aria-label="$t('sales.status')"
+                    >
+                        <SelectValue>{{
+                            status === ALL
+                                ? $t('sales.all_statuses')
+                                : $t(`sales.statuses.${status}`)
+                        }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">{{
+                            $t('sales.all_statuses')
+                        }}</SelectItem>
+                        <SelectItem value="completed">{{
+                            $t('sales.statuses.completed')
+                        }}</SelectItem>
+                        <SelectItem value="cancelled">{{
+                            $t('sales.statuses.cancelled')
+                        }}</SelectItem>
+                    </SelectContent>
+                </Select>
+            </MobileFilters>
             <Input
                 v-model="search"
                 type="search"
@@ -200,7 +213,7 @@ watch(storeId, () => {
                 {{ $t('sales.no_sales') }}
             </p>
             <Card v-for="sale in sales.data" :key="sale.id">
-                <CardContent class="space-y-2 pt-6">
+                <CardContent class="space-y-2">
                     <div class="flex items-start justify-between gap-2">
                         <span class="font-medium break-all">{{
                             sale.receipt_number

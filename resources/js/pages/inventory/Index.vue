@@ -5,6 +5,7 @@ import { ref, watch } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import Heading from '@/components/Heading.vue';
+import MobileFilters from '@/components/MobileFilters.vue';
 import AdjustDialog from '@/components/inventory/AdjustDialog.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
@@ -128,47 +129,49 @@ const movementsHref = (product: InventoryRow) =>
 
         <template v-else>
             <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                <Select v-model="storeId">
-                    <SelectTrigger
-                        class="w-full"
-                        :aria-label="$t('inventory.store')"
-                    >
-                        <SelectValue>{{ storeLabel() }}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem
-                            v-for="store in stores"
-                            :key="store.id"
-                            :value="store.id"
+                <MobileFilters>
+                    <Select v-model="storeId">
+                        <SelectTrigger
+                            class="w-full"
+                            :aria-label="$t('inventory.store')"
                         >
-                            {{ store.label }}
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
-                <Select v-model="categoryId">
-                    <SelectTrigger
-                        class="w-full"
-                        :aria-label="$t('inventory.category')"
-                    >
-                        <SelectValue>{{
-                            categoryId === ALL
-                                ? $t('inventory.all_categories')
-                                : categoryLabel()
-                        }}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem :value="ALL">{{
-                            $t('inventory.all_categories')
-                        }}</SelectItem>
-                        <SelectItem
-                            v-for="category in categories"
-                            :key="category.id"
-                            :value="category.id"
+                            <SelectValue>{{ storeLabel() }}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem
+                                v-for="store in stores"
+                                :key="store.id"
+                                :value="store.id"
+                            >
+                                {{ store.label }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Select v-model="categoryId">
+                        <SelectTrigger
+                            class="w-full"
+                            :aria-label="$t('inventory.category')"
                         >
-                            {{ category.name }}
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
+                            <SelectValue>{{
+                                categoryId === ALL
+                                    ? $t('inventory.all_categories')
+                                    : categoryLabel()
+                            }}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem :value="ALL">{{
+                                $t('inventory.all_categories')
+                            }}</SelectItem>
+                            <SelectItem
+                                v-for="category in categories"
+                                :key="category.id"
+                                :value="category.id"
+                            >
+                                {{ category.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                </MobileFilters>
                 <Input
                     v-model="search"
                     type="search"
@@ -191,7 +194,7 @@ const movementsHref = (product: InventoryRow) =>
                     {{ $t('inventory.no_products') }}
                 </p>
                 <Card v-for="product in products.data" :key="product.id">
-                    <CardContent class="space-y-2 pt-6">
+                    <CardContent class="space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <span class="font-medium break-words">{{
                                 product.name

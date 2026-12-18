@@ -435,7 +435,9 @@ defineOptions({
                 </div>
                 <div v-if="variants.length === 0" class="grid gap-2">
                     <input type="hidden" name="kit_items_sent" value="1" />
-                    <div class="flex items-center justify-between gap-2">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
                         <span class="text-sm font-medium">{{
                             $t('products.kit_components')
                         }}</span>
@@ -527,7 +529,9 @@ defineOptions({
                 </div>
                 <div class="grid gap-2">
                     <input type="hidden" name="price_tiers_sent" value="1" />
-                    <div class="flex items-center justify-between gap-2">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
                         <span class="text-sm font-medium">{{
                             $t('products.price_tiers')
                         }}</span>

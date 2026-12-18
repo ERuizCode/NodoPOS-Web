@@ -107,10 +107,12 @@ const formatDate = (value: string | null) =>
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>{{ $t('transfers.sent_at') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('transfers.sent_at')
+                        }}</TableHead>
                         <TableHead>{{ $t('transfers.from') }}</TableHead>
                         <TableHead>{{ $t('transfers.to') }}</TableHead>
-                        <TableHead class="text-right">{{
+                        <TableHead class="text-right max-md:hidden">{{
                             $t('transfers.products')
                         }}</TableHead>
                         <TableHead>{{ $t('transfers.status') }}</TableHead>
@@ -124,7 +126,7 @@ const formatDate = (value: string | null) =>
                         v-for="transfer in transfers.data"
                         :key="transfer.id"
                     >
-                        <TableCell>
+                        <TableCell class="max-md:hidden">
                             {{ formatDate(transfer.sent_at) }}
                             <div class="text-xs text-muted-foreground">
                                 {{ transfer.user }}
@@ -132,7 +134,7 @@ const formatDate = (value: string | null) =>
                         </TableCell>
                         <TableCell>{{ transfer.from }}</TableCell>
                         <TableCell>{{ transfer.to }}</TableCell>
-                        <TableCell class="text-right">{{
+                        <TableCell class="text-right max-md:hidden">{{
                             transfer.items_count
                         }}</TableCell>
                         <TableCell>

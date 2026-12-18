@@ -4,6 +4,7 @@ import { useDebounceFn } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import Heading from '@/components/Heading.vue';
+import MobileFilters from '@/components/MobileFilters.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -106,87 +107,93 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
         </div>
 
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            <Select v-model="storeId">
-                <SelectTrigger
-                    class="w-full"
-                    :aria-label="$t('purchases.store')"
-                >
-                    <SelectValue>{{
-                        optionLabel(stores, storeId, $t('purchases.all_stores'))
-                    }}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem :value="ALL">{{
-                        $t('purchases.all_stores')
-                    }}</SelectItem>
-                    <SelectItem
-                        v-for="store in stores"
-                        :key="store.id"
-                        :value="store.id"
+            <MobileFilters>
+                <Select v-model="storeId">
+                    <SelectTrigger
+                        class="w-full"
+                        :aria-label="$t('purchases.store')"
                     >
-                        {{ store.label }}
-                    </SelectItem>
-                </SelectContent>
-            </Select>
-            <Select v-model="supplierId">
-                <SelectTrigger
-                    class="w-full"
-                    :aria-label="$t('purchases.supplier')"
-                >
-                    <SelectValue>{{
-                        optionLabel(
-                            suppliers,
-                            supplierId,
-                            $t('purchases.all_suppliers'),
-                        )
-                    }}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem :value="ALL">{{
-                        $t('purchases.all_suppliers')
-                    }}</SelectItem>
-                    <SelectItem
-                        v-for="supplier in suppliers"
-                        :key="supplier.id"
-                        :value="supplier.id"
+                        <SelectValue>{{
+                            optionLabel(
+                                stores,
+                                storeId,
+                                $t('purchases.all_stores'),
+                            )
+                        }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">{{
+                            $t('purchases.all_stores')
+                        }}</SelectItem>
+                        <SelectItem
+                            v-for="store in stores"
+                            :key="store.id"
+                            :value="store.id"
+                        >
+                            {{ store.label }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select v-model="supplierId">
+                    <SelectTrigger
+                        class="w-full"
+                        :aria-label="$t('purchases.supplier')"
                     >
-                        {{ supplier.label }}
-                    </SelectItem>
-                </SelectContent>
-            </Select>
-            <Select v-model="status">
-                <SelectTrigger
-                    class="w-full"
-                    :aria-label="$t('purchases.status')"
-                >
-                    <SelectValue>{{
-                        status === ALL
-                            ? $t('purchases.all_statuses')
-                            : $t(`purchases.statuses.${status}`)
-                    }}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem :value="ALL">{{
-                        $t('purchases.all_statuses')
-                    }}</SelectItem>
-                    <SelectItem value="recorded">{{
-                        $t('purchases.statuses.recorded')
-                    }}</SelectItem>
-                    <SelectItem value="cancelled">{{
-                        $t('purchases.statuses.cancelled')
-                    }}</SelectItem>
-                </SelectContent>
-            </Select>
-            <Input
-                v-model="dateFrom"
-                type="date"
-                :aria-label="$t('purchases.date_from')"
-            />
-            <Input
-                v-model="dateTo"
-                type="date"
-                :aria-label="$t('purchases.date_to')"
-            />
+                        <SelectValue>{{
+                            optionLabel(
+                                suppliers,
+                                supplierId,
+                                $t('purchases.all_suppliers'),
+                            )
+                        }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">{{
+                            $t('purchases.all_suppliers')
+                        }}</SelectItem>
+                        <SelectItem
+                            v-for="supplier in suppliers"
+                            :key="supplier.id"
+                            :value="supplier.id"
+                        >
+                            {{ supplier.label }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select v-model="status">
+                    <SelectTrigger
+                        class="w-full"
+                        :aria-label="$t('purchases.status')"
+                    >
+                        <SelectValue>{{
+                            status === ALL
+                                ? $t('purchases.all_statuses')
+                                : $t(`purchases.statuses.${status}`)
+                        }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">{{
+                            $t('purchases.all_statuses')
+                        }}</SelectItem>
+                        <SelectItem value="recorded">{{
+                            $t('purchases.statuses.recorded')
+                        }}</SelectItem>
+                        <SelectItem value="cancelled">{{
+                            $t('purchases.statuses.cancelled')
+                        }}</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Input
+                    v-model="dateFrom"
+                    type="date"
+                    :aria-label="$t('purchases.date_from')"
+                />
+                <Input
+                    v-model="dateTo"
+                    type="date"
+                    :aria-label="$t('purchases.date_to')"
+                />
+            </MobileFilters>
             <Input
                 v-model="search"
                 type="search"
@@ -205,7 +212,7 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
                 {{ $t('purchases.no_purchases') }}
             </p>
             <Card v-for="purchase in purchases.data" :key="purchase.id">
-                <CardContent class="space-y-2 pt-6">
+                <CardContent class="space-y-2">
                     <div class="flex items-start justify-between gap-2">
                         <span class="font-medium break-words">{{
                             purchase.supplier ?? $t('purchases.no_supplier')

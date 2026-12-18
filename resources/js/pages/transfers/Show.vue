@@ -149,7 +149,7 @@ const cancel = () =>
                         <TableHead class="w-40">{{
                             $t('transfers.received')
                         }}</TableHead>
-                        <TableHead class="text-right">{{
+                        <TableHead class="text-right max-md:hidden">{{
                             $t('transfers.difference')
                         }}</TableHead>
                     </TableRow>
@@ -192,7 +192,7 @@ const cancel = () =>
                             />
                         </TableCell>
                         <TableCell
-                            class="text-right font-medium"
+                            class="text-right font-medium max-md:hidden"
                             :class="{
                                 'text-destructive': (difference(item) ?? 0) < 0,
                             }"

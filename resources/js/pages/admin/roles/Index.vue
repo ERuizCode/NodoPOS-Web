@@ -84,8 +84,12 @@ watch(search, () => visit());
                 <TableHeader>
                     <TableRow>
                         <TableHead>{{ $t('roles.name') }}</TableHead>
-                        <TableHead>{{ $t('roles.users') }}</TableHead>
-                        <TableHead>{{ $t('roles.permissions') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('roles.users')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('roles.permissions')
+                        }}</TableHead>
                         <TableHead class="text-right">{{
                             $t('Actions')
                         }}</TableHead>
@@ -101,10 +105,16 @@ watch(search, () => visit());
                                 </Badge>
                             </div>
                         </TableCell>
-                        <TableCell>{{ role.users_count }}</TableCell>
-                        <TableCell>{{ role.permissions_count }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            role.users_count
+                        }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            role.permissions_count
+                        }}</TableCell>
                         <TableCell class="text-right">
-                            <div class="flex justify-end gap-2">
+                            <div
+                                class="flex justify-end gap-2 max-md:flex-col max-md:items-end"
+                            >
                                 <Badge
                                     v-if="!role.can_edit && !role.can_delete"
                                     variant="secondary"

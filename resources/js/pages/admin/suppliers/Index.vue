@@ -83,10 +83,12 @@ watch(search, () => visit());
                 <TableHeader>
                     <TableRow>
                         <TableHead>{{ $t('suppliers.name') }}</TableHead>
-                        <TableHead>{{
+                        <TableHead class="max-md:hidden">{{
                             $t('suppliers.contact_name')
                         }}</TableHead>
-                        <TableHead>{{ $t('suppliers.email') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('suppliers.email')
+                        }}</TableHead>
                         <TableHead>{{ $t('suppliers.phone') }}</TableHead>
                         <TableHead class="text-right">{{
                             $t('Actions')
@@ -101,11 +103,17 @@ watch(search, () => visit());
                         <TableCell class="font-medium">{{
                             supplier.name
                         }}</TableCell>
-                        <TableCell>{{ supplier.contact_name }}</TableCell>
-                        <TableCell>{{ supplier.email }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            supplier.contact_name
+                        }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            supplier.email
+                        }}</TableCell>
                         <TableCell>{{ supplier.phone }}</TableCell>
                         <TableCell class="text-right">
-                            <div class="flex justify-end gap-2">
+                            <div
+                                class="flex justify-end gap-2 max-md:flex-col max-md:items-end"
+                            >
                                 <Button variant="outline" size="sm" as-child>
                                     <Link
                                         :href="

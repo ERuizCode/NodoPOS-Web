@@ -98,7 +98,7 @@ const target = () => ({
         </div>
 
         <Card>
-            <CardContent class="pt-6">
+            <CardContent>
                 <dl class="grid gap-3 text-sm sm:grid-cols-2">
                     <div>
                         <dt class="text-muted-foreground">
@@ -131,7 +131,7 @@ const target = () => ({
                 {{ $t('inventory.no_movements') }}
             </p>
             <Card v-for="movement in movements.data" :key="movement.id">
-                <CardContent class="space-y-1 pt-6">
+                <CardContent class="space-y-1">
                     <div class="flex items-start justify-between gap-2">
                         <Badge variant="secondary">
                             {{ $t(`inventory.types.${movement.type}`) }}

@@ -4,6 +4,7 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 import ReportController from '@/actions/App/Http/Controllers/ReportController';
 import Heading from '@/components/Heading.vue';
+import MobileFilters from '@/components/MobileFilters.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -265,31 +266,40 @@ const rowKey = (row: Row, index: number) =>
                     >
                 </SelectContent>
             </Select>
-            <Input
-                v-model="from"
-                type="date"
-                :aria-label="$t('reports.from')"
-            />
-            <Input v-model="to" type="date" :aria-label="$t('reports.to')" />
-            <Select v-model="storeId">
-                <SelectTrigger class="w-full" :aria-label="$t('reports.store')">
-                    <SelectValue>{{
-                        storeLabel || $t('reports.all_stores')
-                    }}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem :value="ALL">{{
-                        $t('reports.all_stores')
-                    }}</SelectItem>
-                    <SelectItem
-                        v-for="store in stores"
-                        :key="store.id"
-                        :value="store.id"
+            <MobileFilters>
+                <Input
+                    v-model="from"
+                    type="date"
+                    :aria-label="$t('reports.from')"
+                />
+                <Input
+                    v-model="to"
+                    type="date"
+                    :aria-label="$t('reports.to')"
+                />
+                <Select v-model="storeId">
+                    <SelectTrigger
+                        class="w-full"
+                        :aria-label="$t('reports.store')"
                     >
-                        {{ store.code }} - {{ store.name }}
-                    </SelectItem>
-                </SelectContent>
-            </Select>
+                        <SelectValue>{{
+                            storeLabel || $t('reports.all_stores')
+                        }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">{{
+                            $t('reports.all_stores')
+                        }}</SelectItem>
+                        <SelectItem
+                            v-for="store in stores"
+                            :key="store.id"
+                            :value="store.id"
+                        >
+                            {{ store.code }} - {{ store.name }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+            </MobileFilters>
         </div>
 
         <div v-if="canExport" class="flex flex-wrap gap-2">
@@ -314,7 +324,7 @@ const rowKey = (row: Row, index: number) =>
                 {{ $t('reports.no_data') }}
             </p>
             <Card v-for="(row, index) in data.rows" :key="rowKey(row, index)">
-                <CardContent class="space-y-1 pt-6">
+                <CardContent class="space-y-1">
                     <div
                         v-for="column in columns"
                         :key="column.key"
@@ -332,7 +342,7 @@ const rowKey = (row: Row, index: number) =>
                 </CardContent>
             </Card>
             <Card v-if="hasTotals">
-                <CardContent class="space-y-1 pt-6">
+                <CardContent class="space-y-1">
                     <p class="text-sm font-semibold">
                         {{ $t('reports.totals') }}
                     </p>

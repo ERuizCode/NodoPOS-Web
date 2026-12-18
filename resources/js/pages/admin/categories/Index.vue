@@ -83,10 +83,12 @@ watch(search, () => visit());
                 <TableHeader>
                     <TableRow>
                         <TableHead>{{ $t('common.name') }}</TableHead>
-                        <TableHead>{{
+                        <TableHead class="max-md:hidden">{{
                             $t('categories.description')
                         }}</TableHead>
-                        <TableHead>{{ $t('categories.products') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('categories.products')
+                        }}</TableHead>
                         <TableHead class="text-right">{{
                             $t('Actions')
                         }}</TableHead>
@@ -101,13 +103,17 @@ watch(search, () => visit());
                             category.name
                         }}</TableCell>
                         <TableCell
-                            class="max-w-xs truncate text-muted-foreground"
+                            class="max-w-xs truncate text-muted-foreground max-md:hidden"
                         >
                             {{ category.description }}
                         </TableCell>
-                        <TableCell>{{ category.products_count }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
+                            category.products_count
+                        }}</TableCell>
                         <TableCell class="text-right">
-                            <div class="flex justify-end gap-2">
+                            <div
+                                class="flex justify-end gap-2 max-md:flex-col max-md:items-end"
+                            >
                                 <Button variant="outline" size="sm" as-child>
                                     <Link
                                         :href="

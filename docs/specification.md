@@ -254,3 +254,10 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - A kit is a product with components (`product_kit_items`: `kit_id`, `component_id`, `quantity` in thousandths per kit). It has its own price and no stock: selling, returning or cancelling it moves each component's stock (`Product::stockLines`). The POS shows as stock the number of kits the scarcest component allows.
 - One level only: components cannot be kits or products with variants, a product cannot contain itself, and a product that is a component (or has variants) cannot become a kit. The form sends `kit_items_sent` like the tiers, so removing every component turns the kit back into a regular product.
 - Known limits: returns and cancellations use the kit's current components (no snapshot on the sale); inventory, purchases, counts and transfers still list kits with their own (unused) stock; the sync pull does not send components and Desktop pushes its own movements. Version 0.15.0.
+
+## Phase 16 decisions (2026-12-17)
+
+- Usability pass, frontend only (no schema, API or server changes). Target devices: a PC with a barcode scanner and phones/tablets, equally.
+- POS: cart lines get − / + buttons (step 1 for whole units, 0.1 for bulk; the field still takes any amount), the line discount folds behind a link until used, the zero sale discount row is hidden, and on phones the product grid loses its inner scroll, adding shows a short top toast, and the bottom bar shows the item count and scrolls to the cart.
+- Payment: focus starts on "Received", quick-cash buttons (Exact plus the next bills of 20/50/100/200/500 above the amount), large change, and Enter confirms once the payments add up. Shortcuts: F2 search, F4 charge, F8 park.
+- Lists: below `md` secondary table columns are hidden (`max-md:hidden`) and action buttons stack; filters of sales, purchases, inventory and reports fold behind a "Filters" button below `sm` (`MobileFilters`, which uses `display: contents` so wider screens keep the same grid). Version 0.16.0.

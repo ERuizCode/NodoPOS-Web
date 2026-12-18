@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { ImageOff } from '@lucide/vue';
-import { useStorage } from '@vueuse/core';
+import { ImageOff, Minus, Plus } from '@lucide/vue';
+import { useEventListener, useStorage } from '@vueuse/core';
 import { trans } from 'laravel-vue-i18n';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { toast } from 'vue-sonner';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
@@ -197,6 +198,16 @@ const addToCart = (product: PosProduct) => {
         });
     }
 
+    // On phones and tablets the cart is out of sight: confirm the tap.
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+        toast.success(trans('pos.added', { name: product.name }), {
+            id: 'pos-added',
+            duration: 1500,
+            // Bottom toasts would cover the total and the charge button.
+            position: 'top-center',
+        });
+    }
+
     search.value = '';
     runSearch();
     focusSearch();
@@ -209,6 +220,21 @@ const removeItem = (index: number) => {
 
 const quantityStep = (item: CartItem) =>
     WHOLE_UNITS.includes(item.product.unit) ? '1' : '0.001';
+
+// Whole units step by 1; bulk products by 0.1 (the field still takes any amount).
+const stepQuantity = (item: CartItem, direction: 1 | -1) => {
+    const step = WHOLE_UNITS.includes(item.product.unit) ? 1 : 0.1;
+    const next =
+        Math.round((Number(item.quantity) + direction * step) * 1000) / 1000;
+    item.quantity = String(Math.max(step, next));
+};
+
+// A line's discount stays folded until asked for, used or rejected.
+const openDiscounts = ref(new Set<string>());
+const showDiscount = (item: CartItem, index: number) =>
+    openDiscounts.value.has(item.product.id) ||
+    item.discountValue !== '' ||
+    Boolean(errors.value[`items.${index}.discount_value`]);
 
 const isLowStock = (item: CartItem) =>
     Math.round(Number(item.quantity) * 1000) > item.product.stock;
@@ -320,6 +346,47 @@ const openCharge = () => {
               ];
     dialogOpen.value = true;
 };
+
+// Bills a cashier is handed most often; only those above the amount are offered.
+const BILLS = [2000, 5000, 10000, 20000, 50000];
+const quickCash = (row: PaymentRow) =>
+    BILLS.filter((bill) => bill > toCents(row.amount)).slice(0, 4);
+
+const focusTendered = (event: Event) => {
+    if (payments.value[0]?.method === 'cash') {
+        event.preventDefault();
+        document.getElementById('payment-tendered-0')?.focus();
+    }
+};
+
+const submitPayment = () => {
+    if (!processing.value && remaining.value === 0) {
+        confirmSale();
+    }
+};
+
+// F2 search, F4 charge, F8 park: the usual keys of a counter with a scanner.
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+    if (event.key === 'F2') {
+        event.preventDefault();
+        focusSearch();
+    } else if (
+        event.key === 'F4' &&
+        cart.value.length > 0 &&
+        !dialogOpen.value
+    ) {
+        event.preventDefault();
+        openCharge();
+    } else if (event.key === 'F8' && !dialogOpen.value) {
+        event.preventDefault();
+        park();
+    }
+});
+
+const scrollToCart = () =>
+    document
+        .getElementById('pos-cart')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 const addPayment = () => {
     payments.value.push({
@@ -447,6 +514,9 @@ const confirmSale = () => {
                     @input="onSearchInput"
                     @keydown.enter.prevent="onEnter"
                 />
+                <p class="hidden text-xs text-muted-foreground lg:block">
+                    {{ $t('pos.shortcuts_hint') }}
+                </p>
 
                 <div class="flex scrollbar-thin gap-2 overflow-x-auto pb-1">
                     <Button
@@ -475,7 +545,7 @@ const confirmSale = () => {
 
                 <div
                     v-if="results.length > 0"
-                    class="grid max-h-[26rem] scrollbar-thin grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4"
+                    class="grid scrollbar-thin grid-cols-2 gap-2 sm:grid-cols-3 lg:max-h-[26rem] lg:overflow-y-auto xl:grid-cols-4"
                 >
                     <button
                         v-for="product in results"
@@ -550,7 +620,7 @@ const confirmSale = () => {
                 </p>
             </div>
 
-            <div class="min-w-0 space-y-4">
+            <div id="pos-cart" class="min-w-0 scroll-mt-4 space-y-4">
                 <Card>
                     <CardHeader>
                         <CardTitle class="text-sm font-medium">
@@ -697,10 +767,12 @@ const confirmSale = () => {
                     <li
                         v-for="(item, index) in cart"
                         :key="item.product.id"
-                        class="grid gap-3 rounded-md border p-3"
+                        class="grid gap-2 rounded-md border p-3"
                     >
-                        <div class="min-w-0 space-y-2">
-                            <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div
+                                class="flex min-w-0 flex-wrap items-center gap-2"
+                            >
                                 <span class="font-medium break-words">{{
                                     item.product.name
                                 }}</span>
@@ -711,94 +783,11 @@ const confirmSale = () => {
                                     {{ $t('pos.low_stock') }}
                                 </Badge>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <Input
-                                    v-model="item.quantity"
-                                    type="number"
-                                    min="0"
-                                    :step="quantityStep(item)"
-                                    :aria-label="`${$t('pos.quantity')}: ${item.product.name}`"
-                                    class="w-24"
-                                />
-                                <span class="text-sm text-muted-foreground">
-                                    ×
-                                    {{
-                                        format(
-                                            unitPrice(
-                                                item,
-                                                Math.round(
-                                                    Number(item.quantity) *
-                                                        1000,
-                                                ) || 0,
-                                            ),
-                                        )
-                                    }}
-                                    <Badge
-                                        v-if="isWholesale(item)"
-                                        variant="secondary"
-                                        >{{ $t('pos.wholesale') }}</Badge
-                                    >
-                                </span>
-                                <template v-if="canDiscount">
-                                    <Select
-                                        v-model="item.discountType"
-                                        @update:model-value="
-                                            (value) =>
-                                                (item.discountType =
-                                                    value as DiscountType)
-                                        "
-                                    >
-                                        <SelectTrigger
-                                            class="w-16"
-                                            :aria-label="`${$t('pos.discount_type')}: ${item.product.name}`"
-                                        >
-                                            <SelectValue>{{
-                                                item.discountType === 'percent'
-                                                    ? $t('pos.discount_percent')
-                                                    : $t('pos.discount_amount')
-                                            }}</SelectValue>
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="percent">{{
-                                                $t('pos.discount_percent')
-                                            }}</SelectItem>
-                                            <SelectItem value="amount">{{
-                                                $t('pos.discount_amount')
-                                            }}</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <Input
-                                        v-model="item.discountValue"
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        :aria-label="`${$t('pos.discount')}: ${item.product.name}`"
-                                        :placeholder="$t('pos.discount')"
-                                        class="w-24"
-                                    />
-                                </template>
-                            </div>
-                            <p
-                                v-for="key in [
-                                    `items.${index}.quantity`,
-                                    `items.${index}.product_id`,
-                                    `items.${index}.discount_value`,
-                                ]"
-                                v-show="errors[key]"
-                                :key="key"
-                                class="text-xs text-red-600"
-                            >
-                                {{ errors[key] }}
-                            </p>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-lg font-semibold">{{
-                                format(lineTotals(item).total)
-                            }}</span>
                             <Button
                                 type="button"
                                 variant="ghost"
                                 size="sm"
+                                class="-mt-1 -mr-2 shrink-0"
                                 :aria-label="
                                     $t('pos.remove_item', {
                                         name: item.product.name,
@@ -809,6 +798,127 @@ const confirmSale = () => {
                                 {{ $t('pos.remove') }}
                             </Button>
                         </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon"
+                                    class="rounded-r-none"
+                                    :aria-label="`${$t('pos.decrease')}: ${item.product.name}`"
+                                    @click="stepQuantity(item, -1)"
+                                >
+                                    <Minus class="size-4" />
+                                </Button>
+                                <Input
+                                    v-model="item.quantity"
+                                    type="number"
+                                    inputmode="decimal"
+                                    min="0"
+                                    :step="quantityStep(item)"
+                                    :aria-label="`${$t('pos.quantity')}: ${item.product.name}`"
+                                    class="w-16 rounded-none border-x-0 text-center"
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon"
+                                    class="rounded-l-none"
+                                    :aria-label="`${$t('pos.increase')}: ${item.product.name}`"
+                                    @click="stepQuantity(item, 1)"
+                                >
+                                    <Plus class="size-4" />
+                                </Button>
+                            </div>
+                            <span class="text-sm text-muted-foreground">
+                                ×
+                                {{
+                                    format(
+                                        unitPrice(
+                                            item,
+                                            Math.round(
+                                                Number(item.quantity) * 1000,
+                                            ) || 0,
+                                        ),
+                                    )
+                                }}
+                                <Badge
+                                    v-if="isWholesale(item)"
+                                    variant="secondary"
+                                    >{{ $t('pos.wholesale') }}</Badge
+                                >
+                            </span>
+                            <span class="ml-auto text-lg font-semibold">{{
+                                format(lineTotals(item).total)
+                            }}</span>
+                        </div>
+                        <template v-if="canDiscount">
+                            <div
+                                v-if="showDiscount(item, index)"
+                                class="flex flex-wrap items-center gap-2"
+                            >
+                                <Select
+                                    v-model="item.discountType"
+                                    @update:model-value="
+                                        (value) =>
+                                            (item.discountType =
+                                                value as DiscountType)
+                                    "
+                                >
+                                    <SelectTrigger
+                                        class="w-16"
+                                        :aria-label="`${$t('pos.discount_type')}: ${item.product.name}`"
+                                    >
+                                        <SelectValue>{{
+                                            item.discountType === 'percent'
+                                                ? $t('pos.discount_percent')
+                                                : $t('pos.discount_amount')
+                                        }}</SelectValue>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="percent">{{
+                                            $t('pos.discount_percent')
+                                        }}</SelectItem>
+                                        <SelectItem value="amount">{{
+                                            $t('pos.discount_amount')
+                                        }}</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <Input
+                                    v-model="item.discountValue"
+                                    type="number"
+                                    inputmode="decimal"
+                                    min="0"
+                                    step="0.01"
+                                    :aria-label="`${$t('pos.discount')}: ${item.product.name}`"
+                                    :placeholder="$t('pos.discount')"
+                                    class="w-28"
+                                />
+                            </div>
+                            <Button
+                                v-else
+                                type="button"
+                                variant="link"
+                                size="sm"
+                                class="h-auto justify-self-start p-0 text-muted-foreground"
+                                :aria-label="`${$t('pos.line_discount')}: ${item.product.name}`"
+                                @click="openDiscounts.add(item.product.id)"
+                            >
+                                {{ $t('pos.line_discount') }}
+                            </Button>
+                        </template>
+                        <p
+                            v-for="key in [
+                                `items.${index}.quantity`,
+                                `items.${index}.product_id`,
+                                `items.${index}.discount_value`,
+                            ]"
+                            v-show="errors[key]"
+                            :key="key"
+                            class="text-xs text-red-600"
+                        >
+                            {{ errors[key] }}
+                        </p>
                     </li>
                 </ul>
 
@@ -819,7 +929,10 @@ const confirmSale = () => {
                                 <dt>{{ $t('pos.subtotal') }}</dt>
                                 <dd>{{ format(totals.gross) }}</dd>
                             </div>
-                            <div class="flex justify-between">
+                            <div
+                                v-if="totals.discount > 0"
+                                class="flex justify-between"
+                            >
                                 <dt>{{ $t('pos.discount') }}</dt>
                                 <dd>-{{ format(totals.discount) }}</dd>
                             </div>
@@ -890,6 +1003,8 @@ const confirmSale = () => {
                             type="button"
                             class="hidden w-full lg:inline-flex"
                             size="lg"
+                            title="F4"
+                            aria-keyshortcuts="F4"
                             :disabled="cart.length === 0"
                             @click="openCharge"
                         >
@@ -899,6 +1014,8 @@ const confirmSale = () => {
                             type="button"
                             variant="outline"
                             class="hidden w-full lg:inline-flex"
+                            title="F8"
+                            aria-keyshortcuts="F8"
                             :disabled="cart.length === 0"
                             @click="park"
                         >
@@ -913,14 +1030,19 @@ const confirmSale = () => {
         <div
             class="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background p-3 lg:hidden"
         >
-            <div class="min-w-0">
+            <button
+                type="button"
+                class="min-w-0 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                :aria-label="`${$t('pos.items_count', { count: String(cart.length) })}, ${$t('pos.total')} ${format(totals.total)}`"
+                @click="scrollToCart"
+            >
                 <div class="text-xs text-muted-foreground">
-                    {{ $t('pos.total') }}
+                    {{ $t('pos.items_count', { count: String(cart.length) }) }}
                 </div>
                 <div class="truncate text-2xl font-semibold">
                     {{ format(totals.total) }}
                 </div>
-            </div>
+            </button>
             <Button
                 type="button"
                 variant="outline"
@@ -941,7 +1063,10 @@ const confirmSale = () => {
         </div>
 
         <Dialog v-model:open="dialogOpen">
-            <DialogContent class="max-h-[90vh] overflow-y-auto">
+            <DialogContent
+                class="max-h-[90vh] overflow-y-auto"
+                @open-auto-focus="focusTendered"
+            >
                 <DialogHeader>
                     <DialogTitle>{{ $t('pos.payment') }}</DialogTitle>
                     <DialogDescription>
@@ -949,138 +1074,173 @@ const confirmSale = () => {
                     </DialogDescription>
                 </DialogHeader>
 
-                <div
-                    v-for="(row, index) in payments"
-                    :key="index"
-                    class="grid gap-2 rounded-md border p-3"
-                >
-                    <div class="grid gap-2 sm:grid-cols-2">
-                        <div class="grid gap-1">
-                            <Label :for="`payment-method-${index}`">{{
-                                $t('pos.method')
-                            }}</Label>
-                            <Select
-                                v-model="row.method"
-                                @update:model-value="
-                                    (value) =>
-                                        (row.method = value as PaymentMethod)
-                                "
-                            >
-                                <SelectTrigger
-                                    :id="`payment-method-${index}`"
-                                    class="w-full"
-                                    :aria-label="$t('pos.method')"
+                <!-- Enter in any field confirms the sale once it adds up. -->
+                <form class="grid gap-4" @submit.prevent="submitPayment">
+                    <div
+                        v-for="(row, index) in payments"
+                        :key="index"
+                        class="grid gap-2 rounded-md border p-3"
+                    >
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            <div class="grid gap-1">
+                                <Label :for="`payment-method-${index}`">{{
+                                    $t('pos.method')
+                                }}</Label>
+                                <Select
+                                    v-model="row.method"
+                                    @update:model-value="
+                                        (value) =>
+                                            (row.method =
+                                                value as PaymentMethod)
+                                    "
                                 >
-                                    <SelectValue>{{
-                                        $t(`payment_methods.${row.method}`)
-                                    }}</SelectValue>
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem
-                                        v-for="method in methods"
-                                        :key="method"
-                                        :value="method"
+                                    <SelectTrigger
+                                        :id="`payment-method-${index}`"
+                                        class="w-full"
+                                        :aria-label="$t('pos.method')"
                                     >
-                                        {{ $t(`payment_methods.${method}`) }}
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
+                                        <SelectValue>{{
+                                            $t(`payment_methods.${row.method}`)
+                                        }}</SelectValue>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem
+                                            v-for="method in methods"
+                                            :key="method"
+                                            :value="method"
+                                        >
+                                            {{
+                                                $t(`payment_methods.${method}`)
+                                            }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div class="grid gap-1">
+                                <Label :for="`payment-amount-${index}`">{{
+                                    $t('pos.amount')
+                                }}</Label>
+                                <Input
+                                    :id="`payment-amount-${index}`"
+                                    v-model="row.amount"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                />
+                            </div>
                         </div>
-                        <div class="grid gap-1">
-                            <Label :for="`payment-amount-${index}`">{{
-                                $t('pos.amount')
+                        <div v-if="row.method === 'cash'" class="grid gap-1">
+                            <Label :for="`payment-tendered-${index}`">{{
+                                $t('pos.tendered')
                             }}</Label>
                             <Input
-                                :id="`payment-amount-${index}`"
-                                v-model="row.amount"
+                                :id="`payment-tendered-${index}`"
+                                v-model="row.tendered"
                                 type="number"
                                 min="0"
                                 step="0.01"
+                                :placeholder="row.amount"
+                            />
+                            <div class="flex flex-wrap gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    @click="row.tendered = row.amount"
+                                >
+                                    {{ $t('pos.exact') }}
+                                </Button>
+                                <Button
+                                    v-for="bill in quickCash(row)"
+                                    :key="bill"
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    :aria-label="`${$t('pos.tendered')}: ${format(bill)}`"
+                                    @click="
+                                        row.tendered = (bill / 100).toFixed(2)
+                                    "
+                                >
+                                    {{ format(bill) }}
+                                </Button>
+                            </div>
+                        </div>
+                        <div
+                            v-else-if="row.method !== 'credit'"
+                            class="grid gap-1"
+                        >
+                            <Label :for="`payment-reference-${index}`">{{
+                                $t('pos.reference')
+                            }}</Label>
+                            <Input
+                                :id="`payment-reference-${index}`"
+                                v-model="row.reference"
+                                maxlength="100"
                             />
                         </div>
+                        <p
+                            v-for="key in [
+                                `payments.${index}.amount`,
+                                `payments.${index}.tendered`,
+                                `payments.${index}.reference`,
+                                `payments.${index}.method`,
+                            ]"
+                            v-show="errors[key]"
+                            :key="key"
+                            class="text-sm text-red-600"
+                        >
+                            {{ errors[key] }}
+                        </p>
                     </div>
-                    <div v-if="row.method === 'cash'" class="grid gap-1">
-                        <Label :for="`payment-tendered-${index}`">{{
-                            $t('pos.tendered')
-                        }}</Label>
-                        <Input
-                            :id="`payment-tendered-${index}`"
-                            v-model="row.tendered"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            :placeholder="row.amount"
-                        />
-                    </div>
-                    <div v-else-if="row.method !== 'credit'" class="grid gap-1">
-                        <Label :for="`payment-reference-${index}`">{{
-                            $t('pos.reference')
-                        }}</Label>
-                        <Input
-                            :id="`payment-reference-${index}`"
-                            v-model="row.reference"
-                            maxlength="100"
-                        />
-                    </div>
-                    <p
-                        v-for="key in [
-                            `payments.${index}.amount`,
-                            `payments.${index}.tendered`,
-                            `payments.${index}.reference`,
-                            `payments.${index}.method`,
-                        ]"
-                        v-show="errors[key]"
-                        :key="key"
-                        class="text-sm text-red-600"
-                    >
-                        {{ errors[key] }}
-                    </p>
-                </div>
 
-                <Button
-                    v-if="payments.length > 0 && payments.length < 3"
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    @click="addPayment"
-                >
-                    {{ $t('pos.add_payment') }}
-                </Button>
-
-                <dl class="grid gap-1 text-sm">
-                    <div class="flex justify-between">
-                        <dt>{{ $t('pos.remaining') }}</dt>
-                        <dd :class="remaining !== 0 ? 'text-red-600' : ''">
-                            {{ format(remaining) }}
-                        </dd>
-                    </div>
-                    <div class="flex justify-between font-semibold">
-                        <dt>{{ $t('pos.change') }}</dt>
-                        <dd>{{ format(totalChange) }}</dd>
-                    </div>
-                </dl>
-
-                <p v-if="errors.payments" class="text-sm text-red-600">
-                    {{ errors.payments }}
-                </p>
-                <p v-if="errors.items" class="text-sm text-red-600">
-                    {{ errors.items }}
-                </p>
-
-                <DialogFooter class="gap-2">
-                    <DialogClose as-child>
-                        <Button type="button" variant="secondary">
-                            {{ $t('common.cancel') }}
-                        </Button>
-                    </DialogClose>
                     <Button
+                        v-if="payments.length > 0 && payments.length < 3"
                         type="button"
-                        :disabled="processing || remaining !== 0"
-                        @click="confirmSale"
+                        variant="outline"
+                        size="sm"
+                        @click="addPayment"
                     >
-                        {{ $t('pos.confirm_sale') }}
+                        {{ $t('pos.add_payment') }}
                     </Button>
-                </DialogFooter>
+
+                    <dl class="grid gap-1 text-sm">
+                        <div class="flex justify-between">
+                            <dt>{{ $t('pos.remaining') }}</dt>
+                            <dd :class="remaining !== 0 ? 'text-red-600' : ''">
+                                {{ format(remaining) }}
+                            </dd>
+                        </div>
+                        <div
+                            class="flex items-baseline justify-between text-2xl font-semibold"
+                        >
+                            <dt>{{ $t('pos.change') }}</dt>
+                            <dd aria-live="polite">
+                                {{ format(totalChange) }}
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <p v-if="errors.payments" class="text-sm text-red-600">
+                        {{ errors.payments }}
+                    </p>
+                    <p v-if="errors.items" class="text-sm text-red-600">
+                        {{ errors.items }}
+                    </p>
+
+                    <DialogFooter class="gap-2">
+                        <DialogClose as-child>
+                            <Button type="button" variant="secondary">
+                                {{ $t('common.cancel') }}
+                            </Button>
+                        </DialogClose>
+                        <Button
+                            type="submit"
+                            :disabled="processing || remaining !== 0"
+                        >
+                            {{ $t('pos.confirm_sale') }}
+                        </Button>
+                    </DialogFooter>
+                </form>
             </DialogContent>
         </Dialog>
 

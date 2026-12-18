@@ -188,12 +188,18 @@ const submitImport = () => {
                             }}</span>
                         </TableHead>
                         <TableHead>{{ $t('products.name') }}</TableHead>
-                        <TableHead>{{
+                        <TableHead class="max-md:hidden">{{
                             $t('products.barcode') + ' / ' + $t('products.sku')
                         }}</TableHead>
-                        <TableHead>{{ $t('products.category') }}</TableHead>
-                        <TableHead>{{ $t('products.price') }}</TableHead>
-                        <TableHead>{{ $t('products.status') }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('products.category')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('products.price')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
+                            $t('products.status')
+                        }}</TableHead>
                         <TableHead class="text-right">{{
                             $t('Actions')
                         }}</TableHead>
@@ -220,7 +226,7 @@ const submitImport = () => {
                                 <ImageOff class="size-5" />
                             </div>
                         </TableCell>
-                        <TableCell class="font-medium">
+                        <TableCell class="font-medium max-md:whitespace-normal">
                             {{ product.name }}
                             <div
                                 v-if="product.parent"
@@ -229,8 +235,11 @@ const submitImport = () => {
                                 {{ $t('products.variant_of') }}:
                                 {{ product.parent }}
                             </div>
+                            <div class="text-sm font-normal md:hidden">
+                                {{ formatPrice(product.price_cents) }}
+                            </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell class="max-md:hidden">
                             <div class="text-xs">
                                 {{ product.barcode }}
                             </div>
@@ -238,11 +247,13 @@ const submitImport = () => {
                                 {{ product.sku }}
                             </div>
                         </TableCell>
-                        <TableCell>{{ product.category }}</TableCell>
-                        <TableCell>{{
+                        <TableCell class="max-md:hidden">{{
+                            product.category
+                        }}</TableCell>
+                        <TableCell class="max-md:hidden">{{
                             formatPrice(product.price_cents)
                         }}</TableCell>
-                        <TableCell>
+                        <TableCell class="max-md:hidden">
                             <Badge
                                 :variant="
                                     product.active ? 'default' : 'secondary'
@@ -258,7 +269,9 @@ const submitImport = () => {
                             </Badge>
                         </TableCell>
                         <TableCell class="text-right">
-                            <div class="flex justify-end gap-2">
+                            <div
+                                class="flex justify-end gap-2 max-md:flex-col max-md:items-end"
+                            >
                                 <Button variant="outline" size="sm" as-child>
                                     <Link
                                         :href="

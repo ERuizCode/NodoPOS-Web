@@ -158,11 +158,13 @@ const start = () =>
                 <TableHeader>
                     <TableRow>
                         <TableHead>{{ $t('inventory.store') }}</TableHead>
-                        <TableHead>{{ $t('inventory.category') }}</TableHead>
-                        <TableHead>{{
+                        <TableHead class="max-md:hidden">{{
+                            $t('inventory.category')
+                        }}</TableHead>
+                        <TableHead class="max-md:hidden">{{
                             $t('inventory_counts.started_by')
                         }}</TableHead>
-                        <TableHead class="text-right">{{
+                        <TableHead class="text-right max-md:hidden">{{
                             $t('inventory_counts.products_counted')
                         }}</TableHead>
                         <TableHead>{{
@@ -181,12 +183,14 @@ const start = () =>
                                 {{ formatDate(count.created_at) }}
                             </div>
                         </TableCell>
-                        <TableCell>{{
+                        <TableCell class="max-md:hidden">{{
                             count.category ??
                             $t('inventory_counts.all_products')
                         }}</TableCell>
-                        <TableCell>{{ count.user }}</TableCell>
-                        <TableCell class="text-right">{{
+                        <TableCell class="max-md:hidden">{{
+                            count.user
+                        }}</TableCell>
+                        <TableCell class="text-right max-md:hidden">{{
                             count.items_count
                         }}</TableCell>
                         <TableCell>

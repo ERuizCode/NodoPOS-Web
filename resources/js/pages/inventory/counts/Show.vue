@@ -236,7 +236,7 @@ const step = (unit: string) =>
                 <TableHeader>
                     <TableRow>
                         <TableHead>{{ $t('inventory.product') }}</TableHead>
-                        <TableHead class="text-right">{{
+                        <TableHead class="text-right max-md:hidden">{{
                             count.status === 'open'
                                 ? $t('inventory_counts.current')
                                 : $t('inventory_counts.expected')
@@ -264,7 +264,7 @@ const step = (unit: string) =>
                                 }}
                             </div>
                         </TableCell>
-                        <TableCell class="text-right">
+                        <TableCell class="text-right max-md:hidden">
                             <template v-if="product.stock !== null">
                                 {{ formatQuantity(product.stock) }}
                                 {{ $t(`units.${product.unit}`) }}

@@ -290,7 +290,8 @@ html[data-density='comfortable'] {
 
 /* Thin, rounded, always-visible scrollbars without arrow buttons (sidebar and .scrollbar-thin). */
 [data-sidebar='content'],
-.scrollbar-thin {
+.scrollbar-thin,
+.scroll-top {
     scrollbar-width: thin;
     scrollbar-color: color-mix(
             in oklab,
@@ -298,4 +299,10 @@ html[data-density='comfortable'] {
             transparent
         )
         transparent;
+}
+
+/* Horizontal scrollbar on top: flip the scroller and flip its content back, so wide tables scroll without going to the bottom. */
+.scroll-top,
+.scroll-top > * {
+    transform: rotateX(180deg);
 }

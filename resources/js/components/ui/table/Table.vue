@@ -10,7 +10,7 @@ const props = defineProps<{
 <template>
   <div
     data-slot="table-container"
-    class="relative w-full overflow-x-auto"
+    class="scroll-top relative w-full overflow-x-auto"
   >
     <table
       data-slot="table"

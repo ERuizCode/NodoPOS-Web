@@ -800,7 +800,7 @@ const confirmSale = () => {
 
                 <div
                     v-bind="tabAccent"
-                    class="flex scrollbar-thin gap-2 overflow-x-auto pb-1"
+                    class="scroll-top flex gap-2 overflow-x-auto pt-1"
                 >
                     <Button
                         type="button"

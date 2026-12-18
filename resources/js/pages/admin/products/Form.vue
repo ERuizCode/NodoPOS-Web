@@ -1,13 +1,22 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
-import { ImageOff, X } from '@lucide/vue';
+import { Form, Head, Link, router } from '@inertiajs/vue3';
+import { ImageOff, Plus, X } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue';
+import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -66,6 +75,41 @@ const componentName = (id: string) =>
 const tiers = ref(
     (props.product?.price_tiers ?? []).map((tier) => ({ ...tier })),
 );
+
+// New category without leaving the form: the server sends us back with the list refreshed.
+const newCategoryOpen = ref(false);
+const newCategoryName = ref('');
+const newCategoryError = ref<string>();
+const savingCategory = ref(false);
+
+const createCategory = () => {
+    const name = newCategoryName.value.trim();
+    savingCategory.value = true;
+    router.post(
+        CategoryController.store.url(),
+        { name, inline: true },
+        {
+            errorBag: 'category',
+            preserveState: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                const created = props.categories.find(
+                    (category) => category.name === name,
+                );
+
+                if (created) {
+                    categoryId.value = created.id;
+                }
+
+                newCategoryOpen.value = false;
+                newCategoryName.value = '';
+                newCategoryError.value = undefined;
+            },
+            onError: (errors) => (newCategoryError.value = errors.name),
+            onFinish: () => (savingCategory.value = false),
+        },
+    );
+};
 
 const categoryLabel = computed(() => {
     if (categoryId.value === 'none') {
@@ -264,23 +308,37 @@ defineOptions({
                         <Label for="category_id">{{
                             $t('products.category')
                         }}</Label>
-                        <Select v-model="categoryId">
-                            <SelectTrigger id="category_id" class="w-full">
-                                <SelectValue>{{ categoryLabel }}</SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="none">
-                                    {{ $t('products.no_category') }}
-                                </SelectItem>
-                                <SelectItem
-                                    v-for="category in categories"
-                                    :key="category.id"
-                                    :value="category.id"
-                                >
-                                    {{ category.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <div class="flex gap-2">
+                            <Select v-model="categoryId">
+                                <SelectTrigger id="category_id" class="w-full">
+                                    <SelectValue>{{
+                                        categoryLabel
+                                    }}</SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="none">
+                                        {{ $t('products.no_category') }}
+                                    </SelectItem>
+                                    <SelectItem
+                                        v-for="category in categories"
+                                        :key="category.id"
+                                        :value="category.id"
+                                    >
+                                        {{ category.name }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                :aria-label="$t('categories.new')"
+                                :title="$t('categories.new')"
+                                @click="newCategoryOpen = true"
+                            >
+                                <Plus class="size-4" />
+                            </Button>
+                        </div>
                         <input
                             type="hidden"
                             name="category_id"
@@ -778,4 +836,37 @@ defineOptions({
             </div>
         </Form>
     </div>
+    <Dialog v-model:open="newCategoryOpen">
+        <DialogContent>
+            <!-- Its own form: Enter here must not submit the product. -->
+            <form class="grid gap-4" @submit.prevent="createCategory">
+                <DialogHeader>
+                    <DialogTitle>{{ $t('categories.new') }}</DialogTitle>
+                </DialogHeader>
+                <div class="grid gap-2">
+                    <Label for="new_category_name">{{
+                        $t('common.name')
+                    }}</Label>
+                    <Input
+                        id="new_category_name"
+                        v-model="newCategoryName"
+                        required
+                        maxlength="255"
+                        autocomplete="off"
+                    />
+                    <InputError :message="newCategoryError" />
+                </div>
+                <DialogFooter class="gap-2">
+                    <DialogClose as-child>
+                        <Button type="button" variant="secondary">
+                            {{ $t('common.cancel') }}
+                        </Button>
+                    </DialogClose>
+                    <Button type="submit" :disabled="savingCategory">
+                        {{ $t('common.save') }}
+                    </Button>
+                </DialogFooter>
+            </form>
+        </DialogContent>
+    </Dialog>
 </template>

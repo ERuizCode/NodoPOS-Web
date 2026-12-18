@@ -99,6 +99,18 @@ class CategoryTest extends TestCase
         ]);
     }
 
+    public function test_a_category_created_from_the_product_form_returns_there(): void
+    {
+        $warehouse = $this->userWithRole('warehouse');
+
+        $this->actingAs($warehouse)
+            ->from(route('admin.products.create'))
+            ->post(route('admin.categories.store'), ['name' => 'Snacks', 'inline' => true])
+            ->assertRedirect(route('admin.products.create'));
+
+        $this->assertDatabaseHas('categories', ['name' => 'Snacks']);
+    }
+
     public function test_name_is_required_and_unique(): void
     {
         $warehouse = $this->userWithRole('warehouse');

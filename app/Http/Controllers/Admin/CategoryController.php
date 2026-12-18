@@ -46,7 +46,8 @@ class CategoryController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('categories.created')]);
 
-        return to_route('admin.categories.index');
+        // Created from the product form: go back there so the new category can be picked.
+        return $request->boolean('inline') ? back() : to_route('admin.categories.index');
     }
 
     public function edit(Category $category): Response

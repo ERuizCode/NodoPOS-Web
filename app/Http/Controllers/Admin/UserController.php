@@ -109,6 +109,12 @@ class UserController extends Controller
             return back();
         }
 
+        if ($opening = $user->openRegisterSession()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('users.has_open_register', ['register' => $opening->register->name])]);
+
+            return back();
+        }
+
         $user->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('users.deleted')]);
@@ -127,6 +133,8 @@ class UserController extends Controller
             $user->load(['roles', 'stores']);
         }
 
+        $opening = $user?->openRegisterSession();
+
         return [
             'user' => $user ? [
                 'id' => $user->id,
@@ -141,6 +149,11 @@ class UserController extends Controller
             'roles' => $this->roleOptions(),
             'stores' => Store::query()->orderBy('code')->get(['id', 'code', 'name']),
             'locales' => SetLocale::locales(),
+            'openRegister' => $opening ? [
+                'id' => $opening->id,
+                'name' => $opening->register->name,
+                'can_close' => $actor->can('close', $opening),
+            ] : null,
             'isSelf' => $user !== null && $user->is($actor),
             'actorIsAdmin' => $actor->hasRole(User::ADMIN_ROLE),
         ];

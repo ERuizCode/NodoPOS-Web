@@ -1174,5 +1174,8 @@
     "accessibility.targets_options.normal": "Normal",
     "accessibility.targets_options.large": "Large",
     "accessibility.set_default_note": "Your changes are saved for you only. This button applies your appearance and accessibility to users who have no custom ones.",
-    "nav.skip_to_content": "Skip to content"
+    "nav.skip_to_content": "Skip to content",
+    "users.has_open_register": "They have “:register” open. Close it first, counting the cash.",
+    "users.open_register_notice": "This user has “:register” open. To deactivate or delete them, close it first.",
+    "users.close_register": "Close register"
 }

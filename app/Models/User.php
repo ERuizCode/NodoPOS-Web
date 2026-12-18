@@ -72,6 +72,12 @@ class User extends Authenticatable
         return $this->can('manage stores');
     }
 
+    /** The register session this user left open, if any: it has to be closed (cash counted) before deactivating or deleting them. */
+    public function openRegisterSession(): ?RegisterOpening
+    {
+        return RegisterOpening::query()->openFor($this)->with('register:id,code,name')->first();
+    }
+
     public function canAccessStore(Store|string $store): bool
     {
         if ($this->canAccessAllStores()) {

@@ -3,6 +3,8 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Permission;
+use App\Models\Register;
+use App\Models\RegisterOpening;
 use App\Models\Role;
 use App\Models\Store;
 use App\Models\User;
@@ -504,5 +506,41 @@ class UserTest extends TestCase
             ->post(route('admin.users.store'), $this->payload(['roles' => [['x']]]))
             ->assertRedirect()
             ->assertSessionHasErrors();
+    }
+
+    public function test_a_user_with_an_open_register_cannot_be_deactivated_or_deleted_until_it_is_closed(): void
+    {
+        $admin = $this->userWithRole(User::ADMIN_ROLE);
+        $store = Store::create(['code' => 'T09', 'name' => 'Store', 'active' => true]);
+        $register = Register::create(['store_id' => $store->id, 'code' => 'C09', 'name' => 'Caja 9', 'active' => true]);
+        $cashier = User::factory()->create(['active' => true])->assignRole('cashier');
+        $cashier->assignStores([$store->id]);
+        $opening = RegisterOpening::create([
+            'store_id' => $store->id, 'register_id' => $register->id, 'user_id' => $cashier->id,
+            'opening_float_cents' => 10000, 'opened_at' => now(), 'status' => 'open',
+        ]);
+
+        $payload = $this->payload(['name' => $cashier->name, 'email' => $cashier->email, 'active' => '0', 'stores' => [$store->id], 'roles' => ['cashier']]);
+        unset($payload['password'], $payload['password_confirmation']);
+
+        $this->actingAs($admin)->get(route('admin.users.edit', $cashier))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('openRegister.id', $opening->id)
+                ->where('openRegister.name', 'Caja 9')
+                ->where('openRegister.can_close', true));
+
+        $this->actingAs($admin)->put(route('admin.users.update', $cashier), $payload)
+            ->assertSessionHasErrors(['active' => __('users.has_open_register', ['register' => 'Caja 9'])]);
+        $this->assertTrue($cashier->fresh()->active);
+
+        $this->actingAs($admin)->delete(route('admin.users.destroy', $cashier));
+        $this->assertNotSoftDeleted($cashier);
+
+        // The admin closes it with a real cash count, then deactivating works.
+        $this->actingAs($admin)->get(route('register.close.form', $opening))->assertOk();
+        $this->actingAs($admin)->post(route('register.close', $opening), ['counted_cash' => '100.00'])->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)->put(route('admin.users.update', $cashier), $payload)->assertSessionHasNoErrors();
+        $this->assertFalse($cashier->fresh()->active);
     }
 }

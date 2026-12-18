@@ -145,6 +145,10 @@ class UserRequest extends FormRequest
                     }
                 }
 
+                if ($target->active && ! $newActive && ($opening = $target->openRegisterSession())) {
+                    $validator->errors()->add('active', __('users.has_open_register', ['register' => $opening->register->name]));
+                }
+
                 $wasAdmin = in_array(User::ADMIN_ROLE, $currentRoles, true);
                 $isAdmin = in_array(User::ADMIN_ROLE, $requestedRoles, true);
 

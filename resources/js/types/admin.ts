@@ -44,6 +44,12 @@ export type UserForm = {
     stores: string[];
 };
 
+export type OpenRegister = {
+    id: string;
+    name: string;
+    can_close: boolean;
+};
+
 export type RoleOption = {
     name: string;
     label: string;

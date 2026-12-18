@@ -3,6 +3,7 @@ import { Form, Head, Link } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
+import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -17,9 +18,10 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import type { RoleOption, Store, UserForm } from '@/types';
+import type { OpenRegister, RoleOption, Store, UserForm } from '@/types';
 
 const props = defineProps<{
+    openRegister: OpenRegister | null;
     user: UserForm | null;
     roles: RoleOption[];
     stores: Pick<Store, 'id' | 'code' | 'name'>[];
@@ -226,6 +228,32 @@ defineOptions({
                 <p id="active-help" class="text-sm text-muted-foreground">
                     {{ $t('users.active_help') }}
                 </p>
+                <div
+                    v-if="openRegister"
+                    class="flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm"
+                >
+                    <span class="flex-1">{{
+                        $t('users.open_register_notice', {
+                            register: openRegister.name,
+                        })
+                    }}</span>
+                    <Button
+                        v-if="openRegister.can_close"
+                        variant="outline"
+                        size="sm"
+                        as-child
+                    >
+                        <Link
+                            :href="
+                                RegisterSessionController.closeView(
+                                    openRegister.id,
+                                )
+                            "
+                        >
+                            {{ $t('users.close_register') }}
+                        </Link>
+                    </Button>
+                </div>
                 <InputError class="mt-2" :message="errors.active" />
             </div>
 

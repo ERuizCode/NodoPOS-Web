@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -39,6 +39,43 @@ const hoverClose = () => {
     clearTimeout(closeTimer);
     closeTimer = setTimeout(() => (openGroup.value = null), 150);
 };
+
+// Safe triangle (ics.media/en/entry/260803): a transparent hit area from the pointer to the open flyout,
+// so moving diagonally toward it does not open the group the pointer crosses. Mouse only.
+const finePointer =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const safe = ref<Record<string, string> | null>(null);
+
+const aim = (event: PointerEvent, title?: string) => {
+    const menu = document.querySelector<HTMLElement>(
+        '[data-slot="dropdown-menu-content"][data-state="open"]',
+    );
+
+    if (!finePointer || openGroup.value !== title || !menu) {
+        return;
+    }
+
+    const rect = menu.getBoundingClientRect();
+    // Start just left of the pointer so it is inside the triangle from the first pixel.
+    const left = event.clientX - 2;
+    const top = Math.min(event.clientY, rect.top);
+    const bottom = Math.max(event.clientY, rect.bottom);
+
+    safe.value = {
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${Math.max(rect.left - left, 0)}px`,
+        height: `${bottom - top}px`,
+        clipPath: `polygon(0 ${event.clientY - top}px, 100% ${rect.top - top}px, 100% ${rect.bottom - top}px)`,
+    };
+};
+
+watch(openGroup, (title) => {
+    if (title === null) {
+        safe.value = null;
+    }
+});
 
 const groupBadge = (group: NavGroup) =>
     group.items.reduce((sum, item) => sum + (item.badge ?? 0), 0);
@@ -95,6 +132,7 @@ const groupBadge = (group: NavGroup) =>
                                 )
                             "
                             @pointerenter="hoverOpen(group.title)"
+                            @pointermove="aim($event, group.title)"
                             @pointerleave="hoverClose"
                         >
                             <component :is="group.icon" />
@@ -115,7 +153,10 @@ const groupBadge = (group: NavGroup) =>
                         align="start"
                         :side-offset="8"
                         class="min-w-48"
-                        @pointerenter="hoverOpen(group.title)"
+                        @pointerenter="
+                            hoverOpen(group.title);
+                            safe = null;
+                        "
                         @pointerleave="hoverClose"
                     >
                         <DropdownMenuLabel
@@ -153,4 +194,15 @@ const groupBadge = (group: NavGroup) =>
             </SidebarMenuItem>
         </SidebarMenu>
     </SidebarGroup>
+
+    <Teleport to="body">
+        <div
+            v-if="safe"
+            class="fixed z-50"
+            :style="safe"
+            aria-hidden="true"
+            @pointerenter="hoverOpen(openGroup ?? undefined)"
+            @pointerleave="hoverClose"
+        />
+    </Teleport>
 </template>

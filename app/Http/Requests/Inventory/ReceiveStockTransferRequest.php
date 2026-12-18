@@ -47,6 +47,11 @@ class ReceiveStockTransferRequest extends FormRequest
 
             $items = $this->transfer()->items()->with('product:id,unit')->get()->keyBy('id');
 
+            // Every line is confirmed explicitly: a missing one is not taken as fully received.
+            if ($this->transfer()->status === 'sent' && array_diff($items->keys()->all(), array_column($this->input('items'), 'id')) !== []) {
+                $validator->errors()->add('items', __('transfers.missing_items'));
+            }
+
             foreach ($this->input('items') as $index => $line) {
                 $item = $items->get($line['id']);
 

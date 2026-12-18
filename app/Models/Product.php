@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Syncable;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -78,7 +79,6 @@ class Product extends Model
 
     /**
      * Stock moved by this quantity (thousandths): each component of a kit, or the product itself.
-     * shortcut: returns and cancellations use the kit's current components; snapshot them on the sale if kits change often.
      *
      * @return array<string, int> Product id => thousandths.
      */
@@ -91,6 +91,16 @@ class Product extends Model
         return $this->kitItems
             ->mapWithKeys(fn (ProductKitItem $item) => [$item->component_id => (int) round($quantity * $item->quantity / 1000)])
             ->all();
+    }
+
+    /**
+     * Products that hold their own stock: not kits (their components move) nor parents (their variants do).
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeStockable(Builder $query): void
+    {
+        $query->whereDoesntHave('kitItems')->whereDoesntHave('variants');
     }
 
     /** @return HasMany<ProductPriceTier, $this> */
@@ -123,9 +133,11 @@ class Product extends Model
     /** Effective price in cents at a store: the store override when set, otherwise the base price. */
     public function priceAt(Store|string $store): int
     {
-        $override = $this->storePrices()
-            ->where('store_id', $store instanceof Store ? $store->id : $store)
-            ->value('price_cents');
+        $storeId = $store instanceof Store ? $store->id : $store;
+        // A sale preloads its store's prices: no query per line.
+        $override = $this->relationLoaded('storePrices')
+            ? $this->storePrices->firstWhere('store_id', $storeId)?->price_cents
+            : $this->storePrices()->where('store_id', $storeId)->value('price_cents');
 
         return $override !== null ? (int) $override : $this->price_cents;
     }

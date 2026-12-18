@@ -26,7 +26,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatCents } from '@/lib/money';
+import { useFormatCents } from '@/lib/money';
 import type {
     Paginated,
     SaleFilterOption,
@@ -51,7 +51,7 @@ const props = defineProps<{
 
 const page = usePage();
 
-const format = (cents: number) => formatCents(cents, page.props.locale);
+const format = useFormatCents();
 const formatDate = (value: string) =>
     new Date(value).toLocaleString(page.props.locale);
 

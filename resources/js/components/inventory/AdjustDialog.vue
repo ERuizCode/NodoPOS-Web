@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatQuantity } from '@/lib/quantity';
+import { formatQuantity, isWholeUnit } from '@/lib/quantity';
 import type { AdjustTarget } from '@/types';
 
 const props = defineProps<{
@@ -32,9 +32,7 @@ const errors = ref<Record<string, string>>({});
 const processing = ref(false);
 
 const unitStep = computed(() =>
-    props.product && ['piece', 'box'].includes(props.product.unit)
-        ? '1'
-        : '0.001',
+    props.product && isWholeUnit(props.product.unit) ? '1' : '0.001',
 );
 
 const resulting = computed(() => {

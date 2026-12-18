@@ -15,7 +15,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { formatQuantity } from '@/lib/quantity';
+import { formatQuantity, isWholeUnit } from '@/lib/quantity';
 import type { InventoryOption, TransferLine, TransferProduct } from '@/types';
 
 defineOptions({
@@ -38,8 +38,6 @@ const props = defineProps<{
     toStores: InventoryOption[];
     results?: TransferProduct[];
 }>();
-
-const WHOLE_UNITS = ['piece', 'box'];
 
 const fromId = ref(props.fromStores[0]?.id ?? '');
 const toId = ref(
@@ -95,7 +93,8 @@ const canSubmit = computed(
         lines.value.length > 0 &&
         fromId.value !== '' &&
         toId.value !== '' &&
-        fromId.value !== toId.value,
+        fromId.value !== toId.value &&
+        !lines.value.some(exceeds),
 );
 
 const submit = () =>
@@ -288,7 +287,7 @@ const submit = () =>
                                 max="999999"
                                 class="w-32"
                                 :step="
-                                    WHOLE_UNITS.includes(line.product.unit)
+                                    isWholeUnit(line.product.unit)
                                         ? '1'
                                         : '0.001'
                                 "

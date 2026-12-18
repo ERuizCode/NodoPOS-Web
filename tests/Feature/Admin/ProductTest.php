@@ -291,6 +291,24 @@ class ProductTest extends TestCase
         ]);
     }
 
+    public function test_store_prices_are_limited_to_the_users_stores(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $mine = Store::factory()->create(['active' => true]);
+        $other = Store::factory()->create(['active' => true]);
+        $user = User::factory()->create();
+        $user->givePermissionTo(['manage products', 'edit prices']);
+        $user->assignStores([$mine->id]);
+
+        $this->actingAs($user)->get(route('admin.products.create'))
+            ->assertInertia(fn (Assert $page) => $page->has('stores', 1)->where('stores.0.id', $mine->id));
+
+        $this->actingAs($user)->post(route('admin.products.store'), $this->payload([
+            'store_prices' => [['store_id' => $other->id, 'price' => '1', 'min_stock' => '0']],
+        ]))->assertSessionHasErrors(['store_prices.0.store_id' => __('common.store_not_allowed')]);
+        $this->assertSame(0, Product::count());
+    }
+
     public function test_warehouse_cannot_save_store_prices(): void
     {
         $warehouse = $this->userWithRole('warehouse');

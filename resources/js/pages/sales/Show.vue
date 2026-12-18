@@ -20,7 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatCents } from '@/lib/money';
+import { useFormatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
 import type { SaleDetail, SaleReturn } from '@/types';
 
@@ -40,7 +40,7 @@ defineOptions({
 
 const page = usePage();
 
-const format = (cents: number) => formatCents(cents, page.props.locale);
+const format = useFormatCents();
 const formatDate = (value: string) =>
     new Date(value).toLocaleString(page.props.locale);
 

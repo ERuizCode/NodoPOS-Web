@@ -21,6 +21,13 @@ class ProfileUpdateTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_the_old_appearance_page_opens_the_profile()
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/settings/appearance')
+            ->assertRedirect('/settings/profile');
+    }
+
     public function test_profile_information_can_be_updated()
     {
         $user = User::factory()->create();

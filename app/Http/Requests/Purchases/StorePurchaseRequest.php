@@ -81,12 +81,15 @@ class StorePurchaseRequest extends FormRequest
                 $validator->errors()->add('store_id', __('common.store_not_allowed'));
             }
 
-            $units = Product::query()
-                ->whereIn('id', array_column($this->input('items'), 'product_id'))
+            $units = Product::query()->stockable()->whereIn('id', array_column($this->input('items'), 'product_id'))
                 ->pluck('unit', 'id');
 
             foreach ($this->input('items') as $index => $item) {
                 $quantity = (float) $item['quantity'];
+
+                if (! $units->has($item['product_id']) && ! $validator->errors()->has("items.$index.product_id")) {
+                    $validator->errors()->add("items.$index.product_id", __('products.not_stockable'));
+                }
 
                 if (in_array($units->get($item['product_id']), ['piece', 'box'], true) && floor($quantity) !== $quantity) {
                     $validator->errors()->add("items.$index.quantity", __('pos.whole_quantity'));

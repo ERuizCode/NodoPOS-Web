@@ -32,7 +32,7 @@ class StoreCashMovementRequest extends FormRequest
     {
         return [
             'type' => ['required', Rule::in(CashMovement::TYPES)],
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:9999999'],
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:9999999', 'decimal:0,2'],
             'reason' => ['required', 'string', 'min:3', 'max:500'],
         ];
     }

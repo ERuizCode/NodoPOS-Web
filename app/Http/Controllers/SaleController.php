@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Requests\Pos\CancelSaleRequest;
 use App\Http\Requests\Pos\ReturnSaleRequest;
 use App\Models\Register;
@@ -23,6 +24,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class SaleController extends Controller
 {
+    use FiltersQueries;
+
     public function __construct(private SaleService $service, private SaleReturnService $returns, private ReceiptService $receipts) {}
 
     public function index(Request $request): Response
@@ -172,7 +175,7 @@ class SaleController extends Controller
             ],
             'returns' => $returns,
             'canPrint' => $user->can('printReceipt', $sale),
-            'canCancel' => $sale->status === 'completed' && $sale->returns->isEmpty() && $user->can('cancel', $sale),
+            'canCancel' => $sale->status === 'completed' && $sale->returns->isEmpty() && $sale->sessionStillOpen() && $user->can('cancel', $sale),
             'canReturn' => $sale->status === 'completed'
                 && $hasOpenSession
                 && collect($items)->contains(fn (array $item) => $item['returnable_quantity'] > 0)
@@ -219,29 +222,5 @@ class SaleController extends Controller
         Gate::authorize('printReturnReceipt', [$sale, $saleReturn]);
 
         return $this->receipts->returnReceipt($saleReturn)->stream("{$sale->receipt_number}-return.pdf");
-    }
-
-    private function optional(mixed $value): ?string
-    {
-        return is_string($value) && $value !== '' ? $value : null;
-    }
-
-    private function parseDate(mixed $value, string $timezone): ?Carbon
-    {
-        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
-            return null;
-        }
-
-        try {
-            return Carbon::createFromFormat('!Y-m-d', $value, $timezone) ?: null;
-        } catch (\Throwable) {
-            return null;
-        }
-    }
-
-    /** Contains-pattern with %, _ and the escape character matched literally. */
-    private function like(string $value): string
-    {
-        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value).'%';
     }
 }

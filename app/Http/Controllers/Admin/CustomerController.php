@@ -110,6 +110,13 @@ class CustomerController extends Controller
     {
         Gate::authorize('delete', $customer);
 
+        // A deleted customer can no longer pay: settle the balance first.
+        if ($customer->creditBalance() !== 0) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('customers.has_balance')]);
+
+            return back();
+        }
+
         $customer->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('customers.deleted')]);

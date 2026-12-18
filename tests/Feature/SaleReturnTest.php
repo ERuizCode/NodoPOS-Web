@@ -228,6 +228,34 @@ class SaleReturnTest extends TestCase
         $this->assertSame(0, SaleReturn::count());
     }
 
+    public function test_a_sale_is_cancelled_only_while_its_session_is_open(): void
+    {
+        $seller = $this->user(['sell']);
+        $canceller = $this->user(['cancel sales', 'reprint receipts']);
+        $sale = $this->sellTwo($seller);
+        $sale->registerOpening()->update(['status' => 'closed']);
+
+        // The cash already left that drawer's count; a return books the refund in an open session instead.
+        $this->actingAs($canceller)->get(route('sales.show', $sale))
+            ->assertInertia(fn (Assert $page) => $page->where('canCancel', false));
+        $this->actingAs($canceller)->post(route('sales.cancel', $sale), ['reason' => 'Customer changed mind'])
+            ->assertSessionHasErrors(['reason' => __('sales.session_closed')]);
+        $this->assertSame('completed', $sale->fresh()->status);
+    }
+
+    public function test_pieces_are_returned_whole(): void
+    {
+        $returner = $this->user(['return sales']);
+        $sale = $this->sellTwo($this->user(['sell']));
+        $this->openFor($returner, 'C02');
+
+        $this->actingAs($returner)->post(route('sales.returns.store', $sale), [
+            'reason' => 'Damaged item',
+            'items' => [['sale_item_id' => $sale->items()->firstOrFail()->id, 'quantity' => '0.5']],
+        ])->assertSessionHasErrors(['items.0.quantity' => __('pos.whole_quantity')]);
+        $this->assertSame(0, SaleReturn::count());
+    }
+
     public function test_a_sale_with_returns_cannot_be_cancelled(): void
     {
         $seller = $this->user(['sell']);

@@ -120,6 +120,9 @@ class CashMovementTest extends TestCase
         $this->actingAs($cashier)->post(route('register.cash-movements.store', $open), [
             'type' => 'in', 'amount' => '0.001', 'reason' => 'test',
         ])->assertSessionHasErrors(['amount']);
+        $this->actingAs($cashier)->post(route('register.cash-movements.store', $open), [
+            'type' => 'in', 'amount' => '10.005', 'reason' => 'test',
+        ])->assertSessionHasErrors(['amount']);
         $this->assertSame(0, CashMovement::count());
     }
 

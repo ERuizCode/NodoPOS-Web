@@ -164,6 +164,15 @@ class ProductRequest extends FormRequest
         return [function (Validator $validator) {
             $product = $this->route('product');
 
+            // Without the permission store prices are ignored, so only check them for those who may set them.
+            $storePrices = $this->user()->can('editStorePrices', Product::class) ? (array) $this->input('store_prices', []) : [];
+
+            foreach ($storePrices as $index => $row) {
+                if (is_array($row) && is_string($row['store_id'] ?? null) && ! $this->user()->canAccessStore($row['store_id'])) {
+                    $validator->errors()->add("store_prices.$index.store_id", __('common.store_not_allowed'));
+                }
+            }
+
             if ($product instanceof Product && $this->filled('parent_id') && $product->variants()->exists()) {
                 $validator->errors()->add('parent_id', __('products.has_variants'));
             }

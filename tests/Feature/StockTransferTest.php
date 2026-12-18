@@ -130,6 +130,13 @@ class StockTransferTest extends TestCase
             ['id' => $other->items()->sole()->id, 'received' => '1'],
         ]])->assertSessionHasErrors(['items.0.received' => __('transfers.invalid_item')]);
 
+        // Every line must be confirmed: a missing one is not taken as fully received.
+        $two = $this->send($sender, [['product_id' => $water->id, 'quantity' => '1'], ['product_id' => $this->product(5)->id, 'quantity' => '1']]);
+        $this->actingAs($receiver)->post(route('transfers.receive', $two), ['items' => [
+            ['id' => $two->items()->firstOrFail()->id, 'received' => '1'],
+        ]])->assertSessionHasErrors(['items' => __('transfers.missing_items')]);
+        $this->assertSame('sent', $two->fresh()->status);
+
         // Nothing arrived: the transfer is received with zero and no stock enters.
         $this->actingAs($receiver)->post(route('transfers.receive', $transfer), ['items' => [
             ['id' => $item->id, 'received' => '0'],

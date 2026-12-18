@@ -21,7 +21,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatQuantity } from '@/lib/quantity';
+import { formatQuantity, signed } from '@/lib/quantity';
 import type {
     InventoryOption,
     MovementProduct,
@@ -48,8 +48,6 @@ const page = usePage();
 
 const formatDate = (value: string) =>
     new Date(value).toLocaleString(page.props.locale);
-const signed = (thousandths: number) =>
-    `${thousandths > 0 ? '+' : ''}${formatQuantity(thousandths)}`;
 
 const SOURCE_PAGES = {
     sale: SaleController.show,

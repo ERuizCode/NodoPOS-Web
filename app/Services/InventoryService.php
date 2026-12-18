@@ -27,6 +27,7 @@ class InventoryService
             ->groupBy('product_id');
 
         return Product::query()
+            ->stockable()
             ->where('products.active', true)
             ->leftJoinSub($totals, 'stock_totals', 'stock_totals.product_id', '=', 'products.id')
             ->leftJoin('product_store', fn ($join) => $join
@@ -56,6 +57,9 @@ class InventoryService
             ->where('products.active', true)
             ->whereIn('product_store.store_id', $storeIds)
             ->where('product_store.min_stock', '>', 0)
+            // Same as Product::stockable(): kits and parents hold no stock of their own.
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('product_kit_items')->whereColumn('product_kit_items.kit_id', 'products.id'))
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('products as variants')->whereColumn('variants.parent_id', 'products.id')->whereNull('variants.deleted_at'))
             ->whereRaw('coalesce((select sum(m.quantity) from inventory_movements m where m.product_id = product_store.product_id and m.store_id = product_store.store_id), 0) < product_store.min_stock')
             ->count();
     }
@@ -74,7 +78,7 @@ class InventoryService
                 throw ValidationException::withMessages(['store_id' => __('common.store_not_allowed')]);
             }
 
-            $product = Product::query()->whereKey($product->id)->where('active', true)->first();
+            $product = Product::query()->stockable()->whereKey($product->id)->where('active', true)->first();
 
             if ($product === null) {
                 throw ValidationException::withMessages(['product_id' => __('pos.product_unavailable')]);

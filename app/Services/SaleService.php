@@ -40,7 +40,7 @@ class SaleService
             }
 
             $products = Product::query()
-                ->with(['priceTiers', 'kitItems'])
+                ->with(['priceTiers', 'kitItems', 'storePrices' => fn ($query) => $query->where('store_id', $store->id)])
                 ->whereIn('id', array_column($items, 'product_id'))
                 ->where('active', true)
                 ->get()
@@ -172,6 +172,10 @@ class SaleService
                     'ieps_rate' => $line['ieps_rate'],
                     'tax_cents' => $line['tax'],
                     'line_total_cents' => $line['total'],
+                    // Snapshot of the recipe, so cancels and returns put back what was taken.
+                    'kit_components' => $line['product']->kitItems->isEmpty()
+                        ? null
+                        : $line['product']->kitItems->pluck('quantity', 'component_id')->all(),
                 ]);
 
                 foreach ($line['product']->stockLines($line['quantity']) as $productId => $quantity) {
@@ -260,6 +264,10 @@ class SaleService
                 throw ValidationException::withMessages(['reason' => __('sales.has_returns')]);
             }
 
+            if (! $sale->sessionStillOpen()) {
+                throw ValidationException::withMessages(['reason' => __('sales.session_closed')]);
+            }
+
             $sale->update([
                 'status' => 'cancelled',
                 'cancelled_at' => now(),
@@ -276,9 +284,7 @@ class SaleService
             $products = Product::withTrashed()->with('kitItems')->whereIn('id', $sale->items->pluck('product_id'))->get()->keyBy('id');
 
             foreach ($sale->items as $item) {
-                $lines = $products->get($item->product_id)?->stockLines($item->quantity) ?? [$item->product_id => $item->quantity];
-
-                foreach ($lines as $productId => $quantity) {
+                foreach ($item->stockLines($item->quantity, $products->get($item->product_id)) as $productId => $quantity) {
                     $sale->movements()->create([
                         'store_id' => $sale->store_id,
                         'register_id' => $sale->register_id,

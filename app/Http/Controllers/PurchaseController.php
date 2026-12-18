@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Requests\Purchases\CancelPurchaseRequest;
 use App\Http\Requests\Purchases\StorePurchaseRequest;
 use App\Models\Product;
@@ -13,13 +14,14 @@ use App\Models\User;
 use App\Services\PurchaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PurchaseController extends Controller
 {
+    use FiltersQueries;
+
     public function __construct(private PurchaseService $service) {}
 
     public function index(Request $request): Response
@@ -200,6 +202,7 @@ class PurchaseController extends Controller
         return Product::query()
             ->select('products.*')
             ->selectSub($lastCost, 'last_cost_cents')
+            ->stockable()
             ->where('active', true)
             ->where(fn ($query) => $query
                 ->where('barcode', $search)
@@ -219,29 +222,5 @@ class PurchaseController extends Controller
                 'last_cost_cents' => $product->getAttribute('last_cost_cents') === null ? null : (int) $product->getAttribute('last_cost_cents'),
             ])
             ->all();
-    }
-
-    private function optional(mixed $value): ?string
-    {
-        return is_string($value) && $value !== '' ? $value : null;
-    }
-
-    private function parseDate(mixed $value, string $timezone): ?Carbon
-    {
-        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
-            return null;
-        }
-
-        try {
-            return Carbon::createFromFormat('!Y-m-d', $value, $timezone) ?: null;
-        } catch (\Throwable) {
-            return null;
-        }
-    }
-
-    /** Contains-pattern with %, _ and the escape character matched literally. */
-    private function like(string $value): string
-    {
-        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value).'%';
     }
 }

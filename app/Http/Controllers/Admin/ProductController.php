@@ -9,6 +9,7 @@ use App\Imports\ProductsImport;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use App\Models\User;
 use App\Services\ProductService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,7 +90,7 @@ class ProductController extends Controller
         $parent = is_string($parentId) ? Product::query()->whereNull('parent_id')->find($parentId) : null;
 
         return Inertia::render('admin/products/Form', [
-            ...$this->formProps(null),
+            ...$this->formProps(null, $request->user()),
             'template' => $parent ? [
                 'parent_id' => $parent->id,
                 'category_id' => $parent->category_id,
@@ -121,11 +122,11 @@ class ProductController extends Controller
         return to_route('admin.products.index');
     }
 
-    public function edit(Product $product): Response
+    public function edit(Request $request, Product $product): Response
     {
         Gate::authorize('update', $product);
 
-        return Inertia::render('admin/products/Form', $this->formProps($product));
+        return Inertia::render('admin/products/Form', $this->formProps($product, $request->user()));
     }
 
     public function update(ProductRequest $request, Product $product, ProductService $products): RedirectResponse
@@ -169,7 +170,7 @@ class ProductController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function formProps(?Product $product): array
+    private function formProps(?Product $product, User $user): array
     {
         $canEditStorePrices = Gate::allows('editStorePrices', Product::class);
 
@@ -226,7 +227,8 @@ class ProductController extends Controller
         if ($canEditStorePrices) {
             $storePrices = $product?->storePrices()->get()->keyBy('store_id') ?? collect();
 
-            $props['stores'] = Store::query()
+            // Only the user's stores: prices and minimums of other stores are not theirs to set.
+            $props['stores'] = $user->accessibleStores()
                 ->where('active', true)
                 ->orderBy('code')
                 ->get(['id', 'code', 'name'])

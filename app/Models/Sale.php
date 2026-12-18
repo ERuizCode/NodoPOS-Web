@@ -61,6 +61,16 @@ class Sale extends Model
         return sprintf('%s-%s-%06d', $store->code, $register->code, $sequence);
     }
 
+    /**
+     * A sale is cancelled only while its register session is open: the cancelled cash leaves that same drawer.
+     * Later, a return books the refund in the session that is open then. Synced sales carry no session.
+     */
+    public function sessionStillOpen(): bool
+    {
+        return $this->register_opening_id === null
+            || $this->registerOpening()->where('status', 'open')->exists();
+    }
+
     /** @return BelongsTo<Store, $this> */
     public function store(): BelongsTo
     {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
@@ -28,7 +28,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatCents } from '@/lib/money';
+import { useFormatCents } from '@/lib/money';
 import type { CustomerRow, Paginated } from '@/types';
 
 defineOptions({
@@ -48,9 +48,7 @@ const props = defineProps<{
     canCollect: boolean;
 }>();
 
-const page = usePage();
-
-const format = (cents: number) => formatCents(cents, page.props.locale);
+const format = useFormatCents();
 
 const paying = ref<CustomerRow | null>(null);
 const amount = ref('');

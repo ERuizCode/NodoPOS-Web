@@ -97,6 +97,39 @@ class ProductKitTest extends TestCase
         $this->assertSame(['Coffee' => 9000, 'Bread' => 5000, 'Breakfast' => 0], $this->stock());
     }
 
+    public function test_returns_and_cancels_use_the_recipe_as_sold(): void
+    {
+        $this->actingAs($this->admin)->post(route('pos.sales.store'), [
+            'items' => [['product_id' => $this->kit->id, 'quantity' => 2]],
+            'payments' => [['method' => 'card', 'amount' => 100]],
+        ])->assertSessionHasNoErrors();
+
+        // The recipe changes after the sale: one bread instead of two, and no coffee.
+        $this->kit->kitItems()->delete();
+        $this->kit->kitItems()->create(['component_id' => $this->bread->id, 'quantity' => 1000]);
+
+        $sale = Sale::with('items')->sole();
+        $this->actingAs($this->admin)->post(route('sales.returns.store', $sale), [
+            'reason' => 'Cold',
+            'items' => [['sale_item_id' => $sale->items->sole()->id, 'quantity' => 1]],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(['Coffee' => 9000, 'Bread' => 5000, 'Breakfast' => 0], $this->stock());
+    }
+
+    public function test_kits_hold_no_stock_of_their_own(): void
+    {
+        $other = Store::factory()->create();
+
+        $this->actingAs($this->admin)->post(route('transfers.store'), [
+            'from_store_id' => $this->store->id,
+            'to_store_id' => $other->id,
+            'items' => [['product_id' => $this->kit->id, 'quantity' => 1]],
+        ])->assertSessionHasErrors(['items.0.product_id' => __('products.not_stockable')]);
+
+        $this->actingAs($this->admin)->get(route('inventory.index', ['store_id' => $this->store->id]))
+            ->assertInertia(fn (Assert $page) => $page->where('products.data', fn ($rows) => collect($rows)->pluck('name')->doesntContain('Breakfast')));
+    }
+
     public function test_kits_are_one_level(): void
     {
         $data = ['unit' => 'piece', 'price' => '10', 'tax_rate' => '16', 'active' => true, 'kit_items_sent' => '1'];

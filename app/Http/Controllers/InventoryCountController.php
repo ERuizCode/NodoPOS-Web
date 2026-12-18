@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Requests\Inventory\SaveInventoryCountRequest;
 use App\Http\Requests\Inventory\StartInventoryCountRequest;
 use App\Models\Category;
@@ -19,6 +20,8 @@ use Inertia\Response;
 
 class InventoryCountController extends Controller
 {
+    use FiltersQueries;
+
     public function __construct(private InventoryCountService $counts, private InventoryService $inventory) {}
 
     public function index(Request $request): Response
@@ -168,11 +171,5 @@ class InventoryCountController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('inventory_counts.cancelled')]);
 
         return to_route('inventory.counts.show', $count);
-    }
-
-    /** Contains-pattern with %, _ and the escape character matched literally. */
-    private function like(string $value): string
-    {
-        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value).'%';
     }
 }

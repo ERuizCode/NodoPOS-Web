@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int $ieps_rate
  * @property int $tax_cents
  * @property int $line_total_cents
+ * @property array<string, int>|null $kit_components Component id => thousandths per kit unit, as sold.
  * @property-read int|string|null $returned_quantity withSum alias loaded by SaleReturnService.
  * @property-read int|string|null $returned_total_cents withSum alias loaded by SaleReturnService.
  * @property-read int|string|null $returned_tax_cents withSum alias loaded by SaleReturnService.
@@ -29,7 +30,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'sale_id', 'product_id', 'product_name', 'quantity', 'unit_price_cents',
-    'discount_cents', 'tax_rate', 'ieps_rate', 'tax_cents', 'line_total_cents',
+    'discount_cents', 'tax_rate', 'ieps_rate', 'tax_cents', 'line_total_cents', 'kit_components',
 ])]
 class SaleItem extends Model
 {
@@ -45,6 +46,7 @@ class SaleItem extends Model
             'ieps_rate' => 'integer',
             'tax_cents' => 'integer',
             'line_total_cents' => 'integer',
+            'kit_components' => 'array',
         ];
     }
 
@@ -58,6 +60,21 @@ class SaleItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /**
+     * Stock this line moves for a quantity (thousandths): the kit components it was sold with,
+     * else the product's current recipe (sales from before the snapshot), else the product itself.
+     *
+     * @return array<string, int> Product id => thousandths.
+     */
+    public function stockLines(int $quantity, ?Product $product): array
+    {
+        if ($this->kit_components !== null) {
+            return array_map(fn (int $perKit) => (int) round($quantity * $perKit / 1000), $this->kit_components);
+        }
+
+        return $product?->stockLines($quantity) ?? [$this->product_id => $quantity];
     }
 
     /** @return HasMany<SaleReturnItem, $this> */

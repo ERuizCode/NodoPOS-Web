@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Requests\Inventory\StoreAdjustmentRequest;
 use App\Models\Category;
 use App\Models\InventoryCount;
@@ -24,6 +25,8 @@ use Inertia\Response;
 
 class InventoryController extends Controller
 {
+    use FiltersQueries;
+
     public function __construct(private InventoryService $service) {}
 
     public function index(Request $request): Response
@@ -199,11 +202,5 @@ class InventoryController extends Controller
             ->value('store_id');
 
         return $stores->firstWhere('id', $openStoreId) ?? $stores->first();
-    }
-
-    /** Contains-pattern with %, _ and the escape character matched literally. */
-    private function like(string $value): string
-    {
-        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value).'%';
     }
 }

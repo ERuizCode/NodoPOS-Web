@@ -5,11 +5,8 @@ import {
     BarChart3,
     Boxes,
     ClipboardCheck,
-    FolderGit2,
     Info,
     LayoutGrid,
-    MonitorSmartphone,
-    TabletSmartphone,
     Package,
     PackagePlus,
     Receipt,
@@ -26,9 +23,7 @@ import {
 import { computed } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
-import DeviceController from '@/actions/App/Http/Controllers/Admin/DeviceController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
-import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
@@ -166,19 +161,12 @@ const mainNavGroups: NavGroup[] = [
                 title: 'nav.stores',
                 href: StoreController.index(),
                 icon: Store,
-                permission: 'manage stores',
-            },
-            {
-                title: 'nav.registers',
-                href: RegisterController.index(),
-                icon: MonitorSmartphone,
-                permission: 'manage registers',
-            },
-            {
-                title: 'devices.title',
-                href: DeviceController.index(),
-                icon: TabletSmartphone,
-                permission: 'pair devices',
+                // Registers and devices are tabs of this section.
+                permission: [
+                    'manage stores',
+                    'manage registers',
+                    'pair devices',
+                ],
             },
             {
                 title: 'nav.users',
@@ -230,11 +218,6 @@ const footerNavItems: NavItem[] = [
         title: 'nav.about',
         href: about(),
         icon: Info,
-    },
-    {
-        title: 'nav.repository',
-        href: 'https://github.com/ERuizCode/NodoPOS-Web',
-        icon: FolderGit2,
     },
 ];
 </script>

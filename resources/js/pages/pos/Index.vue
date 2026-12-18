@@ -29,8 +29,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { formatCents } from '@/lib/money';
-import { formatQuantity } from '@/lib/quantity';
+import { useFormatCents } from '@/lib/money';
+import { formatQuantity, isWholeUnit, stepFor } from '@/lib/quantity';
 import { lineTotals, saleTotals, toCents, unitPrice } from '@/lib/sale';
 import type { SaleDiscount } from '@/lib/sale';
 import type {
@@ -63,10 +63,9 @@ const props = defineProps<{
 
 const page = usePage();
 
-const format = (cents: number) => formatCents(cents, page.props.locale);
+const format = useFormatCents();
 
 const METHODS: PaymentMethod[] = ['cash', 'card', 'transfer'];
-const WHOLE_UNITS = ['piece', 'box'];
 
 const searchInput = ref<InstanceType<typeof Input> | null>(null);
 const search = ref('');
@@ -208,8 +207,12 @@ const addToCart = (product: PosProduct) => {
         });
     }
 
-    search.value = '';
-    runSearch();
+    // An empty search already lists the right products: no reload per tap.
+    if (search.value !== '') {
+        search.value = '';
+        runSearch();
+    }
+
     focusSearch();
 };
 
@@ -218,12 +221,11 @@ const removeItem = (index: number) => {
     focusSearch();
 };
 
-const quantityStep = (item: CartItem) =>
-    WHOLE_UNITS.includes(item.product.unit) ? '1' : '0.001';
+const quantityStep = (item: CartItem) => stepFor(item.product.unit);
 
 // Whole units step by 1; bulk products by 0.1 (the field still takes any amount).
 const stepQuantity = (item: CartItem, direction: 1 | -1) => {
-    const step = WHOLE_UNITS.includes(item.product.unit) ? 1 : 0.1;
+    const step = isWholeUnit(item.product.unit) ? 1 : 0.1;
     const next =
         Math.round((Number(item.quantity) + direction * step) * 1000) / 1000;
     item.quantity = String(Math.max(step, next));
@@ -243,6 +245,22 @@ const saleDiscount = ref<SaleDiscount>({ type: 'percent', value: '' });
 
 const totals = computed(() =>
     saleTotals(cart.value, props.canDiscount ? saleDiscount.value : null),
+);
+
+// The server rejects these too; flagging them here keeps the cashier from a failed charge.
+const lineProblem = (item: CartItem): string | null => {
+    if (!(Number(item.quantity) > 0)) {
+        return trans('pos.invalid_amount');
+    }
+
+    return lineTotals(item).total < 0 ? trans('pos.discount_too_large') : null;
+};
+
+const canCharge = computed(
+    () =>
+        cart.value.length > 0 &&
+        totals.value.total >= 0 &&
+        cart.value.every((item) => lineProblem(item) === null),
 );
 
 const isWholesale = (item: CartItem) => {
@@ -303,11 +321,18 @@ const discardParked = (sale: ParkedSale) => {
 const parkedTotal = (sale: ParkedSale) =>
     saleTotals(sale.cart, sale.discount ?? null).total;
 
+let customerTimer: ReturnType<typeof setTimeout> | undefined;
+
 const searchCustomers = () => {
-    router.reload({
-        only: ['customers'],
-        data: { customer_search: customerSearch.value.trim() },
-    });
+    clearTimeout(customerTimer);
+    customerTimer = setTimeout(
+        () =>
+            router.reload({
+                only: ['customers'],
+                data: { customer_search: customerSearch.value.trim() },
+            }),
+        300,
+    );
 };
 
 const selectCustomer = (selected: PosCustomer) => {
@@ -367,14 +392,10 @@ const submitPayment = () => {
 
 // F2 search, F4 charge, F8 park: the usual keys of a counter with a scanner.
 useEventListener(window, 'keydown', (event: KeyboardEvent) => {
-    if (event.key === 'F2') {
+    if (event.key === 'F2' && !dialogOpen.value) {
         event.preventDefault();
         focusSearch();
-    } else if (
-        event.key === 'F4' &&
-        cart.value.length > 0 &&
-        !dialogOpen.value
-    ) {
+    } else if (event.key === 'F4' && canCharge.value && !dialogOpen.value) {
         event.preventDefault();
         openCharge();
     } else if (event.key === 'F8' && !dialogOpen.value) {
@@ -919,6 +940,12 @@ const confirmSale = () => {
                         >
                             {{ errors[key] }}
                         </p>
+                        <p
+                            v-if="lineProblem(item)"
+                            class="text-xs text-red-600"
+                        >
+                            {{ lineProblem(item) }}
+                        </p>
                     </li>
                 </ul>
 
@@ -998,6 +1025,12 @@ const confirmSale = () => {
                             >
                                 {{ errors.discount_value }}
                             </p>
+                            <p
+                                v-if="totals.total < 0"
+                                class="w-full text-sm text-red-600"
+                            >
+                                {{ $t('pos.discount_too_large') }}
+                            </p>
                         </div>
                         <Button
                             type="button"
@@ -1005,7 +1038,7 @@ const confirmSale = () => {
                             size="lg"
                             title="F4"
                             aria-keyshortcuts="F4"
-                            :disabled="cart.length === 0"
+                            :disabled="!canCharge"
                             @click="openCharge"
                         >
                             {{ $t('pos.charge') }}
@@ -1055,7 +1088,7 @@ const confirmSale = () => {
             <Button
                 type="button"
                 size="lg"
-                :disabled="cart.length === 0"
+                :disabled="!canCharge"
                 @click="openCharge"
             >
                 {{ $t('pos.charge') }}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Requests\Pos\StoreSaleRequest;
 use App\Models\Category;
 use App\Models\Customer;
@@ -23,6 +24,8 @@ use Inertia\Response;
 
 class PosController extends Controller
 {
+    use FiltersQueries;
+
     public function __construct(private SaleService $service) {}
 
     public function index(Request $request): Response|RedirectResponse
@@ -119,12 +122,6 @@ class PosController extends Controller
             ->where('status', 'open')
             ->with(['register:id,code,name', 'store:id,code,name'])
             ->first();
-    }
-
-    /** Contains-pattern with %, _ and the escape character matched literally. */
-    private function like(string $value): string
-    {
-        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value).'%';
     }
 
     /** Array query params (?search[]=x) are ignored instead of failing the page. */

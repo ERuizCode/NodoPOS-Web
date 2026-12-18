@@ -139,6 +139,18 @@ class CustomerCreditTest extends TestCase
         $this->assertSame(0, $customer->creditBalance());
     }
 
+    public function test_a_customer_with_a_balance_cannot_be_deleted(): void
+    {
+        $admin = User::factory()->create()->assignRole(User::ADMIN_ROLE);
+        $customer = Customer::factory()->create(['credit_limit_cents' => 50000]);
+        $cashier = $this->cashier();
+        $this->open($cashier);
+        $this->sellOnCredit($cashier, $customer, 1, [['method' => 'credit', 'amount' => 100]])->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)->delete(route('admin.customers.destroy', $customer));
+        $this->assertNotSoftDeleted($customer);
+    }
+
     public function test_only_users_who_manage_credit_change_the_limit(): void
     {
         $cashier = $this->cashier();

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { ImageOff } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -28,7 +28,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatCents } from '@/lib/money';
+import { useFormatCents } from '@/lib/money';
 import type { Paginated, ProductListItem } from '@/types';
 
 defineOptions({
@@ -47,11 +47,9 @@ const props = defineProps<{
     filters: { search: string };
 }>();
 
-const page = usePage();
-
 const search = ref(props.filters.search);
 
-const formatPrice = (cents: number) => formatCents(cents, page.props.locale);
+const formatPrice = useFormatCents();
 
 const visit = useDebounceFn(() => {
     router.get(

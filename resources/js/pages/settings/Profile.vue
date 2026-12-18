@@ -2,6 +2,7 @@
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import Heading from '@/components/Heading.vue';
 import LanguageSelector from '@/components/LanguageSelector.vue';
 import InputError from '@/components/InputError.vue';
@@ -88,5 +89,14 @@ const user = computed(() => page.props.auth.user);
             :description="$t('language.description')"
         />
         <LanguageSelector />
+    </div>
+
+    <div class="space-y-6">
+        <Heading
+            variant="small"
+            :title="$t('settings.appearance.title')"
+            :description="$t('settings.appearance.description')"
+        />
+        <AppearanceTabs />
     </div>
 </template>

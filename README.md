@@ -136,6 +136,7 @@ Authentication uses Sanctum device tokens, one device per register. Push is idem
 - [x] **Phase 14:** product variants (size, color, flavor) chosen at the POS
 - [x] **Phase 15:** kits whose sale takes stock from their components
 - [x] **Phase 16:** quicker POS (quantity buttons, quick cash, F2/F4/F8 shortcuts) and lists that fit on phones
+- [x] **Phase 17:** bug fixes (cancel only in its session, kit recipe per sale, no stock for kits and parents), cleanup and a shorter menu
 
 ## License
 

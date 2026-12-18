@@ -37,12 +37,6 @@ class Customer extends Model
         return ['credit_limit_cents' => 'integer'];
     }
 
-    /** @return HasMany<Sale, $this> */
-    public function sales(): HasMany
-    {
-        return $this->hasMany(Sale::class);
-    }
-
     /** @return HasMany<CustomerCreditEntry, $this> */
     public function creditEntries(): HasMany
     {

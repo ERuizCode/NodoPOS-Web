@@ -48,6 +48,7 @@ class InventoryCountService
             $count = $this->lockOpen($count, 'lines');
 
             $valid = Product::query()
+                ->stockable()
                 ->whereIn('id', array_keys($lines))
                 ->where('active', true)
                 ->when($count->category_id !== null, fn ($query) => $query->where('category_id', $count->category_id))

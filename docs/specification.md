@@ -261,3 +261,16 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - POS: cart lines get − / + buttons (step 1 for whole units, 0.1 for bulk; the field still takes any amount), the line discount folds behind a link until used, the zero sale discount row is hidden, and on phones the product grid loses its inner scroll, adding shows a short top toast, and the bottom bar shows the item count and scrolls to the cart.
 - Payment: focus starts on "Received", quick-cash buttons (Exact plus the next bills of 20/50/100/200/500 above the amount), large change, and Enter confirms once the payments add up. Shortcuts: F2 search, F4 charge, F8 park.
 - Lists: below `md` secondary table columns are hidden (`max-md:hidden`) and action buttons stack; filters of sales, purchases, inventory and reports fold behind a "Filters" button below `sm` (`MobileFilters`, which uses `display: contents` so wider screens keep the same grid). Version 0.16.0.
+
+## Phase 17 decisions (2026-12-18)
+
+- Fixes and cleanup, web only (sync and API unchanged).
+- A sale is cancelled only while its register session is open (`sales.session_closed`); after closing, a return books the refund in an open session, so the closed count stays right.
+- Each kit sale line stores its recipe (`sale_items.kit_components`, JSON of component id → thousandths per kit); returns and cancels use it, so a later recipe change no longer alters old sales. Lines sold before this phase fall back to the current recipe.
+- Kits and products with variants hold no stock: they are left out of inventory, counts, purchases, transfers and the low-stock count, and rejected there (`products.not_stockable`). This replaces the phase 15 known limit.
+- A customer with a credit balance cannot be deleted; receiving a transfer needs every line; returns of pieces and boxes are whole; cash movements take at most 2 decimals; store prices only list and accept the user's stores.
+- POS: customer search waits 300 ms, quantity ≤ 0 or a discount above the line blocks charging, F2 is ignored while a dialog is open.
+- Counts keep typed quantities across searches and pages until saved. A new transfer cannot be sent over the available stock.
+- The sidebar low-stock badge is cached 60 s per user.
+- Menu: Registers and Devices are tabs of Stores (one sidebar entry, each tab keeps its permission; without `manage stores` the entry opens the first allowed tab), Appearance is a section of Profile (the old URL redirects), and the Repository link is gone (it stays in About). Version 0.17.0.
+- Known limit: deactivating a user does not close their open register session.

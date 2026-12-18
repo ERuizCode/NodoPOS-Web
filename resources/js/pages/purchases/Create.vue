@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import Heading from '@/components/Heading.vue';
@@ -15,13 +15,14 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { formatCents } from '@/lib/money';
+import { useFormatCents } from '@/lib/money';
 import type {
     PurchaseLine,
     PurchaseOption,
     PurchaseProduct,
     PurchaseSupplier,
 } from '@/types';
+import { stepFor } from '@/lib/quantity';
 
 defineOptions({
     layout: {
@@ -38,13 +39,10 @@ const props = defineProps<{
     results?: PurchaseProduct[];
 }>();
 
-const page = usePage();
-
-const format = (cents: number) => formatCents(cents, page.props.locale);
+const format = useFormatCents();
 
 // Reka's Select does not accept empty values, so "none" stands for no supplier.
 const NONE = 'none';
-const WHOLE_UNITS = ['piece', 'box'];
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const nowLocal = () => {
@@ -98,8 +96,7 @@ const removeLine = (index: number) => {
     lines.value.splice(index, 1);
 };
 
-const quantityStep = (line: PurchaseLine) =>
-    WHOLE_UNITS.includes(line.product.unit) ? '1' : '0.001';
+const quantityStep = (line: PurchaseLine) => stepFor(line.product.unit);
 
 // Same formula as App\Services\PurchaseService, for display only (the server recomputes).
 const lineTotal = (line: PurchaseLine) =>

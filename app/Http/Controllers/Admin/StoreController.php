@@ -14,8 +14,19 @@ use Inertia\Response;
 
 class StoreController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
+        // The menu's Stores entry also opens its Registers and Devices tabs.
+        if ($request->user()?->cannot('viewAny', Store::class)) {
+            if ($request->user()->can('manage registers')) {
+                return to_route('admin.registers.index');
+            }
+
+            if ($request->user()->can('pair devices')) {
+                return to_route('admin.devices.index');
+            }
+        }
+
         Gate::authorize('viewAny', Store::class);
 
         $search = trim((string) $request->query('search'));

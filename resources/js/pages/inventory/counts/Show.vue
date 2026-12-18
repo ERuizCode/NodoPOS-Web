@@ -28,7 +28,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatQuantity } from '@/lib/quantity';
+import { formatQuantity, signed, stepFor } from '@/lib/quantity';
 import type {
     InventoryCountDetail,
     InventoryCountProduct,
@@ -75,25 +75,40 @@ const visit = useDebounceFn(
 
 watch(search, () => visit());
 
-// Typed quantities (decimal strings) per product on this page; saved ones come back from the server.
+// Typed quantities (decimal strings) per product, kept across searches and pages until saved;
+// baseline is what the server has.
 const typed = ref<Record<string, string>>({});
+const baseline = ref<Record<string, string>>({});
 
 const initial = (product: InventoryCountProduct) =>
     product.counted === null ? '' : formatQuantity(product.counted);
 
+// "2.5" and "2.50" are the same count.
+const differs = (a = '', b = '') =>
+    (a === '') !== (b === '') || Number(a) !== Number(b);
+
 watch(
     () => props.products.data,
     (rows) => {
-        typed.value = Object.fromEntries(
-            rows.map((product) => [product.id, initial(product)]),
-        );
+        for (const product of rows) {
+            const fresh = initial(product);
+
+            if (
+                !(product.id in typed.value) ||
+                !differs(typed.value[product.id], baseline.value[product.id])
+            ) {
+                typed.value[product.id] = fresh;
+            }
+
+            baseline.value[product.id] = fresh;
+        }
     },
     { immediate: true },
 );
 
 const changed = computed(() =>
-    props.products.data.filter(
-        (product) => (typed.value[product.id] ?? '') !== initial(product),
+    Object.keys(typed.value).filter((id) =>
+        differs(typed.value[id], baseline.value[id]),
     ),
 );
 
@@ -107,28 +122,24 @@ const preview = (product: InventoryCountProduct) => {
     return Math.round(Number(value) * 1000) - product.stock;
 };
 
-const signed = (thousandths: number) =>
-    `${thousandths > 0 ? '+' : ''}${formatQuantity(thousandths)}`;
-
 const errors = ref<Record<string, string>>({});
 const processing = ref(false);
 
 const lineError = (product: InventoryCountProduct) => {
-    const index = changed.value.indexOf(product);
+    const index = changed.value.indexOf(product.id);
 
     return index === -1 ? undefined : errors.value[`lines.${index}.counted`];
 };
 
-const save = () =>
+const save = () => {
+    const ids = changed.value;
+
     router.put(
         InventoryCountController.update.url(props.count.id),
         {
-            lines: changed.value.map((product) => ({
-                product_id: product.id,
-                counted:
-                    typed.value[product.id] === ''
-                        ? null
-                        : typed.value[product.id],
+            lines: ids.map((id) => ({
+                product_id: id,
+                counted: typed.value[id] === '' ? null : typed.value[id],
             })),
         },
         {
@@ -136,9 +147,14 @@ const save = () =>
             onStart: () => (processing.value = true),
             onFinish: () => (processing.value = false),
             onError: (bag) => (errors.value = bag),
-            onSuccess: () => (errors.value = {}),
+            onSuccess: () => {
+                errors.value = {};
+                // Lines saved from other pages are not in the reloaded rows.
+                ids.forEach((id) => (baseline.value[id] = typed.value[id]));
+            },
         },
     );
+};
 
 const confirm = ref<'apply' | 'cancel' | null>(null);
 
@@ -160,8 +176,7 @@ const finish = () => {
     );
 };
 
-const step = (unit: string) =>
-    ['piece', 'box'].includes(unit) ? '1' : '0.001';
+const step = (unit: string) => stepFor(unit);
 </script>
 
 <template>

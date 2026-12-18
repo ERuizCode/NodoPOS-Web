@@ -24,7 +24,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatQuantity } from '@/lib/quantity';
+import { formatQuantity, isWholeUnit } from '@/lib/quantity';
 import type { TransferDetail, TransferItem } from '@/types';
 
 defineOptions({
@@ -176,11 +176,7 @@ const cancel = () =>
                                 type="number"
                                 inputmode="decimal"
                                 min="0"
-                                :step="
-                                    ['piece', 'box'].includes(item.unit)
-                                        ? '1'
-                                        : '0.001'
-                                "
+                                :step="isWholeUnit(item.unit) ? '1' : '0.001'"
                                 :aria-label="`${$t('transfers.received')}: ${item.name}`"
                             />
                             <template v-else-if="item.received !== null">

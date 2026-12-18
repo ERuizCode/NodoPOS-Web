@@ -21,7 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatCents } from '@/lib/money';
+import { useFormatCents } from '@/lib/money';
 import type {
     CashMovement,
     OpenSession,
@@ -50,7 +50,7 @@ const props = defineProps<{
 
 const page = usePage();
 
-const format = (cents: number) => formatCents(cents, page.props.locale);
+const format = useFormatCents();
 
 const counted = ref('');
 

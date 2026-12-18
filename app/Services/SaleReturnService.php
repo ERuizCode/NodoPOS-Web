@@ -96,6 +96,7 @@ class SaleReturnService
                     : SaleService::lineTax($lineTotal, $item->tax_rate);
 
                 $rows[] = [
+                    'item' => $item,
                     'sale_item_id' => $item->id,
                     'product_id' => $item->product_id,
                     'quantity' => $line['quantity'],
@@ -138,9 +139,7 @@ class SaleReturnService
                     'tax_cents' => $row['tax_cents'],
                 ]);
 
-                $lines = $products->get($row['product_id'])?->stockLines($row['quantity']) ?? [$row['product_id'] => $row['quantity']];
-
-                foreach ($lines as $productId => $quantity) {
+                foreach ($row['item']->stockLines($row['quantity'], $products->get($row['product_id'])) as $productId => $quantity) {
                     $saleReturn->movements()->create([
                         'store_id' => $sale->store_id,
                         'register_id' => $opening->register_id,

@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
+import {
+    Building2,
+    Languages,
+    LockKeyhole,
+    Palette,
+    UserRound,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import SettingsController from '@/actions/App/Http/Controllers/Admin/SettingsController';
 import Heading from '@/components/Heading.vue';
@@ -8,6 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { edit as editLanguage } from '@/routes/language';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
@@ -18,17 +26,31 @@ const sidebarNavItems = computed<NavItem[]>(() => [
     {
         title: 'settings.nav.profile',
         href: editProfile(),
+        icon: UserRound,
     },
     {
         title: 'settings.nav.security',
         href: editSecurity(),
+        icon: LockKeyhole,
     },
     {
         title: 'settings.nav.appearance',
         href: editAppearance(),
+        icon: Palette,
+    },
+    {
+        title: 'language.title',
+        href: editLanguage(),
+        icon: Languages,
     },
     ...(page.props.auth.can.includes('manage settings')
-        ? [{ title: 'nav.business', href: SettingsController.edit() }]
+        ? [
+              {
+                  title: 'nav.business',
+                  href: SettingsController.edit(),
+                  icon: Building2,
+              },
+          ]
         : []),
 ]);
 

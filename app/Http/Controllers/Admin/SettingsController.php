@@ -29,6 +29,6 @@ class SettingsController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('business.saved')]);
 
-        return to_route('admin.settings.edit');
+        return to_route('business.edit');
     }
 }

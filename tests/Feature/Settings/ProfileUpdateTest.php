@@ -30,6 +30,14 @@ class ProfileUpdateTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('settings/Appearance'));
     }
 
+    public function test_language_page_is_displayed()
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('language.edit'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('settings/Language'));
+    }
+
     public function test_profile_information_can_be_updated()
     {
         $user = User::factory()->create();

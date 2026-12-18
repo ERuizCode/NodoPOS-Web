@@ -2,7 +2,6 @@
 import { Head } from '@inertiajs/vue3';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import Heading from '@/components/Heading.vue';
-import LanguageSelector from '@/components/LanguageSelector.vue';
 import { edit } from '@/routes/appearance';
 
 defineOptions({
@@ -24,14 +23,5 @@ defineOptions({
             :description="$t('settings.appearance.description')"
         />
         <AppearanceTabs />
-    </div>
-
-    <div class="space-y-6">
-        <Heading
-            variant="small"
-            :title="$t('language.title')"
-            :description="$t('language.description')"
-        />
-        <LanguageSelector />
     </div>
 </template>

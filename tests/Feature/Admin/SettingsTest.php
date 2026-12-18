@@ -36,7 +36,7 @@ class SettingsTest extends TestCase
     public function test_admin_sees_the_defaults(): void
     {
         $this->actingAs($this->userWithRole('admin'))
-            ->get(route('admin.settings.edit'))
+            ->get(route('business.edit'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('settings/Business')
@@ -49,16 +49,16 @@ class SettingsTest extends TestCase
     {
         $cashier = $this->userWithRole('cashier');
 
-        $this->actingAs($cashier)->get(route('admin.settings.edit'))->assertForbidden();
-        $this->actingAs($cashier)->put(route('admin.settings.update'), $this->payload())->assertForbidden();
+        $this->actingAs($cashier)->get(route('business.edit'))->assertForbidden();
+        $this->actingAs($cashier)->put(route('business.update'), $this->payload())->assertForbidden();
         $this->assertDatabaseCount('settings', 0);
     }
 
     public function test_admin_saves_the_settings(): void
     {
         $this->actingAs($this->userWithRole('admin'))
-            ->put(route('admin.settings.update'), $this->payload())
-            ->assertRedirect(route('admin.settings.edit'))
+            ->put(route('business.update'), $this->payload())
+            ->assertRedirect(route('business.edit'))
             ->assertInertiaFlash('toast.type', 'success');
 
         $this->assertSame([
@@ -73,7 +73,7 @@ class SettingsTest extends TestCase
     public function test_invalid_values_are_rejected(): void
     {
         $this->actingAs($this->userWithRole('admin'))
-            ->put(route('admin.settings.update'), $this->payload(['default_tax_rate' => '101', 'default_locale' => 'xx']))
+            ->put(route('business.update'), $this->payload(['default_tax_rate' => '101', 'default_locale' => 'xx']))
             ->assertSessionHasErrors(['default_tax_rate', 'default_locale']);
 
         $this->assertDatabaseCount('settings', 0);

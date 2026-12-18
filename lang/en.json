@@ -392,7 +392,7 @@
     "appearance.sidebar_options.icons": "Icons only",
     "appearance.reset": "Reset to factory settings",
     "appearance.apply_to_all": "Apply to all users",
-    "appearance.set_default_note": "The administrator's appearance changes will be used for users without a custom appearance.",
+    "appearance.set_default_note": "Your changes are saved for you only. This button applies them to users who have no custom appearance.",
     "appearance.default_saved": "Default appearance saved.",
     "powered_by": "Powered by NodoPOS",
     "settings.title": "Settings",

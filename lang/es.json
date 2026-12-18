@@ -392,7 +392,7 @@
     "appearance.sidebar_options.icons": "Solo iconos",
     "appearance.reset": "Restablecer valores de fábrica",
     "appearance.apply_to_all": "Aplicar a todos los usuarios",
-    "appearance.set_default_note": "Los cambios de apariencia del administrador se usarán para los usuarios sin apariencia personalizada.",
+    "appearance.set_default_note": "Tus cambios se guardan solo para ti. Este botón los aplica a los usuarios que no tienen una apariencia personalizada.",
     "appearance.default_saved": "Apariencia predeterminada guardada.",
     "powered_by": "Powered by NodoPOS",
     "settings.title": "Configuración",

@@ -6,16 +6,6 @@ import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierCon
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Table,
@@ -26,6 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { confirmDelete } from '@/lib/confirm';
 import type { Paginated, Supplier } from '@/types';
 
 defineOptions({
@@ -123,47 +114,26 @@ watch(search, () => visit());
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
-                                <Dialog>
-                                    <DialogTrigger as-child>
-                                        <Button variant="destructive" size="sm">
-                                            {{ $t('Delete') }}
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>{{
-                                                $t('suppliers.delete_title')
-                                            }}</DialogTitle>
-                                            <DialogDescription>
-                                                {{
-                                                    $t(
-                                                        'suppliers.delete_confirm',
-                                                        { name: supplier.name },
-                                                    )
-                                                }}
-                                            </DialogDescription>
-                                        </DialogHeader>
-                                        <DialogFooter class="gap-2">
-                                            <DialogClose as-child>
-                                                <Button variant="secondary">
-                                                    {{ $t('common.cancel') }}
-                                                </Button>
-                                            </DialogClose>
-                                            <Button
-                                                variant="destructive"
-                                                @click="
-                                                    router.delete(
-                                                        SupplierController.destroy.url(
-                                                            supplier.id,
-                                                        ),
-                                                    )
-                                                "
-                                            >
-                                                {{ $t('Delete') }}
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
+                                <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    @click="
+                                        async () =>
+                                            (await confirmDelete(
+                                                $t('suppliers.delete_title'),
+                                                $t('suppliers.delete_confirm', {
+                                                    name: supplier.name,
+                                                }),
+                                            )) &&
+                                            router.delete(
+                                                SupplierController.destroy.url(
+                                                    supplier.id,
+                                                ),
+                                            )
+                                    "
+                                >
+                                    {{ $t('Delete') }}
+                                </Button>
                             </div>
                         </TableCell>
                     </TableRow>

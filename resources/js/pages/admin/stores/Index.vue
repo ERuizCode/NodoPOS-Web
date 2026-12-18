@@ -8,16 +8,6 @@ import StoresTabs from '@/components/StoresTabs.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Table,
@@ -28,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { confirmDelete } from '@/lib/confirm';
 import type { Paginated, Store } from '@/types';
 
 defineOptions({
@@ -139,49 +130,26 @@ watch(search, () => visit());
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
-                                <Dialog>
-                                    <DialogTrigger as-child>
-                                        <Button variant="destructive" size="sm">
-                                            {{ $t('Delete') }}
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>{{
-                                                $t('stores.delete_title')
-                                            }}</DialogTitle>
-                                            <DialogDescription>
-                                                {{
-                                                    $t(
-                                                        'stores.delete_confirm',
-                                                        {
-                                                            name: store.name,
-                                                        },
-                                                    )
-                                                }}
-                                            </DialogDescription>
-                                        </DialogHeader>
-                                        <DialogFooter class="gap-2">
-                                            <DialogClose as-child>
-                                                <Button variant="secondary">
-                                                    {{ $t('common.cancel') }}
-                                                </Button>
-                                            </DialogClose>
-                                            <Button
-                                                variant="destructive"
-                                                @click="
-                                                    router.delete(
-                                                        StoreController.destroy.url(
-                                                            store.id,
-                                                        ),
-                                                    )
-                                                "
-                                            >
-                                                {{ $t('Delete') }}
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
+                                <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    @click="
+                                        async () =>
+                                            (await confirmDelete(
+                                                $t('stores.delete_title'),
+                                                $t('stores.delete_confirm', {
+                                                    name: store.name,
+                                                }),
+                                            )) &&
+                                            router.delete(
+                                                StoreController.destroy.url(
+                                                    store.id,
+                                                ),
+                                            )
+                                    "
+                                >
+                                    {{ $t('Delete') }}
+                                </Button>
                             </div>
                         </TableCell>
                     </TableRow>

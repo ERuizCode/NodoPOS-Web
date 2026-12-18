@@ -15,7 +15,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,6 +27,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { confirmDelete } from '@/lib/confirm';
 import { useFormatCents } from '@/lib/money';
 import type { CustomerRow, Paginated } from '@/types';
 
@@ -192,47 +192,26 @@ watch(search, () => visit());
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
-                                <Dialog>
-                                    <DialogTrigger as-child>
-                                        <Button variant="destructive" size="sm">
-                                            {{ $t('Delete') }}
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>{{
-                                                $t('customers.delete_title')
-                                            }}</DialogTitle>
-                                            <DialogDescription>
-                                                {{
-                                                    $t(
-                                                        'customers.delete_confirm',
-                                                        { name: customer.name },
-                                                    )
-                                                }}
-                                            </DialogDescription>
-                                        </DialogHeader>
-                                        <DialogFooter class="gap-2">
-                                            <DialogClose as-child>
-                                                <Button variant="secondary">
-                                                    {{ $t('common.cancel') }}
-                                                </Button>
-                                            </DialogClose>
-                                            <Button
-                                                variant="destructive"
-                                                @click="
-                                                    router.delete(
-                                                        CustomerController.destroy.url(
-                                                            customer.id,
-                                                        ),
-                                                    )
-                                                "
-                                            >
-                                                {{ $t('Delete') }}
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
+                                <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    @click="
+                                        async () =>
+                                            (await confirmDelete(
+                                                $t('customers.delete_title'),
+                                                $t('customers.delete_confirm', {
+                                                    name: customer.name,
+                                                }),
+                                            )) &&
+                                            router.delete(
+                                                CustomerController.destroy.url(
+                                                    customer.id,
+                                                ),
+                                            )
+                                    "
+                                >
+                                    {{ $t('Delete') }}
+                                </Button>
                             </div>
                         </TableCell>
                     </TableRow>

@@ -7,16 +7,6 @@ import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Table,
@@ -27,6 +17,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { confirmDelete } from '@/lib/confirm';
 import type { Paginated, UserListItem } from '@/types';
 
 defineOptions({
@@ -150,46 +141,27 @@ watch(search, () => visit());
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
-                                <Dialog v-if="user.can_delete">
-                                    <DialogTrigger as-child>
-                                        <Button variant="destructive" size="sm">
-                                            {{ $t('Delete') }}
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>{{
-                                                $t('users.delete_title')
-                                            }}</DialogTitle>
-                                            <DialogDescription>
-                                                {{
-                                                    $t('users.delete_confirm', {
-                                                        name: user.name,
-                                                    })
-                                                }}
-                                            </DialogDescription>
-                                        </DialogHeader>
-                                        <DialogFooter class="gap-2">
-                                            <DialogClose as-child>
-                                                <Button variant="secondary">
-                                                    {{ $t('common.cancel') }}
-                                                </Button>
-                                            </DialogClose>
-                                            <Button
-                                                variant="destructive"
-                                                @click="
-                                                    router.delete(
-                                                        UserController.destroy.url(
-                                                            user.id,
-                                                        ),
-                                                    )
-                                                "
-                                            >
-                                                {{ $t('Delete') }}
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
+                                <Button
+                                    v-if="user.can_delete"
+                                    variant="destructive"
+                                    size="sm"
+                                    @click="
+                                        async () =>
+                                            (await confirmDelete(
+                                                $t('users.delete_title'),
+                                                $t('users.delete_confirm', {
+                                                    name: user.name,
+                                                }),
+                                            )) &&
+                                            router.delete(
+                                                UserController.destroy.url(
+                                                    user.id,
+                                                ),
+                                            )
+                                    "
+                                >
+                                    {{ $t('Delete') }}
+                                </Button>
                             </div>
                         </TableCell>
                     </TableRow>

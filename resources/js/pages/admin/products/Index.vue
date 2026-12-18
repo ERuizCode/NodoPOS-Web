@@ -28,6 +28,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { confirmDelete } from '@/lib/confirm';
 import { useFormatCents } from '@/lib/money';
 import type { Paginated, ProductListItem } from '@/types';
 
@@ -279,47 +280,26 @@ const submitImport = () => {
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
-                                <Dialog>
-                                    <DialogTrigger as-child>
-                                        <Button variant="destructive" size="sm">
-                                            {{ $t('Delete') }}
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>{{
-                                                $t('products.delete_title')
-                                            }}</DialogTitle>
-                                            <DialogDescription>
-                                                {{
-                                                    $t(
-                                                        'products.delete_confirm',
-                                                        { name: product.name },
-                                                    )
-                                                }}
-                                            </DialogDescription>
-                                        </DialogHeader>
-                                        <DialogFooter class="gap-2">
-                                            <DialogClose as-child>
-                                                <Button variant="secondary">
-                                                    {{ $t('common.cancel') }}
-                                                </Button>
-                                            </DialogClose>
-                                            <Button
-                                                variant="destructive"
-                                                @click="
-                                                    router.delete(
-                                                        ProductController.destroy.url(
-                                                            product.id,
-                                                        ),
-                                                    )
-                                                "
-                                            >
-                                                {{ $t('Delete') }}
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
+                                <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    @click="
+                                        async () =>
+                                            (await confirmDelete(
+                                                $t('products.delete_title'),
+                                                $t('products.delete_confirm', {
+                                                    name: product.name,
+                                                }),
+                                            )) &&
+                                            router.delete(
+                                                ProductController.destroy.url(
+                                                    product.id,
+                                                ),
+                                            )
+                                    "
+                                >
+                                    {{ $t('Delete') }}
+                                </Button>
                             </div>
                         </TableCell>
                     </TableRow>

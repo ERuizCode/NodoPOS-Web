@@ -35,6 +35,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { confirmDelete } from '@/lib/confirm';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity, stepFor } from '@/lib/quantity';
 import { lineTotals, saleTotals, toCents, unitPrice } from '@/lib/sale';
@@ -408,15 +409,22 @@ const resume = (sale: ParkedSale) => {
     focusSearch();
 };
 
-const discardParked = (sale: ParkedSale) => {
-    if (window.confirm(trans('pos.parked_discard_confirm'))) {
+const confirmDiscard = () =>
+    confirmDelete(
+        trans('pos.discard'),
+        trans('pos.parked_discard_confirm'),
+        trans('pos.discard'),
+    );
+
+const discardParked = async (sale: ParkedSale) => {
+    if (await confirmDiscard()) {
         parked.value = parked.value.filter((item) => item.id !== sale.id);
     }
 };
 
 // Drops the resumed sale in the cart, as discarding it from the row would.
-const discardCurrent = () => {
-    if (window.confirm(trans('pos.parked_discard_confirm'))) {
+const discardCurrent = async () => {
+    if (await confirmDiscard()) {
         cart.value = [];
         customer.value = null;
         saleDiscount.value = { type: 'percent', value: '' };

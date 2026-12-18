@@ -15,16 +15,19 @@ class AppearanceService
     public const DEFAULTS = [
         'theme' => 'system',
         'accent' => 'neutral',
+        'tabs_accent' => 'same',
         'radius' => 'soft',
         'text_size' => 'normal',
         'density' => 'normal',
         'sidebar' => 'expanded',
     ];
 
-    /** Allowed values per key; accent also accepts a #rrggbb hex. */
+    /** Allowed values per key; both accents also accept a #rrggbb hex. */
     public const OPTIONS = [
         'theme' => ['light', 'dark', 'system'],
         'accent' => ['neutral', 'blue', 'green', 'violet', 'pink', 'orange', 'red', 'brown'],
+        // Inner tabs: "same" follows the main accent.
+        'tabs_accent' => ['same', 'neutral', 'blue', 'green', 'violet', 'pink', 'orange', 'red', 'brown'],
         'radius' => ['sharp', 'soft', 'round'],
         'text_size' => ['small', 'normal', 'large', 'xlarge'],
         'density' => ['compact', 'normal', 'comfortable'],
@@ -122,7 +125,7 @@ class AppearanceService
                 continue;
             }
 
-            if (in_array($value, self::OPTIONS[$key], true) || ($key === 'accent' && preg_match(self::ACCENT_HEX, $value))) {
+            if (in_array($value, self::OPTIONS[$key], true) || (in_array($key, ['accent', 'tabs_accent'], true) && preg_match(self::ACCENT_HEX, $value))) {
                 $valid[$key] = strtolower($value);
             }
         }

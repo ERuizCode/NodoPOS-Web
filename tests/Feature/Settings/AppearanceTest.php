@@ -41,6 +41,10 @@ class AppearanceTest extends TestCase
 
         $this->actingAs($user)->patch(route('appearance.update'), ['accent' => '#AABBCC'])->assertSessionHasNoErrors();
         $this->assertSame(['accent' => '#aabbcc'], $user->fresh()->appearance);
+
+        $this->actingAs($user)->patch(route('appearance.update'), ['tabs_accent' => 'blue-ish'])->assertSessionHasErrors('tabs_accent');
+        $this->actingAs($user)->patch(route('appearance.update'), ['tabs_accent' => '#0F0F0F'])->assertSessionHasNoErrors();
+        $this->assertSame('#0f0f0f', $user->fresh()->appearance['tabs_accent']);
     }
 
     public function test_changing_appearance_does_not_bump_the_change_number(): void

@@ -16,6 +16,7 @@ import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
 import { Badge } from '@/components/ui/badge';
+import { useTabAccent } from '@/composables/useTabAccent';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -71,6 +72,7 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
+const tabAccent = useTabAccent();
 
 const format = useFormatCents();
 
@@ -796,7 +798,10 @@ const confirmSale = () => {
                     {{ $t('pos.shortcuts_hint') }}
                 </p>
 
-                <div class="flex scrollbar-thin gap-2 overflow-x-auto pb-1">
+                <div
+                    v-bind="tabAccent"
+                    class="flex scrollbar-thin gap-2 overflow-x-auto pb-1"
+                >
                     <Button
                         type="button"
                         size="sm"

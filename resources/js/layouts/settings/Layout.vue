@@ -13,6 +13,7 @@ import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { useTabAccent } from '@/composables/useTabAccent';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editLanguage } from '@/routes/language';
@@ -55,6 +56,7 @@ const sidebarNavItems = computed<NavItem[]>(() => [
 ]);
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
+const tabAccent = useTabAccent();
 </script>
 
 <template>
@@ -67,6 +69,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
         <div class="flex flex-col lg:flex-row lg:space-x-12">
             <aside class="w-full max-w-xl lg:w-48">
                 <nav
+                    v-bind="tabAccent"
                     class="flex flex-col space-y-1 space-x-0"
                     :aria-label="$t('settings.title')"
                 >
@@ -77,7 +80,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                         :class="[
                             'w-full justify-start',
                             {
-                                'bg-accent text-accent-foreground':
+                                'bg-accent text-primary hover:bg-accent':
                                     isCurrentOrParentUrl(item.href),
                             },
                         ]"

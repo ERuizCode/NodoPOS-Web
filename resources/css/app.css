@@ -200,6 +200,20 @@
     --primary: var(--accent-custom);
 }
 
+/* Neutral restores the grays, so a neutral swatch or neutral tabs inside a colored page stay gray. */
+[data-accent='neutral'] {
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --accent: oklch(0.97 0 0);
+}
+
+.dark [data-accent='neutral'],
+.dark[data-accent='neutral'] {
+    --primary: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --accent: oklch(0.269 0 0);
+}
+
 /* shortcut: relative color syntax needs Chrome 119+/Safari 16.4+/Firefox 128+; precompute foregrounds if older browsers matter */
 [data-accent]:not([data-accent='neutral']) {
     --primary-foreground: oklch(

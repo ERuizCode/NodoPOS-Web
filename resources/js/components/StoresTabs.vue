@@ -6,11 +6,13 @@ import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterCon
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import { Button } from '@/components/ui/button';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { useTabAccent } from '@/composables/useTabAccent';
 import { toUrl } from '@/lib/utils';
 
 // Stores, their registers and the registers' devices are one section with a tab each.
 const page = usePage();
 const { isCurrentUrl } = useCurrentUrl();
+const tabAccent = useTabAccent();
 
 const tabs = computed(() =>
     [
@@ -36,6 +38,7 @@ const tabs = computed(() =>
 <template>
     <nav
         v-if="tabs.length > 1"
+        v-bind="tabAccent"
         class="flex flex-wrap gap-1 border-b pb-2"
         :aria-label="$t('nav.stores')"
     >
@@ -44,7 +47,11 @@ const tabs = computed(() =>
             :key="toUrl(tab.href)"
             variant="ghost"
             size="sm"
-            :class="{ 'bg-muted': isCurrentUrl(tab.href) }"
+            :class="{
+                'bg-accent text-primary hover:bg-accent': isCurrentUrl(
+                    tab.href,
+                ),
+            }"
             as-child
         >
             <Link

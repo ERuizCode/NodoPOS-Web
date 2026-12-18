@@ -21,6 +21,7 @@ class AppearanceRequest extends FormRequest
         }
 
         $rules['accent'] = ['sometimes', 'string', 'regex:/^(neutral|blue|green|violet|pink|orange|red|brown|#[0-9a-fA-F]{6})$/'];
+        $rules['tabs_accent'] = ['sometimes', 'string', 'regex:/^(same|neutral|blue|green|violet|pink|orange|red|brown|#[0-9a-fA-F]{6})$/'];
 
         return $rules;
     }

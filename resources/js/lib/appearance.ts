@@ -20,6 +20,17 @@ export function applyAppearance(a: AppearancePrefs): void {
     storeTheme(a.theme);
 }
 
+/** Attributes that give an element (and its children) an accent; "same" adds nothing, so it inherits. */
+export function accentAttrs(value: string): Record<string, unknown> {
+    if (value === 'same') {
+        return {};
+    }
+
+    return value.startsWith('#')
+        ? { 'data-accent': 'custom', style: { '--accent-custom': value } }
+        : { 'data-accent': value };
+}
+
 function luminance(hex: string): number {
     const [r, g, b] = [1, 3, 5].map((i) => {
         const c = parseInt(hex.slice(i, i + 2), 16) / 255;

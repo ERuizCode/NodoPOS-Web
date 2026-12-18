@@ -1,10 +1,11 @@
 export type Appearance = 'light' | 'dark' | 'system';
 export type ResolvedAppearance = 'light' | 'dark';
 
-/** Effective look of the current user; accent is a preset name or a #rrggbb hex. */
+/** Effective look of the current user; accents are a preset name or a #rrggbb hex (tabs_accent may be "same"). */
 export type AppearancePrefs = {
     theme: Appearance;
     accent: string;
+    tabs_accent: string;
     radius: 'sharp' | 'soft' | 'round';
     text_size: 'small' | 'normal' | 'large' | 'xlarge';
     density: 'compact' | 'normal' | 'comfortable';

@@ -306,3 +306,8 @@ html[data-density='comfortable'] {
 .scroll-top > * {
     transform: rotateX(180deg);
 }
+
+/* Table scrollbars a step larger than the thin sidebar one, easier to grab. */
+.scroll-top {
+    scrollbar-width: auto;
+}

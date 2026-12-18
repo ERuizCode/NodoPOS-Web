@@ -351,13 +351,20 @@ watch(
     },
 );
 
-// Shown by number so each sale keeps its place in the row.
-const parkedByNumber = computed(() =>
-    [...parked.value].sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),
-);
+// The row keeps every numbered sale in place, the one in the cart included (sale null), by number.
+const parkedRow = computed(() => {
+    const rows: { number: number; sale: ParkedSale | null }[] =
+        parked.value.map((sale) => ({ number: sale.number ?? 0, sale }));
+
+    if (resumedNumber.value !== null) {
+        rows.push({ number: resumedNumber.value, sale: null });
+    }
+
+    return rows.sort((a, b) => a.number - b.number);
+});
 
 // Customer, or first product and how many more: enough to tell sales apart at a glance.
-const parkedLabel = (sale: ParkedSale) =>
+const parkedLabel = (sale: Pick<ParkedSale, 'customer' | 'cart'>) =>
     sale.customer?.name ??
     `${sale.cart[0]?.product.name ?? ''}${sale.cart.length > 1 ? ` +${sale.cart.length - 1}` : ''}`;
 
@@ -581,82 +588,101 @@ const confirmSale = () => {
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
                 <Heading :title="$t('pos.title')" />
                 <!-- Parked sales sit by the title: a click resumes; hovering shows the details and the actions. -->
-                <HoverCardRoot
-                    v-for="sale in parkedByNumber"
-                    :key="sale.id"
-                    :open-delay="200"
-                >
-                    <span class="inline-flex items-center">
-                        <HoverCardTrigger as-child>
+                <template v-for="row in parkedRow" :key="row.number">
+                    <!-- The sale in the cart: highlighted, it is the chosen one. -->
+                    <Button
+                        v-if="row.sale === null"
+                        type="button"
+                        size="sm"
+                        class="max-w-56"
+                        aria-current="true"
+                        @click="focusSearch"
+                    >
+                        <span class="truncate">
+                            #{{ row.number }} ·
+                            {{ parkedLabel({ customer, cart }) }} ·
+                            {{ format(totals.total) }}
+                        </span>
+                    </Button>
+                    <HoverCardRoot v-else :open-delay="200">
+                        <span class="inline-flex items-center">
+                            <HoverCardTrigger as-child>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    class="max-w-56"
+                                    :aria-label="`${$t('pos.resume')}: #${row.sale.number} · ${parkedLabel(row.sale)} · ${format(parkedTotal(row.sale))}`"
+                                    @click="resume(row.sale)"
+                                >
+                                    <span class="truncate">
+                                        #{{ row.sale.number }} ·
+                                        {{ parkedLabel(row.sale) }} ·
+                                        {{ format(parkedTotal(row.sale)) }}
+                                    </span>
+                                </Button>
+                            </HoverCardTrigger>
+                            <!-- Touch screens have no hover: discard stays reachable here. -->
                             <Button
                                 type="button"
-                                variant="outline"
-                                size="sm"
-                                class="max-w-56"
-                                :aria-label="`${$t('pos.resume')}: #${sale.number} · ${parkedLabel(sale)} · ${format(parkedTotal(sale))}`"
-                                @click="resume(sale)"
+                                variant="ghost"
+                                size="icon-sm"
+                                class="md:hidden"
+                                :aria-label="`${$t('pos.discard')}: ${format(parkedTotal(row.sale))}`"
+                                @click="discardParked(row.sale)"
                             >
-                                <span class="truncate">
-                                    #{{ sale.number }} ·
-                                    {{ parkedLabel(sale) }} ·
-                                    {{ format(parkedTotal(sale)) }}
-                                </span>
+                                <X class="size-4" />
                             </Button>
-                        </HoverCardTrigger>
-                        <!-- Touch screens have no hover: discard stays reachable here. -->
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            class="md:hidden"
-                            :aria-label="`${$t('pos.discard')}: ${format(parkedTotal(sale))}`"
-                            @click="discardParked(sale)"
-                        >
-                            <X class="size-4" />
-                        </Button>
-                    </span>
-                    <HoverCardPortal>
-                        <HoverCardContent
-                            align="start"
-                            :side-offset="4"
-                            class="z-50 w-60 space-y-2 rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md"
-                        >
-                            <p>
-                                <span class="font-medium">{{
-                                    format(parkedTotal(sale))
-                                }}</span>
-                                ·
-                                {{
-                                    sale.customer?.name ?? $t('pos.no_customer')
-                                }}
-                                ·
-                                {{
-                                    new Date(sale.parked_at).toLocaleTimeString(
-                                        page.props.locale,
-                                        { hour: '2-digit', minute: '2-digit' },
-                                    )
-                                }}
-                            </p>
-                            <div class="flex gap-2">
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    @click="resume(sale)"
-                                >
-                                    {{ $t('pos.resume') }}
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    @click="discardParked(sale)"
-                                >
-                                    {{ $t('pos.discard') }}
-                                </Button>
-                            </div>
-                        </HoverCardContent>
-                    </HoverCardPortal>
-                </HoverCardRoot>
+                        </span>
+                        <HoverCardPortal>
+                            <HoverCardContent
+                                align="start"
+                                :side-offset="4"
+                                class="z-50 w-60 space-y-2 rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md"
+                            >
+                                <p>
+                                    <span class="font-medium">{{
+                                        format(parkedTotal(row.sale))
+                                    }}</span>
+                                    ·
+                                    {{
+                                        row.sale.customer?.name ??
+                                        $t('pos.no_customer')
+                                    }}
+                                    ·
+                                    {{
+                                        new Date(
+                                            row.sale.parked_at,
+                                        ).toLocaleTimeString(
+                                            page.props.locale,
+                                            {
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            },
+                                        )
+                                    }}
+                                </p>
+                                <div class="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        @click="resume(row.sale)"
+                                    >
+                                        {{ $t('pos.resume') }}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        @click="discardParked(row.sale)"
+                                    >
+                                        {{ $t('pos.discard') }}
+                                    </Button>
+                                </div>
+                            </HoverCardContent>
+                        </HoverCardPortal>
+                    </HoverCardRoot>
+                </template>
             </div>
             <p class="text-sm text-muted-foreground">
                 {{ session.store }} · {{ session.register }}

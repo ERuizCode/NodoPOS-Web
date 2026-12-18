@@ -748,14 +748,23 @@ defineOptions({
 
             <div class="grid gap-2">
                 <div class="flex items-center gap-2">
-                    <Switch id="active" v-model="active" />
-                    <Label for="active">{{ $t('products.active') }}</Label>
+                    <Switch
+                        id="active"
+                        aria-describedby="active-help"
+                        v-model="active"
+                    />
+                    <Label for="active">{{
+                        $t('products.active_label')
+                    }}</Label>
                     <input
                         type="hidden"
                         name="active"
                         :value="active ? '1' : '0'"
                     />
                 </div>
+                <p id="active-help" class="text-sm text-muted-foreground">
+                    {{ $t('products.active_help') }}
+                </p>
                 <InputError class="mt-2" :message="errors.active" />
             </div>
 

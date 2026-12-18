@@ -12,6 +12,7 @@ use App\Services\PurchaseService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -279,6 +280,36 @@ class PurchaseTest extends TestCase
         $this->actingAs($admin)->post(route('purchases.cancel', $purchase), ['reason' => 'Second'])->assertSessionHasErrors('reason');
 
         $this->assertSame(1, InventoryMovement::query()->where('type', 'adjustment')->count());
+    }
+
+    public function test_create_lists_products_with_images_and_ranks_exact_barcode_first(): void
+    {
+        $user = $this->user();
+        $byName = Product::factory()->create([
+            'name' => 'AAA 7501000000001 loose',
+            'barcode' => '9990000000009',
+            'sku' => 'SKU-BAG',
+        ]);
+        $exact = Product::factory()->create([
+            'name' => 'ZZZ exact',
+            'barcode' => '7501000000001',
+            'sku' => 'SKU-TEA',
+            'image_path' => 'products/tea.webp',
+        ]);
+
+        $this->actingAs($user)->get(route('purchases.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('purchases/Create')
+                ->count('results', 2)
+                ->where('results.0.id', $byName->id)
+                ->where('results.0.image_url', null)
+                ->where('results.1.id', $exact->id)
+                ->where('results.1.image_url', Storage::disk('public')->url('products/tea.webp')));
+
+        $this->actingAs($user)->get(route('purchases.create', ['search' => '7501000000001']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('results.0.id', $exact->id)
+                ->where('results.1.id', $byName->id));
     }
 
     public function test_index_filters_by_status_invoice_and_date_in_display_timezone(): void

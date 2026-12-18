@@ -14,6 +14,7 @@ use App\Services\InventoryService;
 use App\Services\SaleService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -182,6 +183,7 @@ class InventoryTest extends TestCase
         $warehouse = $this->user('warehouse');
         $low = $this->product('piece', 'Low item');
         $fine = $this->product('piece', 'Fine item');
+        $fine->update(['image_path' => 'products/fine.webp']);
         $none = $this->product('piece', '100%_sure');
         $this->adjust($warehouse, $low, 2000);
         $this->adjust($warehouse, $fine, 9000);
@@ -195,7 +197,10 @@ class InventoryTest extends TestCase
                 ->where('products.data.0.low', true));
 
         $this->actingAs($warehouse)->get(route('inventory.index', ['search' => 'fine']))
-            ->assertInertia(fn (Assert $page) => $page->has('products.data', 1)->where('products.data.0.id', $fine->id));
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('products.data', 1)
+                ->where('products.data.0.id', $fine->id)
+                ->where('products.data.0.image_url', Storage::disk('public')->url('products/fine.webp')));
 
         $this->actingAs($warehouse)->get(route('inventory.index', ['search' => '%_']))
             ->assertInertia(fn (Assert $page) => $page->has('products.data', 1)->where('products.data.0.id', $none->id));
@@ -211,6 +216,7 @@ class InventoryTest extends TestCase
         $warehouse = $this->user('warehouse');
         $other = Store::factory()->create();
         $product = $this->product();
+        $product->update(['image_path' => 'products/movements.webp']);
         $this->adjust($warehouse, $product, 3000);
         $this->adjust($this->user('warehouse', $other), $product, 7000, $other);
 
@@ -221,7 +227,8 @@ class InventoryTest extends TestCase
                 ->has('movements.data', 1)
                 ->where('movements.data.0.quantity', 3000)
                 ->where('movements.data.0.type', 'adjustment')
-                ->where('product.stock', 3000));
+                ->where('product.stock', 3000)
+                ->where('product.image_url', Storage::disk('public')->url('products/movements.webp')));
 
         $this->actingAs($warehouse)->get(route('inventory.movements', ['product' => $product, 'store_id' => $other->id]))
             ->assertForbidden();

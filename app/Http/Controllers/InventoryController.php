@@ -69,6 +69,7 @@ class InventoryController extends Controller
                     'stock' => $stock,
                     'min_stock' => $minStock,
                     'low' => $minStock > 0 && $stock < $minStock,
+                    'image_url' => $product->imageUrl(),
                 ];
             });
 
@@ -160,6 +161,7 @@ class InventoryController extends Controller
                     ->where('product_id', $product->id)
                     ->where('store_id', $store->id)
                     ->value('min_stock'),
+                'image_url' => $product->imageUrl(),
             ],
             'store' => ['id' => $store->id, 'label' => $store->label],
             'movements' => $movements,

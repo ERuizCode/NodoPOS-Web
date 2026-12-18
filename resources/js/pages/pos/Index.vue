@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { ImageOff, Minus, Plus, X } from '@lucide/vue';
+import { Minus, Plus, X } from '@lucide/vue';
 import {
     HoverCardContent,
     HoverCardPortal,
@@ -14,6 +14,7 @@ import { toast } from 'vue-sonner';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
+import ProductImage from '@/components/ProductImage.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -863,19 +864,11 @@ const confirmSale = () => {
                             "
                             @click="addToCart(product)"
                         >
-                            <img
-                                v-if="product.image_url"
-                                :src="product.image_url"
-                                :alt="product.name"
-                                loading="lazy"
-                                class="aspect-[4/3] w-full object-cover"
-                            />
-                            <div
-                                v-else
-                                class="flex aspect-[4/3] w-full items-center justify-center bg-muted text-muted-foreground"
-                                aria-hidden="true"
-                            >
-                                <ImageOff class="size-5" />
+                            <div class="aspect-[4/3] w-full">
+                                <ProductImage
+                                    :src="product.image_url"
+                                    :alt="product.name"
+                                />
                             </div>
                             <div class="min-w-0 space-y-0.5 p-1.5 text-xs">
                                 <div class="line-clamp-2 font-medium">

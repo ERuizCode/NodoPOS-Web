@@ -16,7 +16,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
@@ -52,7 +51,7 @@ class ProductController extends Controller
                 'price_cents' => $product->price_cents,
                 'unit' => $product->unit,
                 'active' => $product->active,
-                'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
+                'image_url' => $product->imageUrl(),
             ]);
 
         return Inertia::render('admin/products/Index', [
@@ -192,7 +191,7 @@ class ProductController extends Controller
                 'sku' => $product->sku,
                 'name' => $product->name,
                 'description' => $product->description,
-                'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
+                'image_url' => $product->imageUrl(),
                 'unit' => $product->unit,
                 'price' => number_format($product->price_cents / 100, 2, '.', ''),
                 'price_tiers' => $product->priceTiers->map(fn ($tier) => [

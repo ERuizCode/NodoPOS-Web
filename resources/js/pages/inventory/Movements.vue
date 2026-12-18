@@ -9,6 +9,7 @@ import StockTransferController from '@/actions/App/Http/Controllers/StockTransfe
 import Heading from '@/components/Heading.vue';
 import AdjustDialog from '@/components/inventory/AdjustDialog.vue';
 import Pagination from '@/components/Pagination.vue';
+import ProductImage from '@/components/ProductImage.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -74,10 +75,15 @@ const target = () => ({
 
     <div class="flex h-full min-w-0 flex-1 flex-col gap-4 p-4">
         <div class="flex flex-wrap items-start justify-between gap-2">
-            <Heading
-                :title="product.name"
-                :description="`${store.label} · ${[product.barcode, product.sku].filter(Boolean).join(' · ')}`"
-            />
+            <div class="flex items-center gap-3">
+                <div class="size-10 shrink-0 overflow-hidden rounded-md">
+                    <ProductImage :src="product.image_url" alt="" />
+                </div>
+                <Heading
+                    :title="product.name"
+                    :description="`${store.label} · ${[product.barcode, product.sku].filter(Boolean).join(' · ')}`"
+                />
+            </div>
             <div class="flex flex-wrap gap-2">
                 <Button variant="outline" as-child>
                     <Link

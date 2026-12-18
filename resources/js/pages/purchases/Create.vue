@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import ProductPickCard from '@/components/ProductPickCard.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -36,7 +37,7 @@ defineOptions({
 const props = defineProps<{
     stores: PurchaseOption[];
     suppliers: PurchaseSupplier[];
-    results?: PurchaseProduct[];
+    results: PurchaseProduct[];
 }>();
 
 const format = useFormatCents();
@@ -269,49 +270,32 @@ const submit = () => {
                     @input="onSearchInput"
                     @keydown.enter.prevent="runSearch"
                 />
-                <div
-                    v-if="search.trim() !== '' && results"
-                    class="rounded-md border"
+                <p
+                    v-if="search.trim() !== '' && results.length === 0"
+                    class="rounded-md border p-3 text-sm text-muted-foreground"
                 >
-                    <p
-                        v-if="results.length === 0"
-                        class="p-3 text-sm text-muted-foreground"
+                    {{ $t('purchases.no_results') }}
+                </p>
+                <div
+                    v-else-if="results.length > 0"
+                    class="grid scrollbar-thin grid-cols-3 gap-2 sm:grid-cols-4 lg:max-h-[30rem] lg:overflow-y-auto xl:grid-cols-5"
+                >
+                    <ProductPickCard
+                        v-for="product in results"
+                        :key="product.id"
+                        :name="product.name"
+                        :image-url="product.image_url"
+                        :aria-label="`${$t('purchases.add_product')}: ${product.name}`"
+                        @click="addProduct(product)"
                     >
-                        {{ $t('purchases.no_results') }}
-                    </p>
-                    <ul v-else class="divide-y">
-                        <li
-                            v-for="product in results"
-                            :key="product.id"
-                            class="flex items-center justify-between gap-2 p-2 text-sm"
-                        >
-                            <div class="min-w-0 flex-1">
-                                <div class="truncate font-medium">
-                                    {{ product.name }}
-                                </div>
-                                <div
-                                    class="text-xs break-words text-muted-foreground"
-                                >
-                                    {{ product.barcode ?? product.sku }}
-                                    <template
-                                        v-if="product.last_cost_cents !== null"
-                                    >
-                                        · {{ $t('purchases.last_cost') }}:
-                                        {{ format(product.last_cost_cents) }}
-                                    </template>
-                                </div>
-                            </div>
-                            <Button
-                                type="button"
-                                size="sm"
-                                class="shrink-0"
-                                :aria-label="`${$t('purchases.add_product')}: ${product.name}`"
-                                @click="addProduct(product)"
-                            >
-                                {{ $t('purchases.add_product') }}
-                            </Button>
-                        </li>
-                    </ul>
+                        <div class="break-words text-muted-foreground">
+                            {{ product.barcode ?? product.sku }}
+                            <template v-if="product.last_cost_cents !== null">
+                                · {{ $t('purchases.last_cost') }}:
+                                {{ format(product.last_cost_cents) }}
+                            </template>
+                        </div>
+                    </ProductPickCard>
                 </div>
             </div>
 

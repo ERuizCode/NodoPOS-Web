@@ -8,6 +8,7 @@ import Heading from '@/components/Heading.vue';
 import MobileFilters from '@/components/MobileFilters.vue';
 import AdjustDialog from '@/components/inventory/AdjustDialog.vue';
 import Pagination from '@/components/Pagination.vue';
+import ProductImage from '@/components/ProductImage.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -196,9 +197,19 @@ const movementsHref = (product: InventoryRow) =>
                 <Card v-for="product in products.data" :key="product.id">
                     <CardContent class="space-y-2">
                         <div class="flex items-start justify-between gap-2">
-                            <span class="font-medium break-words">{{
-                                product.name
-                            }}</span>
+                            <div class="flex min-w-0 items-center gap-2">
+                                <div
+                                    class="size-10 shrink-0 overflow-hidden rounded-md"
+                                >
+                                    <ProductImage
+                                        :src="product.image_url"
+                                        alt=""
+                                    />
+                                </div>
+                                <span class="font-medium break-words">{{
+                                    product.name
+                                }}</span>
+                            </div>
                             <Badge v-if="product.low" variant="destructive">
                                 {{ $t('inventory.low') }}
                             </Badge>
@@ -269,14 +280,26 @@ const movementsHref = (product: InventoryRow) =>
                             :key="product.id"
                         >
                             <TableCell class="font-medium">
-                                {{ product.name }}
-                                <Badge
-                                    v-if="product.low"
-                                    variant="destructive"
-                                    class="ml-2"
-                                >
-                                    {{ $t('inventory.low') }}
-                                </Badge>
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="size-10 shrink-0 overflow-hidden rounded-md"
+                                    >
+                                        <ProductImage
+                                            :src="product.image_url"
+                                            alt=""
+                                        />
+                                    </div>
+                                    <span>
+                                        {{ product.name }}
+                                        <Badge
+                                            v-if="product.low"
+                                            variant="destructive"
+                                            class="ml-2"
+                                        >
+                                            {{ $t('inventory.low') }}
+                                        </Badge>
+                                    </span>
+                                </div>
                             </TableCell>
                             <TableCell>{{ product.barcode }}</TableCell>
                             <TableCell>{{ product.sku }}</TableCell>

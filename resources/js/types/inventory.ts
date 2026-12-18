@@ -7,6 +7,7 @@ export type InventoryRow = {
     stock: number;
     min_stock: number;
     low: boolean;
+    image_url: string | null;
 };
 
 export type InventoryFilters = {
@@ -91,6 +92,7 @@ export type InventoryCountProduct = {
     stock: number | null;
     counted: number | null;
     difference: number | null;
+    image_url: string | null;
 };
 
 export type MovementProduct = {
@@ -101,6 +103,7 @@ export type MovementProduct = {
     unit: string;
     stock: number;
     min_stock: number;
+    image_url: string | null;
 };
 
 export type TransferStatus = 'sent' | 'received' | 'cancelled';
@@ -123,6 +126,7 @@ export type TransferProduct = {
     sku: string | null;
     unit: string;
     stock: number;
+    image_url: string | null;
 };
 
 export type TransferLine = {

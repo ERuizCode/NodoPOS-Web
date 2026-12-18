@@ -117,6 +117,7 @@ class InventoryCountController extends Controller
                     'stock' => $open ? (int) $product->getAttribute('stock') : $item?->expected_quantity,
                     'counted' => $item?->counted_quantity,
                     'difference' => $item?->difference,
+                    'image_url' => $product->imageUrl(),
                 ];
             });
 

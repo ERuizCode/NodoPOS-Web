@@ -9,6 +9,7 @@ use App\Models\Store;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -157,6 +158,45 @@ class StockTransferTest extends TestCase
         $this->assertSame('cancelled', $transfer->fresh()->status);
         $this->assertSame(10000, $water->stockAt($this->origin));
         $this->assertSame(0, $water->stockAt($this->destination));
+    }
+
+    public function test_create_lists_origin_products_with_images_and_ranks_exact_barcode_first(): void
+    {
+        $user = $this->user([$this->origin]);
+        $byName = Product::factory()->create([
+            'name' => 'AAA 7501000000002 loose',
+            'barcode' => '9990000000008',
+            'sku' => 'SKU-NAME',
+        ]);
+        $exact = Product::factory()->create([
+            'name' => 'ZZZ exact',
+            'barcode' => '7501000000002',
+            'sku' => 'SKU-EXACT',
+            'image_path' => 'products/exact.webp',
+        ]);
+        foreach ([$exact, $byName] as $product) {
+            $product->movements()->create([
+                'store_id' => $this->origin->id,
+                'type' => 'receipt',
+                'quantity' => 3000,
+                'occurred_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($user)->get(route('transfers.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('transfers/Create')
+                ->count('results', 2)
+                ->where('results.0.id', $byName->id)
+                ->where('results.0.stock', 3000)
+                ->where('results.0.image_url', null)
+                ->where('results.1.id', $exact->id)
+                ->where('results.1.image_url', Storage::disk('public')->url('products/exact.webp')));
+
+        $this->actingAs($user)->get(route('transfers.create', ['search' => '7501000000002']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('results.0.id', $exact->id)
+                ->where('results.1.id', $byName->id));
     }
 
     public function test_sending_rules_and_permissions(): void

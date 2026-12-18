@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Requests\Inventory\ReceiveStockTransferRequest;
 use App\Http\Requests\Inventory\StoreStockTransferRequest;
 use App\Models\Product;
@@ -20,8 +19,6 @@ use Inertia\Response;
 
 class StockTransferController extends Controller
 {
-    use FiltersQueries;
-
     public function __construct(private StockTransferService $transfers, private InventoryService $inventory) {}
 
     public function index(Request $request): Response
@@ -78,13 +75,10 @@ class StockTransferController extends Controller
             'fromStores' => $from->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label])->all(),
             'toStores' => Store::query()->where('active', true)->orderBy('name')->get(['id', 'code', 'name'])
                 ->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label])->all(),
-            'results' => Inertia::optional(fn () => $fromId === null || $search === '' ? [] : $this->inventory->stockQuery($fromId)
-                ->where(fn ($query) => $query
-                    ->where('products.barcode', $search)
-                    ->orWhere('products.sku', $search)
-                    ->orWhereRaw("products.name like ? escape '!'", [$this->like($search)]))
+            'results' => $fromId === null ? [] : $this->inventory->stockQuery($fromId)
+                ->when($search !== '', fn ($query) => $query->search($search))
                 ->orderBy('products.name')
-                ->limit(20)
+                ->limit($search === '' ? 24 : 20)
                 ->get()
                 ->map(fn (Product $product) => [
                     'id' => $product->id,
@@ -93,8 +87,9 @@ class StockTransferController extends Controller
                     'sku' => $product->sku,
                     'unit' => $product->unit,
                     'stock' => (int) $product->getAttribute('stock'),
+                    'image_url' => $product->imageUrl(),
                 ])
-                ->all()),
+                ->all(),
         ]);
     }
 

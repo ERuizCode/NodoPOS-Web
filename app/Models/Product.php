@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use App\Support\Like;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property string $id
@@ -101,6 +103,27 @@ class Product extends Model
     public function scopeStockable(Builder $query): void
     {
         $query->whereDoesntHave('kitItems')->whereDoesntHave('variants');
+    }
+
+    /**
+     * Exact barcode or SKU first, then name matches.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeSearch(Builder $query, string $search): void
+    {
+        $query
+            ->where(fn (Builder $query) => $query
+                ->where('products.barcode', $search)
+                ->orWhere('products.sku', $search)
+                ->orWhereRaw("products.name like ? escape '!'", [Like::contains($search)]))
+            ->orderByRaw('case when products.barcode = ? or products.sku = ? then 0 else 1 end', [$search, $search]);
+    }
+
+    /** Public URL of the product photo, or null when it has none. */
+    public function imageUrl(): ?string
+    {
+        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
     }
 
     /** @return HasMany<ProductPriceTier, $this> */

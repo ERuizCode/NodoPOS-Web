@@ -95,7 +95,7 @@ class PurchaseController extends Controller
             'stores' => $user->accessibleStores()->where('active', true)->orderBy('name')->get(['id', 'code', 'name'])
                 ->map(fn (Store $store) => ['id' => $store->id, 'label' => $store->label])->all(),
             'suppliers' => Supplier::query()->orderBy('name')->get(['id', 'name']),
-            'results' => Inertia::optional(fn () => $this->searchProducts($search)),
+            'results' => $this->searchProducts($search),
         ]);
     }
 
@@ -187,10 +187,6 @@ class PurchaseController extends Controller
      */
     private function searchProducts(string $search): array
     {
-        if ($search === '') {
-            return [];
-        }
-
         $lastCost = PurchaseItem::query()
             ->select('purchase_items.unit_cost_cents')
             ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
@@ -204,13 +200,9 @@ class PurchaseController extends Controller
             ->selectSub($lastCost, 'last_cost_cents')
             ->stockable()
             ->where('active', true)
-            ->where(fn ($query) => $query
-                ->where('barcode', $search)
-                ->orWhere('sku', $search)
-                ->orWhereRaw("name like ? escape '!'", [$this->like($search)]))
-            ->orderByRaw('case when barcode = ? or sku = ? then 0 else 1 end', [$search, $search])
+            ->when($search !== '', fn ($query) => $query->search($search))
             ->orderBy('name')
-            ->limit(20)
+            ->limit($search === '' ? 24 : 20)
             ->get()
             ->map(fn (Product $product) => [
                 'id' => $product->id,
@@ -220,6 +212,7 @@ class PurchaseController extends Controller
                 'unit' => $product->unit,
                 'tax_rate' => $product->tax_rate,
                 'last_cost_cents' => $product->getAttribute('last_cost_cents') === null ? null : (int) $product->getAttribute('last_cost_cents'),
+                'image_url' => $product->imageUrl(),
             ])
             ->all();
     }

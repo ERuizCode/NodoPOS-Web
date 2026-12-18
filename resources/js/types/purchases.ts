@@ -38,6 +38,7 @@ export type PurchaseProduct = {
     unit: string;
     tax_rate: number;
     last_cost_cents: number | null;
+    image_url: string | null;
 };
 
 export type PurchaseLine = {

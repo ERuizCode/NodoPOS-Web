@@ -609,6 +609,14 @@ class PosTest extends TestCase
         ))->assertSessionHasErrors('payments');
     }
 
+    public function test_product_search_scope_matches_like_wildcards_literally(): void
+    {
+        $literal = $this->product(['name' => '50%_off', 'barcode' => '1', 'sku' => 'S1']);
+        $this->product(['name' => '50 percent off', 'barcode' => '2', 'sku' => 'S2']);
+
+        $this->assertSame([$literal->id], Product::query()->search('50%_')->pluck('id')->all());
+    }
+
     public function test_exact_barcode_match_ranks_first_and_like_is_literal(): void
     {
         $user = $this->user();

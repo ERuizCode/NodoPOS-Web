@@ -7,6 +7,7 @@ import InventoryCountController from '@/actions/App/Http/Controllers/InventoryCo
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import Pagination from '@/components/Pagination.vue';
+import ProductImage from '@/components/ProductImage.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -271,13 +272,25 @@ const step = (unit: string) => stepFor(unit);
                         :key="product.id"
                     >
                         <TableCell class="font-medium">
-                            {{ product.name }}
-                            <div class="text-xs text-muted-foreground">
-                                {{
-                                    [product.barcode, product.sku]
-                                        .filter(Boolean)
-                                        .join(' · ')
-                                }}
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="size-10 shrink-0 overflow-hidden rounded-md"
+                                >
+                                    <ProductImage
+                                        :src="product.image_url"
+                                        alt=""
+                                    />
+                                </div>
+                                <div>
+                                    {{ product.name }}
+                                    <div class="text-xs text-muted-foreground">
+                                        {{
+                                            [product.barcode, product.sku]
+                                                .filter(Boolean)
+                                                .join(' · ')
+                                        }}
+                                    </div>
+                                </div>
                             </div>
                         </TableCell>
                         <TableCell class="text-right max-md:hidden">

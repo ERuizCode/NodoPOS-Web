@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\SaleService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -145,6 +146,7 @@ class InventoryCountTest extends TestCase
         $warehouse = $this->user('warehouse');
         $drinks = Category::factory()->create();
         $water = $this->product(1000, 'piece', $drinks);
+        $water->update(['image_path' => 'products/water.webp']);
         $rice = $this->product(1000, 'kg');
 
         $count = $this->start($warehouse, ['category_id' => $drinks->id]);
@@ -172,7 +174,8 @@ class InventoryCountTest extends TestCase
                 ->where('canEdit', true)
                 ->has('products.data', 1)
                 ->where('products.data.0.id', $water->id)
-                ->where('products.data.0.stock', 1000));
+                ->where('products.data.0.stock', 1000)
+                ->where('products.data.0.image_url', Storage::disk('public')->url('products/water.webp')));
     }
 
     public function test_permissions_and_store_access(): void

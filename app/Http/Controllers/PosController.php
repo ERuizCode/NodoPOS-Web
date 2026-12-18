@@ -19,7 +19,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -182,12 +181,7 @@ class PosController extends Controller
             ->when($search === '', fn ($query) => $query->whereNull('parent_id'))
             ->when($top !== null, fn ($query) => $query->whereIn('id', $top))
             ->when($top === null && $category !== '', fn ($query) => $query->where('category_id', $category))
-            ->when($search !== '', fn ($query) => $query
-                ->where(fn ($query) => $query
-                    ->where('barcode', $search)
-                    ->orWhere('sku', $search)
-                    ->orWhereRaw("name like ? escape '!'", [$this->like($search)]))
-                ->orderByRaw('case when barcode = ? or sku = ? then 0 else 1 end', [$search, $search]))
+            ->when($search !== '', fn ($query) => $query->search($search))
             ->orderBy('name')
             ->limit(60)
             ->get();
@@ -233,7 +227,7 @@ class PosController extends Controller
             'stock' => $product->kitItems->isEmpty()
                 ? (int) ($stock[$product->id] ?? 0)
                 : (int) $product->kitItems->min(fn (ProductKitItem $item) => intdiv(max(0, (int) ($stock[$item->component_id] ?? 0)), $item->quantity)) * 1000,
-            'image_url' => $product->image_path ? Storage::disk('public')->url($product->image_path) : null,
+            'image_url' => $product->imageUrl(),
         ];
 
         $byParent = $variants->groupBy('parent_id');

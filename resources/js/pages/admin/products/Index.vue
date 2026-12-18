@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
-import { ImageOff } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
+import ProductImage from '@/components/ProductImage.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -210,19 +210,8 @@ const submitImport = () => {
                         :key="product.id"
                     >
                         <TableCell>
-                            <img
-                                v-if="product.image_url"
-                                :src="product.image_url"
-                                :alt="product.name"
-                                loading="lazy"
-                                class="size-10 rounded object-cover"
-                            />
-                            <div
-                                v-else
-                                class="flex size-10 items-center justify-center rounded bg-muted text-muted-foreground"
-                                aria-hidden="true"
-                            >
-                                <ImageOff class="size-5" />
+                            <div class="size-10 overflow-hidden rounded">
+                                <ProductImage :src="product.image_url" alt="" />
                             </div>
                         </TableCell>
                         <TableCell class="font-medium max-md:whitespace-normal">

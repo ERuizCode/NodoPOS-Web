@@ -191,7 +191,7 @@ class SaleService
                 $sale->payments()->create($row);
             }
 
-            if ($credit > 0 && $customerId !== null) {
+            if ($credit > 0) {
                 $this->credit->book($customerId, 'sale', $credit, $user, $store->id, $sale, $opening->id);
             }
 

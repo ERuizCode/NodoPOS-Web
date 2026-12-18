@@ -85,7 +85,8 @@ class ProductController extends Controller
         Gate::authorize('create', Product::class);
 
         // ?parent= starts a new variant with the parent's category, unit, price and tax.
-        $parent = Product::query()->whereNull('parent_id')->find($request->query('parent'));
+        $parentId = $request->query('parent');
+        $parent = is_string($parentId) ? Product::query()->whereNull('parent_id')->find($parentId) : null;
 
         return Inertia::render('admin/products/Form', [
             ...$this->formProps(null),

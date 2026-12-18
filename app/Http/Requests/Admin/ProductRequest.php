@@ -40,7 +40,7 @@ class ProductRequest extends FormRequest
                 'nullable',
                 'uuid',
                 Rule::exists('products', 'id')->withoutTrashed()->whereNull('parent_id'),
-                Rule::notIn(array_filter([$product?->id])),
+                Rule::notIn($product instanceof Product ? [$product->id] : []),
             ],
             'barcode' => [
                 ...self::sharedRules()['barcode'],

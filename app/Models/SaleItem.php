@@ -21,6 +21,9 @@ use Illuminate\Support\Carbon;
  * @property int $ieps_rate
  * @property int $tax_cents
  * @property int $line_total_cents
+ * @property-read int|string|null $returned_quantity withSum alias loaded by SaleReturnService.
+ * @property-read int|string|null $returned_total_cents withSum alias loaded by SaleReturnService.
+ * @property-read int|string|null $returned_tax_cents withSum alias loaded by SaleReturnService.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

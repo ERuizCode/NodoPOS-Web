@@ -135,6 +135,6 @@ class Product extends Model
     {
         $tier = $this->priceTiers->last(fn (ProductPriceTier $tier) => $quantity >= $tier->min_quantity);
 
-        return $tier?->price_cents ?? $this->priceAt($store);
+        return $tier->price_cents ?? $this->priceAt($store);
     }
 }

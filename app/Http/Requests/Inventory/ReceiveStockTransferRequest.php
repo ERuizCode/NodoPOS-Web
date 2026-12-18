@@ -74,7 +74,7 @@ class ReceiveStockTransferRequest extends FormRequest
      */
     public function received(): array
     {
-        return collect($this->validated('items'))
+        return $this->safe()->collect('items')
             ->mapWithKeys(fn (array $line) => [(string) $line['id'] => Money::toThousandths($line['received'])])
             ->all();
     }

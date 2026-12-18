@@ -97,5 +97,10 @@ class ProductVariantTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('admin.products.create', ['parent' => $this->shirt->id]))
             ->assertInertia(fn (Assert $page) => $page->where('template.parent_id', $this->shirt->id)->where('template.price', '200.00'));
+
+        // A malformed ?parent[]= must not crash the form.
+        $this->actingAs($this->admin)->get(route('admin.products.create').'?parent[]='.$this->shirt->id)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('template', null));
     }
 }

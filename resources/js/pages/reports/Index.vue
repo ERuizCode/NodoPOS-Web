@@ -25,6 +25,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/date';
+import { ALL, fromSelect } from '@/lib/filters';
 import { formatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
 import type {
@@ -183,8 +184,6 @@ const columnSets: Record<ReportKey, Column[]> = {
 const columns = computed(() => columnSets[props.report]);
 const hasTotals = computed(() => props.data.rows.length > 0);
 
-// Reka's Select does not accept empty values, so "all" stands for no filter.
-const ALL = 'all';
 const REPORTS: ReportKey[] = [
     'sales_by_day',
     'by_store_cashier',
@@ -210,7 +209,7 @@ watch([report, from, to, storeId], () => {
                 report: report.value,
                 from: from.value,
                 to: to.value,
-                store_id: storeId.value === ALL ? '' : storeId.value,
+                store_id: fromSelect(storeId.value),
             },
         }),
         {},
@@ -235,7 +234,7 @@ const exportUrl = (format: 'xlsx' | 'pdf') =>
                 format,
                 from: from.value,
                 to: to.value,
-                store_id: storeId.value === ALL ? '' : storeId.value,
+                store_id: fromSelect(storeId.value),
             },
         },
     );

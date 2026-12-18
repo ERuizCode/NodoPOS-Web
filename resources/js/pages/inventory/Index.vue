@@ -31,6 +31,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { ALL, fromSelect } from '@/lib/filters';
 import { formatQuantity } from '@/lib/quantity';
 import type {
     AdjustTarget,
@@ -58,9 +59,6 @@ const props = defineProps<{
     canRecordPurchase: boolean;
 }>();
 
-// Reka's Select does not accept empty values, so "all" stands for no filter.
-const ALL = 'all';
-
 const storeId = ref(props.filters.store_id);
 const categoryId = ref(props.filters.category_id || ALL);
 const search = ref(props.filters.search);
@@ -71,7 +69,7 @@ const visit = useDebounceFn(() => {
         InventoryController.index.url({
             query: {
                 store_id: storeId.value,
-                category_id: categoryId.value === ALL ? '' : categoryId.value,
+                category_id: fromSelect(categoryId.value),
                 search: search.value,
                 low_only: lowOnly.value ? 1 : '',
             },

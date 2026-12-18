@@ -23,6 +23,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/date';
+import { ALL, fromSelect } from '@/lib/filters';
 import type { Paginated, TransferRow, TransferStatus } from '@/types';
 
 defineOptions({
@@ -44,8 +45,6 @@ const props = defineProps<{
 
 const page = usePage();
 
-// Reka's Select does not accept empty values, so "all" stands for no filter.
-const ALL = 'all';
 const STATUSES: TransferStatus[] = ['sent', 'received', 'cancelled'];
 
 const status = ref(props.filters.status || ALL);
@@ -53,7 +52,7 @@ const status = ref(props.filters.status || ALL);
 watch(status, (value) =>
     router.get(
         StockTransferController.index.url({
-            query: { status: value === ALL ? '' : value },
+            query: { status: fromSelect(value) },
         }),
         {},
         { preserveState: true, replace: true },

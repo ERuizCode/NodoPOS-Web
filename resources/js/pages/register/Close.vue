@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDateTime } from '@/lib/date';
-import { useFormatCents } from '@/lib/money';
+import { toCents, useFormatCents } from '@/lib/money';
 import type {
     CashMovement,
     OpenSession,
@@ -89,7 +89,7 @@ const recordMovement = () => {
 };
 
 const countedCents = computed(() =>
-    counted.value === '' ? null : Math.round(Number(counted.value) * 100),
+    counted.value === '' ? null : toCents(counted.value),
 );
 
 const differenceCents = computed(() =>

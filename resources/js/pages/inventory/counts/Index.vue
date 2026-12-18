@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDateTime } from '@/lib/date';
+import { ALL, fromSelect } from '@/lib/filters';
 import type {
     InventoryCategory,
     InventoryCountRow,
@@ -64,15 +65,12 @@ const props = defineProps<{
 
 const page = usePage();
 
-// Reka's Select does not accept empty values, so "all" stands for no filter.
-const ALL = 'all';
-
 const storeFilter = ref(props.filters.store_id || ALL);
 
 watch(storeFilter, (value) =>
     router.get(
         InventoryCountController.index.url({
-            query: { store_id: value === ALL ? '' : value },
+            query: { store_id: fromSelect(value) },
         }),
         {},
         { preserveState: true, replace: true },

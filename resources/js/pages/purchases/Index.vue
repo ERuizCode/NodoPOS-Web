@@ -27,6 +27,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/date';
+import { ALL, fromSelect } from '@/lib/filters';
 import { useFormatCents } from '@/lib/money';
 import type {
     Paginated,
@@ -56,9 +57,6 @@ const format = useFormatCents();
 const formatDate = (value: string) =>
     formatDateTime(value, page.props.locale, page.props.timezone);
 
-// Reka's Select does not accept empty values, so "all" stands for no filter.
-const ALL = 'all';
-
 const storeId = ref(props.filters.store_id || ALL);
 const supplierId = ref(props.filters.supplier_id || ALL);
 const status = ref(props.filters.status || ALL);
@@ -73,14 +71,12 @@ const optionLabel = (
 ) => options.find((option) => option.id === value)?.label ?? fallback;
 
 const visit = useDebounceFn(() => {
-    const clean = (value: string) => (value === ALL ? '' : value);
-
     router.get(
         PurchaseController.index.url({
             query: {
-                store_id: clean(storeId.value),
-                supplier_id: clean(supplierId.value),
-                status: clean(status.value),
+                store_id: fromSelect(storeId.value),
+                supplier_id: fromSelect(supplierId.value),
+                status: fromSelect(status.value),
                 date_from: dateFrom.value,
                 date_to: dateTo.value,
                 search: search.value,

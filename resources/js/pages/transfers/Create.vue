@@ -16,7 +16,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { formatQuantity, isWholeUnit } from '@/lib/quantity';
+import { formatQuantity, isWholeUnit, toThousandths } from '@/lib/quantity';
 import type { InventoryOption, TransferLine, TransferProduct } from '@/types';
 
 defineOptions({
@@ -96,7 +96,7 @@ const addProduct = (product: TransferProduct) => {
 };
 
 const exceeds = (line: TransferLine) =>
-    Math.round(Number(line.quantity) * 1000) > line.product.stock;
+    toThousandths(line.quantity) > line.product.stock;
 
 const canSubmit = computed(
     () =>

@@ -38,9 +38,9 @@ import {
 } from '@/components/ui/select';
 import { confirmDelete } from '@/lib/confirm';
 import { formatDateTime } from '@/lib/date';
-import { useFormatCents } from '@/lib/money';
-import { formatQuantity, stepFor } from '@/lib/quantity';
-import { lineTotals, saleTotals, toCents, unitPrice } from '@/lib/sale';
+import { centsToInput, toCents, useFormatCents } from '@/lib/money';
+import { formatQuantity, stepFor, toThousandths } from '@/lib/quantity';
+import { lineTotals, saleTotals, unitPrice } from '@/lib/sale';
 import type { SaleDiscount } from '@/lib/sale';
 import type {
     CartItem,
@@ -241,18 +241,26 @@ const removeItem = (index: number) => {
 const quantityStep = (item: CartItem) => stepFor(item.product.unit);
 
 // Units of a product in the cart, in thousandths; a parent counts its variants.
-const inCart = (product: PosProduct): number => {
-    const ids = product.variants?.length
-        ? product.variants.map((variant) => variant.id)
-        : [product.id];
+// Thousandths in the cart per product id, built once per cart change instead of per card.
+const cartQuantities = computed(() => {
+    const quantities = new Map<string, number>();
 
-    return cart.value
-        .filter((item) => ids.includes(item.product.id))
-        .reduce(
-            (sum, item) => sum + Math.round(Number(item.quantity) * 1000),
-            0,
+    for (const item of cart.value) {
+        quantities.set(
+            item.product.id,
+            (quantities.get(item.product.id) ?? 0) +
+                toThousandths(item.quantity),
         );
-};
+    }
+
+    return quantities;
+});
+
+const inCart = (product: PosProduct): number =>
+    (product.variants?.length ? product.variants : [product]).reduce(
+        (sum, item) => sum + (cartQuantities.value.get(item.id) ?? 0),
+        0,
+    );
 
 const increaseProduct = (product: PosProduct) => {
     const item = cart.value.find((line) => line.product.id === product.id);
@@ -298,7 +306,7 @@ const showDiscount = (item: CartItem, index: number) =>
     Boolean(errors.value[`items.${index}.discount_value`]);
 
 const isLowStock = (item: CartItem) =>
-    Math.round(Number(item.quantity) * 1000) > item.product.stock;
+    toThousandths(item.quantity) > item.product.stock;
 
 const saleDiscount = ref<SaleDiscount>({ type: 'percent', value: '' });
 
@@ -323,7 +331,7 @@ const canCharge = computed(
 );
 
 const isWholesale = (item: CartItem) => {
-    const quantity = Math.round(Number(item.quantity) * 1000) || 0;
+    const quantity = toThousandths(item.quantity) || 0;
 
     return unitPrice(item, quantity) !== item.product.price_cents;
 };
@@ -485,7 +493,7 @@ const openCharge = () => {
             : [
                   {
                       method: 'cash',
-                      amount: (totals.value.total / 100).toFixed(2),
+                      amount: centsToInput(totals.value.total),
                       tendered: '',
                       reference: '',
                   },
@@ -535,7 +543,7 @@ const addPayment = () => {
         method: payments.value.some((row) => row.method === 'cash')
             ? 'card'
             : 'cash',
-        amount: (Math.max(remaining.value, 0) / 100).toFixed(2),
+        amount: centsToInput(Math.max(remaining.value, 0)),
         tendered: '',
         reference: '',
     });
@@ -1448,9 +1456,7 @@ const confirmSale = () => {
                                     variant="outline"
                                     size="sm"
                                     :aria-label="`${$t('pos.tendered')}: ${format(bill)}`"
-                                    @click="
-                                        row.tendered = (bill / 100).toFixed(2)
-                                    "
+                                    @click="row.tendered = centsToInput(bill)"
                                 >
                                     {{ format(bill) }}
                                 </Button>

@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { useDebounceFn } from '@vueuse/core';
-import { ref, watch } from 'vue';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -16,6 +14,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useSearchVisit } from '@/composables/useSearchVisit';
 import { confirmDelete } from '@/lib/confirm';
 import type { Paginated, Supplier } from '@/types';
 
@@ -35,17 +34,9 @@ const props = defineProps<{
     filters: { search: string };
 }>();
 
-const search = ref(props.filters.search);
-
-const visit = useDebounceFn(() => {
-    router.get(
-        SupplierController.index.url({ query: { search: search.value } }),
-        {},
-        { preserveState: true, replace: true },
-    );
-}, 300);
-
-watch(search, () => visit());
+const search = useSearchVisit(props.filters.search, (search) =>
+    SupplierController.index.url({ query: { search } }),
+);
 </script>
 
 <template>

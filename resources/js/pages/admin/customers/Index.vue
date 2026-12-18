@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { useDebounceFn } from '@vueuse/core';
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
@@ -27,8 +26,9 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useSearchVisit } from '@/composables/useSearchVisit';
 import { confirmDelete } from '@/lib/confirm';
-import { useFormatCents } from '@/lib/money';
+import { centsToInput, useFormatCents } from '@/lib/money';
 import type { CustomerRow, Paginated } from '@/types';
 
 defineOptions({
@@ -57,7 +57,7 @@ const processing = ref(false);
 
 const openPayment = (customer: CustomerRow) => {
     paying.value = customer;
-    amount.value = (customer.credit_balance_cents / 100).toFixed(2);
+    amount.value = centsToInput(customer.credit_balance_cents);
     errors.value = {};
 };
 
@@ -79,17 +79,9 @@ const collect = () => {
     );
 };
 
-const search = ref(props.filters.search);
-
-const visit = useDebounceFn(() => {
-    router.get(
-        CustomerController.index.url({ query: { search: search.value } }),
-        {},
-        { preserveState: true, replace: true },
-    );
-}, 300);
-
-watch(search, () => visit());
+const search = useSearchVisit(props.filters.search, (search) =>
+    CustomerController.index.url({ query: { search } }),
+);
 </script>
 
 <template>

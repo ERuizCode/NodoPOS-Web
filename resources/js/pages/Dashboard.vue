@@ -20,6 +20,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { dashboard } from '@/routes';
+import { ALL, fromSelect } from '@/lib/filters';
 import { formatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
 import type {
@@ -67,8 +68,6 @@ const links: Record<
     purchases: { title: 'purchases.title', href: PurchaseController.index() },
 };
 
-// Reka's Select does not accept empty values, so "all" stands for no filter.
-const ALL = 'all';
 const storeId = ref(props.filters?.store_id || ALL);
 
 const storeLabel = computed(() => {
@@ -89,7 +88,7 @@ const lowStockStoreId = computed(() =>
 watch(storeId, () => {
     router.get(
         dashboard.url({
-            query: { store_id: storeId.value === ALL ? '' : storeId.value },
+            query: { store_id: fromSelect(storeId.value) },
         }),
         {},
         { preserveState: true, replace: true },

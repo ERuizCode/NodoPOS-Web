@@ -1,3 +1,5 @@
+import { toCents } from '@/lib/money';
+import { toThousandths } from '@/lib/quantity';
 import type { CartItem, DiscountType } from '@/types';
 
 export type LineTotals = {
@@ -25,8 +27,8 @@ export function unitPrice(item: CartItem, quantity: number): number {
 }
 // Same formulas as App\Services\SaleService, for display only (the server recomputes).
 export function lineTotals(item: CartItem): LineTotals {
-    const quantity = Math.round(Number(item.quantity) * 1000) || 0;
-    const value = Math.round(Number(item.discountValue) * 100) || 0;
+    const quantity = toThousandths(item.quantity) || 0;
+    const value = toCents(item.discountValue);
     const gross = Math.round((unitPrice(item, quantity) * quantity) / 1000);
     const discount =
         item.discountType === 'percent'
@@ -43,7 +45,7 @@ export function spreadDiscount(
     discount: SaleDiscount | null,
 ) {
     const sum = totals.reduce((acc, total) => acc + total, 0);
-    const value = Math.round(Number(discount?.value) * 100) || 0;
+    const value = toCents(discount?.value ?? '');
     const amount =
         discount?.type === 'percent'
             ? Math.round((sum * value) / 10000)
@@ -87,6 +89,3 @@ export function saleTotals(
         { gross: 0, discount: 0, tax: 0, total: 0 },
     );
 }
-
-export const toCents = (value: string): number =>
-    Math.round(Number(value) * 100) || 0;

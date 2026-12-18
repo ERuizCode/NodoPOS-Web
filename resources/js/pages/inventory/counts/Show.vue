@@ -30,7 +30,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/date';
-import { formatQuantity, signed, stepFor } from '@/lib/quantity';
+import { formatQuantity, signed, stepFor, toThousandths } from '@/lib/quantity';
 import type {
     InventoryCountDetail,
     InventoryCountProduct,
@@ -121,7 +121,7 @@ const preview = (product: InventoryCountProduct) => {
         return null;
     }
 
-    return Math.round(Number(value) * 1000) - product.stock;
+    return toThousandths(value) - product.stock;
 };
 
 const errors = ref<Record<string, string>>({});

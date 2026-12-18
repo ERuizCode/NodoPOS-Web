@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/table';
 import { confirmDelete } from '@/lib/confirm';
 import { formatDateTime } from '@/lib/date';
+import { ALL, fromSelect } from '@/lib/filters';
 import type {
     DeviceRow,
     PairableRegister,
@@ -70,9 +71,6 @@ const formatDate = (value: string | null) =>
         ? formatDateTime(value, page.props.locale, page.props.timezone)
         : trans('devices.never');
 
-// Reka's Select does not accept empty values, so "all" stands for no filter.
-const ALL = 'all';
-
 const storeId = ref(props.filters.store_id || ALL);
 const status = ref(props.filters.status || ALL);
 
@@ -83,13 +81,11 @@ const storeLabel = computed(
 );
 
 watch([storeId, status], () => {
-    const clean = (value: string) => (value === ALL ? '' : value);
-
     router.get(
         DeviceController.index.url({
             query: {
-                store_id: clean(storeId.value),
-                status: clean(status.value),
+                store_id: fromSelect(storeId.value),
+                status: fromSelect(status.value),
             },
         }),
         {},

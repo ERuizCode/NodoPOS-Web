@@ -16,14 +16,14 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { useFormatCents } from '@/lib/money';
+import { centsToInput, toCents, useFormatCents } from '@/lib/money';
 import type {
     PurchaseLine,
     PurchaseOption,
     PurchaseProduct,
     PurchaseSupplier,
 } from '@/types';
-import { stepFor } from '@/lib/quantity';
+import { stepFor, toThousandths } from '@/lib/quantity';
 
 defineOptions({
     layout: {
@@ -85,7 +85,7 @@ const addProduct = (product: PurchaseProduct) => {
             unitCost:
                 product.last_cost_cents === null
                     ? ''
-                    : (product.last_cost_cents / 100).toFixed(2),
+                    : centsToInput(product.last_cost_cents),
         });
     }
 
@@ -102,9 +102,7 @@ const quantityStep = (line: PurchaseLine) => stepFor(line.product.unit);
 // Same formula as App\Services\PurchaseService, for display only (the server recomputes).
 const lineTotal = (line: PurchaseLine) =>
     Math.round(
-        (Math.round(Number(line.quantity) * 1000) *
-            Math.round(Number(line.unitCost) * 100)) /
-            1000,
+        (toThousandths(line.quantity) * toCents(line.unitCost)) / 1000,
     ) || 0;
 
 const total = computed(() =>

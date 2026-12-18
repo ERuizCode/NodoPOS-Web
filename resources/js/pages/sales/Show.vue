@@ -22,7 +22,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDateTime } from '@/lib/date';
 import { useFormatCents } from '@/lib/money';
-import { formatQuantity } from '@/lib/quantity';
+import { formatQuantity, toThousandths } from '@/lib/quantity';
 import type { SaleDetail, SaleReturn } from '@/types';
 
 const props = defineProps<{
@@ -76,7 +76,7 @@ const returnProcessing = ref(false);
 const submittedItems = ref<string[]>([]);
 
 const requestedQuantity = (itemId: string) =>
-    Math.round(Number(returnQuantities.value[itemId] ?? '') * 1000) || 0;
+    toThousandths(returnQuantities.value[itemId] ?? '') || 0;
 
 const refundCents = computed(() =>
     props.sale.items.reduce((sum, item) => {

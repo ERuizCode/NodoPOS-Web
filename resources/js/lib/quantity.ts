@@ -9,5 +9,9 @@ export const isWholeUnit = (unit: string): boolean =>
 export const stepFor = (unit: string): string =>
     isWholeUnit(unit) ? '1' : '0.001';
 
+// Typed quantities (decimal strings) to the thousandths they travel in.
+export const toThousandths = (value: string | number): number =>
+    Math.round(Number(value) * 1000);
+
 export const signed = (thousandths: number): string =>
     `${thousandths > 0 ? '+' : ''}${formatQuantity(thousandths)}`;

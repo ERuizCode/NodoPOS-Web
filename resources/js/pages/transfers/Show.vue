@@ -25,7 +25,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/date';
-import { formatQuantity, isWholeUnit } from '@/lib/quantity';
+import { formatQuantity, isWholeUnit, toThousandths } from '@/lib/quantity';
 import type { TransferDetail, TransferItem } from '@/types';
 
 defineOptions({
@@ -70,7 +70,7 @@ const difference = (item: TransferItem) => {
 
     const typed = received.value[item.id] ?? '';
 
-    return typed === '' ? null : Math.round(Number(typed) * 1000) - item.sent;
+    return typed === '' ? null : toThousandths(typed) - item.sent;
 };
 
 const errors = ref<Record<string, string>>({});

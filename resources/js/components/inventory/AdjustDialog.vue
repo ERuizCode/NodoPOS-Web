@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatQuantity, isWholeUnit } from '@/lib/quantity';
+import { formatQuantity, isWholeUnit, toThousandths } from '@/lib/quantity';
 import type { AdjustTarget } from '@/types';
 
 const props = defineProps<{
@@ -36,7 +36,7 @@ const unitStep = computed(() =>
 );
 
 const resulting = computed(() => {
-    const delta = Math.round(Number(quantity.value) * 1000);
+    const delta = toThousandths(quantity.value);
 
     return props.product && Number.isFinite(delta)
         ? props.product.stock + delta

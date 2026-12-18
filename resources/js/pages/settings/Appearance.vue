@@ -8,22 +8,20 @@ import {
     PanelLeft,
     PanelLeftClose,
     RotateCcw,
+    Save,
     Rows2,
     Rows3,
     Rows4,
     Square,
     SquareRoundCorner,
     Type,
-    Users,
 } from '@lucide/vue';
-import { trans } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import AppearanceController from '@/actions/App/Http/Controllers/Settings/AppearanceController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { contrastRatio } from '@/lib/appearance';
-import { confirmDelete } from '@/lib/confirm';
 import { edit } from '@/routes/appearance';
 import type { AppearancePrefs } from '@/types';
 
@@ -110,20 +108,12 @@ function reset() {
     router.delete(AppearanceController.destroy(), { preserveScroll: true });
 }
 
-async function useAsDefault() {
-    if (
-        await confirmDelete(
-            trans('appearance.set_default_title'),
-            trans('appearance.set_default_text'),
-            trans('appearance.set_default_confirm'),
-        )
-    ) {
-        router.put(
-            AppearanceController.storeDefault(),
-            {},
-            { preserveScroll: true },
-        );
-    }
+function useAsDefault() {
+    router.put(
+        AppearanceController.storeDefault(),
+        {},
+        { preserveScroll: true },
+    );
 }
 </script>
 
@@ -214,15 +204,20 @@ async function useAsDefault() {
             </div>
         </div>
 
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap items-center gap-3">
             <Button variant="outline" @click="reset">
                 <RotateCcw class="size-4" />
                 {{ $t('appearance.reset') }}
             </Button>
-            <Button v-if="canSetDefault" @click="useAsDefault">
-                <Users class="size-4" />
-                {{ $t('appearance.set_default') }}
-            </Button>
+            <template v-if="canSetDefault">
+                <Button @click="useAsDefault">
+                    <Save class="size-4" />
+                    {{ $t('common.save_changes') }}
+                </Button>
+                <p class="max-w-xs text-sm text-muted-foreground">
+                    {{ $t('appearance.set_default_note') }}
+                </p>
+            </template>
         </div>
     </div>
 </template>

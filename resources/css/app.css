@@ -395,26 +395,82 @@ html[data-targets='large']
     }
 }
 
-/* Thin, rounded, always-visible scrollbars without arrow buttons (sidebar and .scrollbar-thin). */
-[data-sidebar='content'],
-.scrollbar-thin,
-.scroll-top {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(
+/* One scrollbar everywhere: rounded thumb, clear track, no arrow buttons. Chromium and Safari use the ::-webkit rules (they ignore them once scrollbar-width is set), Firefox the standard properties. */
+@supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-button {
+        display: none;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 9999px;
+        background-clip: padding-box;
+        background-color: color-mix(
             in oklab,
             var(--muted-foreground) 40%,
             transparent
-        )
-        transparent;
+        );
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(
+            in oklab,
+            var(--muted-foreground) 70%,
+            transparent
+        );
+    }
+
+    /* The sidebar keeps a slimmer one; table scrolls a thicker one, easier to grab. */
+    [data-sidebar='content']::-webkit-scrollbar,
+    .scrollbar-thin::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .scroll-top::-webkit-scrollbar {
+        height: 12px;
+    }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(
+                in oklab,
+                var(--muted-foreground) 40%,
+                transparent
+            )
+            transparent;
+    }
+
+    .scroll-top {
+        scrollbar-width: auto;
+    }
+}
+
+/* Native number arrows are tiny and ignore the theme: quantities use QuantityInput's − / + buttons. */
+input[type='number'] {
+    appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
 }
 
 /* Horizontal scrollbar on top: flip the scroller and flip its content back, so wide tables scroll without going to the bottom. */
 .scroll-top,
 .scroll-top > * {
     transform: rotateX(180deg);
-}
-
-/* Table scrollbars a step larger than the thin sidebar one, easier to grab. */
-.scroll-top {
-    scrollbar-width: auto;
 }

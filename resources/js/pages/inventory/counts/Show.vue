@@ -20,6 +20,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import QuantityInput from '@/components/QuantityInput.vue';
 import {
     Table,
     TableBody,
@@ -300,13 +301,12 @@ const step = (unit: string) => stepFor(unit);
                             </template>
                         </TableCell>
                         <TableCell>
-                            <Input
+                            <QuantityInput
                                 v-if="canEdit"
                                 v-model="typed[product.id]"
-                                type="number"
-                                inputmode="decimal"
-                                min="0"
+                                class="w-40"
                                 :step="step(product.unit)"
+                                :label="product.name"
                                 :aria-label="`${$t('inventory_counts.counted')}: ${product.name}`"
                             />
                             <template v-else-if="product.counted !== null">

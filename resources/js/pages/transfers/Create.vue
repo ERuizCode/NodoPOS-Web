@@ -18,6 +18,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import QuantityInput from '@/components/QuantityInput.vue';
 import { formatQuantity, isWholeUnit, toThousandths } from '@/lib/quantity';
 import type { InventoryOption, TransferLine, TransferProduct } from '@/types';
 
@@ -313,19 +314,17 @@ const submit = () =>
                                 {{ $t('purchases.quantity') }}
                                 ({{ $t(`units.${line.product.unit}`) }})
                             </Label>
-                            <Input
+                            <QuantityInput
                                 :id="`transfer-quantity-${index}`"
                                 v-model="line.quantity"
-                                type="number"
-                                inputmode="decimal"
-                                min="0"
-                                max="999999"
-                                class="w-32"
+                                class="w-40"
+                                :max="999999"
                                 :step="
                                     isWholeUnit(line.product.unit)
                                         ? '1'
                                         : '0.001'
                                 "
+                                :label="line.product.name"
                                 required
                             />
                         </div>

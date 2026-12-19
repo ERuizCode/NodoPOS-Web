@@ -20,6 +20,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import QuantityInput from '@/components/QuantityInput.vue';
 import { centsToInput, toCents, useFormatCents } from '@/lib/money';
 import type {
     PurchaseLine,
@@ -389,14 +390,12 @@ const submit = () => {
                                     {{ $t('purchases.quantity') }}
                                     ({{ $t(`units.${line.product.unit}`) }})
                                 </Label>
-                                <Input
+                                <QuantityInput
                                     :id="`quantity-${index}`"
                                     v-model="line.quantity"
-                                    type="number"
-                                    inputmode="decimal"
-                                    min="0"
-                                    max="999999"
+                                    :max="999999"
                                     :step="quantityStep(line)"
+                                    :label="line.product.name"
                                     required
                                 />
                                 <InputError

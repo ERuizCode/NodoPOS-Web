@@ -17,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import QuantityInput from '@/components/QuantityInput.vue';
 import { formatQuantity, isWholeUnit, toThousandths } from '@/lib/quantity';
 import type { AdjustTarget } from '@/types';
 
@@ -99,14 +100,12 @@ const submit = () => {
                     <Label for="adjust-quantity" required>{{
                         $t('inventory.quantity')
                     }}</Label>
-                    <Input
+                    <QuantityInput
                         id="adjust-quantity"
                         v-model="quantity"
-                        type="number"
-                        inputmode="decimal"
                         :step="unitStep"
-                        min="-999999"
-                        max="999999"
+                        :min="-999999"
+                        :max="999999"
                         required
                     />
                     <p class="text-xs text-muted-foreground">

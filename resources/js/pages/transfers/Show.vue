@@ -16,6 +16,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import QuantityInput from '@/components/QuantityInput.vue';
 import {
     Table,
     TableBody,
@@ -171,13 +172,13 @@ const cancel = () =>
                             {{ $t(`units.${item.unit}`) }}
                         </TableCell>
                         <TableCell>
-                            <Input
+                            <QuantityInput
                                 v-if="canReceive"
                                 v-model="received[item.id]"
-                                type="number"
-                                inputmode="decimal"
-                                min="0"
+                                class="w-40"
+                                :max="item.sent / 1000"
                                 :step="isWholeUnit(item.unit) ? '1' : '0.001'"
+                                :label="item.name"
                                 :aria-label="`${$t('transfers.received')}: ${item.name}`"
                             />
                             <template v-else-if="item.received !== null">

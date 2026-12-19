@@ -21,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import QuantityInput from '@/components/QuantityInput.vue';
 import { formatDateTime } from '@/lib/date';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity, toThousandths } from '@/lib/quantity';
@@ -253,14 +254,12 @@ const returnSale = () => {
                                         })
                                     }}
                                 </p>
-                                <Input
+                                <QuantityInput
                                     :id="`return-${item.id}`"
                                     v-model="returnQuantities[item.id]"
-                                    type="number"
-                                    min="0"
                                     :max="item.returnable_quantity / 1000"
                                     :step="stepFor(item.unit)"
-                                    inputmode="decimal"
+                                    :label="item.name"
                                 />
                                 <InputError
                                     :message="

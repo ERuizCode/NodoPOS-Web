@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import QuantityInput from '@/components/QuantityInput.vue';
 import {
     Select,
     SelectContent,
@@ -1323,37 +1324,14 @@ const confirmSale = () => {
                             </Button>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <div class="flex items-center">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon"
-                                    class="rounded-r-none"
-                                    :aria-label="`${$t('pos.decrease')}: ${item.product.name}`"
-                                    @click="stepQuantity(item, -1)"
-                                >
-                                    <Minus class="size-4" />
-                                </Button>
-                                <Input
-                                    v-model="item.quantity"
-                                    type="number"
-                                    inputmode="decimal"
-                                    min="0"
-                                    :step="quantityStep(item)"
-                                    :aria-label="`${$t('pos.quantity')}: ${item.product.name}`"
-                                    class="w-16 rounded-none border-x-0 text-center"
-                                />
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon"
-                                    class="rounded-l-none"
-                                    :aria-label="`${$t('pos.increase')}: ${item.product.name}`"
-                                    @click="stepQuantity(item, 1)"
-                                >
-                                    <Plus class="size-4" />
-                                </Button>
-                            </div>
+                            <QuantityInput
+                                v-model="item.quantity"
+                                class="w-36"
+                                :min="1"
+                                :step="quantityStep(item)"
+                                :label="item.product.name"
+                                :aria-label="`${$t('pos.quantity')}: ${item.product.name}`"
+                            />
                             <span class="text-sm text-muted-foreground">
                                 ×
                                 {{

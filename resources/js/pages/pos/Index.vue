@@ -15,6 +15,7 @@ import { toast } from 'vue-sonner';
 import PosController from '@/actions/App/Http/Controllers/PosController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
+import ProductImage from '@/components/ProductImage.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
 import RequiredNote from '@/components/RequiredNote.vue';
 import { Badge } from '@/components/ui/badge';
@@ -1298,6 +1299,14 @@ const confirmSale = () => {
                             <div
                                 class="flex min-w-0 flex-wrap items-center gap-2"
                             >
+                                <div
+                                    class="size-10 shrink-0 overflow-hidden rounded-md border"
+                                >
+                                    <ProductImage
+                                        :src="item.product.image_url"
+                                        alt=""
+                                    />
+                                </div>
                                 <span class="font-medium break-words">{{
                                     item.product.name
                                 }}</span>

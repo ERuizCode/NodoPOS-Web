@@ -680,6 +680,14 @@ watch(
     { immediate: true },
 );
 
+// The dialog focuses its first button (Print); Enter must start the next sale instead.
+const newSaleButton = ref<InstanceType<typeof Button> | null>(null);
+
+const focusNewSale = (event: Event) => {
+    event.preventDefault();
+    (newSaleButton.value?.$el as HTMLElement | undefined)?.focus();
+};
+
 const newSale = () => {
     doneOpen.value = false;
     focusSearch();
@@ -1826,6 +1834,7 @@ const confirmSale = () => {
                 v-if="lastSale"
                 class="text-center sm:max-w-sm"
                 @keydown="onDoneKey"
+                @open-auto-focus="focusNewSale"
             >
                 <DialogHeader class="items-center sm:text-center">
                     <CircleCheck
@@ -1867,9 +1876,9 @@ const confirmSale = () => {
                         <kbd class="ml-1 text-xs text-muted-foreground">P</kbd>
                     </Button>
                     <Button
+                        ref="newSaleButton"
                         type="button"
                         size="lg"
-                        autofocus
                         aria-keyshortcuts="Enter"
                         @click="newSale"
                     >

@@ -1135,7 +1135,7 @@ const confirmSale = () => {
 
                 <div
                     v-if="results.length > 0"
-                    class="grid scrollbar-thin grid-cols-3 gap-2 sm:grid-cols-4 lg:max-h-[30rem] lg:overflow-y-auto xl:grid-cols-5"
+                    class="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:max-h-[30rem] lg:overflow-y-auto lg:pr-2 xl:grid-cols-5"
                 >
                     <ProductPickCard
                         v-for="product in results"

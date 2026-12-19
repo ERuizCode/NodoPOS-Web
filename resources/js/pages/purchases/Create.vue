@@ -7,6 +7,7 @@ import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
 import QuickProductDialog from '@/components/purchases/QuickProductDialog.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { useTwoRowLimit } from '@/composables/useTwoRowLimit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -205,6 +206,7 @@ const submit = () => {
         </p>
 
         <form v-else class="grid min-w-0 gap-4" @submit.prevent="submit">
+            <RequiredNote />
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="grid gap-2">
                     <Label for="purchase-store">{{
@@ -266,7 +268,7 @@ const submit = () => {
                     <InputError :message="errors.supplier_invoice" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="purchase-date">{{
+                    <Label for="purchase-date" required>{{
                         $t('purchases.date')
                     }}</Label>
                     <Input
@@ -383,7 +385,7 @@ const submit = () => {
                         </div>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div class="grid gap-1">
-                                <Label :for="`quantity-${index}`">
+                                <Label :for="`quantity-${index}`" required>
                                     {{ $t('purchases.quantity') }}
                                     ({{ $t(`units.${line.product.unit}`) }})
                                 </Label>
@@ -402,7 +404,7 @@ const submit = () => {
                                 />
                             </div>
                             <div class="grid gap-1">
-                                <Label :for="`cost-${index}`">{{
+                                <Label :for="`cost-${index}`" required>{{
                                     $t('purchases.unit_cost')
                                 }}</Label>
                                 <Input

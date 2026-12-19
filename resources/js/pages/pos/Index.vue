@@ -16,6 +16,7 @@ import PosController from '@/actions/App/Http/Controllers/PosController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Badge } from '@/components/ui/badge';
 import { useTabAccent } from '@/composables/useTabAccent';
 import { Button } from '@/components/ui/button';
@@ -1900,6 +1901,7 @@ const confirmSale = () => {
                     </DialogDescription>
                 </DialogHeader>
                 <form class="grid gap-4" @submit.prevent="submitAuthorization">
+                    <RequiredNote />
                     <p
                         v-if="supervisors && supervisors.length === 0"
                         class="text-sm text-muted-foreground"
@@ -1907,7 +1909,7 @@ const confirmSale = () => {
                         {{ $t('pos.no_supervisors') }}
                     </p>
                     <div class="grid gap-2">
-                        <Label for="auth-supervisor">{{
+                        <Label for="auth-supervisor" required>{{
                             $t('pos.supervisor')
                         }}</Label>
                         <Select v-model="authSupervisor">
@@ -1935,7 +1937,9 @@ const confirmSale = () => {
                         </p>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="auth-pin">{{ $t('pin.pin') }}</Label>
+                        <Label for="auth-pin" required>{{
+                            $t('pin.pin')
+                        }}</Label>
                         <Input
                             id="auth-pin"
                             v-model="authPin"

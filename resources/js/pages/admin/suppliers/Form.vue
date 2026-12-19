@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -53,8 +54,9 @@ defineOptions({
             class="max-w-xl space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="name">{{ $t('suppliers.name') }}</Label>
+                <Label for="name" required>{{ $t('suppliers.name') }}</Label>
                 <Input
                     id="name"
                     name="name"

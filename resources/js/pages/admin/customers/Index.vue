@@ -5,6 +5,7 @@ import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerCon
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import Pagination from '@/components/Pagination.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -229,8 +230,9 @@ const search = useSearchVisit(props.filters.search, (search) =>
                     </DialogDescription>
                 </DialogHeader>
                 <form class="grid gap-4" @submit.prevent="collect">
+                    <RequiredNote />
                     <div class="grid gap-2">
-                        <Label for="payment-amount">{{
+                        <Label for="payment-amount" required>{{
                             $t('credit.amount')
                         }}</Label>
                         <Input

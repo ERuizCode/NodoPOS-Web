@@ -6,6 +6,7 @@ import UserController from '@/actions/App/Http/Controllers/Admin/UserController'
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -96,8 +97,9 @@ defineOptions({
             class="max-w-xl space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="name">{{ $t('users.name') }}</Label>
+                <Label for="name" required>{{ $t('users.name') }}</Label>
                 <Input
                     id="name"
                     name="name"
@@ -110,7 +112,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">{{ $t('users.email') }}</Label>
+                <Label for="email" required>{{ $t('users.email') }}</Label>
                 <Input
                     id="email"
                     name="email"
@@ -124,7 +126,9 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">{{ $t('users.password') }}</Label>
+                <Label for="password" :required="!user">{{
+                    $t('users.password')
+                }}</Label>
                 <Input
                     id="password"
                     name="password"
@@ -140,7 +144,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation">{{
+                <Label for="password_confirmation" :required="!user">{{
                     $t('users.password_confirmation')
                 }}</Label>
                 <Input

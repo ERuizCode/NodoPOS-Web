@@ -4,6 +4,7 @@ import SecurityController from '@/actions/App/Http/Controllers/Settings/Security
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -53,8 +54,9 @@ defineOptions({
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="current_password">{{
+                <Label for="current_password" required>{{
                     $t('settings.security.current_password')
                 }}</Label>
                 <PasswordInput
@@ -68,7 +70,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">{{
+                <Label for="password" required>{{
                     $t('settings.security.new_password')
                 }}</Label>
                 <PasswordInput
@@ -83,7 +85,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation">{{
+                <Label for="password_confirmation" required>{{
                     $t('common.confirm_password')
                 }}</Label>
                 <PasswordInput
@@ -127,8 +129,9 @@ defineOptions({
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="pin_current_password">{{
+                <Label for="pin_current_password" required>{{
                     $t('pin.current_password')
                 }}</Label>
                 <PasswordInput
@@ -142,7 +145,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="pin">{{ $t('pin.pin') }}</Label>
+                <Label for="pin" required>{{ $t('pin.pin') }}</Label>
                 <Input
                     id="pin"
                     name="pin"
@@ -158,7 +161,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="pin_confirmation">{{
+                <Label for="pin_confirmation" required>{{
                     $t('pin.pin_confirmation')
                 }}</Label>
                 <Input

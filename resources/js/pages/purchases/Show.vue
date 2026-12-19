@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -107,8 +108,9 @@ const cancelPurchase = () => {
                                 {{ $t('purchases.confirm_cancel') }}
                             </DialogDescription>
                         </DialogHeader>
+                        <RequiredNote />
                         <div class="grid gap-2">
-                            <Label for="reason">{{
+                            <Label for="reason" required>{{
                                 $t('purchases.cancel_reason')
                             }}</Label>
                             <Textarea

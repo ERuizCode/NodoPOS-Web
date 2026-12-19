@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -61,8 +62,9 @@ defineOptions({
             class="max-w-3xl space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="name">{{ $t('roles.name') }}</Label>
+                <Label for="name" required>{{ $t('roles.name') }}</Label>
                 <Input
                     id="name"
                     name="name"

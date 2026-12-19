@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -39,8 +40,9 @@ const user = computed(() => page.props.auth.user);
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="name">{{ $t('common.name') }}</Label>
+                <Label for="name" required>{{ $t('common.name') }}</Label>
                 <Input
                     id="name"
                     class="mt-1 block w-full"
@@ -54,7 +56,9 @@ const user = computed(() => page.props.auth.user);
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">{{ $t('common.email_address') }}</Label>
+                <Label for="email" required>{{
+                    $t('common.email_address')
+                }}</Label>
                 <Input
                     id="email"
                     type="email"

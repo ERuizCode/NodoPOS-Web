@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -71,8 +72,11 @@ defineOptions({
             class="max-w-xl space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="store_id">{{ $t('registers.store') }}</Label>
+                <Label for="store_id" required>{{
+                    $t('registers.store')
+                }}</Label>
                 <Select v-model="storeId">
                     <SelectTrigger id="store_id" class="w-full">
                         <SelectValue>{{ storeLabel }}</SelectValue>
@@ -92,7 +96,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="code">{{ $t('registers.code') }}</Label>
+                <Label for="code" required>{{ $t('registers.code') }}</Label>
                 <Input
                     id="code"
                     name="code"
@@ -105,7 +109,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="name">{{ $t('registers.name') }}</Label>
+                <Label for="name" required>{{ $t('registers.name') }}</Label>
                 <Input
                     id="name"
                     name="name"

@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -186,8 +187,9 @@ const returnSale = () => {
                                 {{ $t('sales.confirm_cancel') }}
                             </DialogDescription>
                         </DialogHeader>
+                        <RequiredNote />
                         <div class="grid gap-2">
-                            <Label for="reason">{{
+                            <Label for="reason" required>{{
                                 $t('sales.cancel_reason')
                             }}</Label>
                             <Textarea
@@ -230,6 +232,7 @@ const returnSale = () => {
                                 {{ $t('sales.confirm_return') }}
                             </DialogDescription>
                         </DialogHeader>
+                        <RequiredNote />
                         <div class="grid gap-4">
                             <div
                                 v-for="item in sale.items.filter(
@@ -270,7 +273,7 @@ const returnSale = () => {
                             </div>
                             <InputError :message="returnErrors.items" />
                             <div class="grid gap-2">
-                                <Label for="return-reason">{{
+                                <Label for="return-reason" required>{{
                                     $t('sale_returns.reason')
                                 }}</Label>
                                 <Textarea

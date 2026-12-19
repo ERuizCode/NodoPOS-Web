@@ -5,6 +5,7 @@ import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSe
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import OpenSessionsTable from '@/components/OpenSessionsTable.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -275,8 +276,9 @@ const cards = computed(() => [
             class="max-w-xl space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="counted_cash">{{
+                <Label for="counted_cash" required>{{
                     $t('register_sessions.counted_cash')
                 }}</Label>
                 <Input
@@ -374,8 +376,9 @@ const cards = computed(() => [
                         )
                     }}</DialogTitle>
                 </DialogHeader>
+                <RequiredNote />
                 <div class="grid gap-2">
-                    <Label for="movement_amount">{{
+                    <Label for="movement_amount" required>{{
                         $t('cash_movements.amount')
                     }}</Label>
                     <Input
@@ -391,7 +394,7 @@ const cards = computed(() => [
                     <InputError :message="movementErrors.amount" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="movement_reason">{{
+                    <Label for="movement_reason" required>{{
                         $t('cash_movements.reason')
                     }}</Label>
                     <Textarea

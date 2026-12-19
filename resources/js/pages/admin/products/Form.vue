@@ -7,6 +7,7 @@ import ProductController from '@/actions/App/Http/Controllers/Admin/ProductContr
 import CategoryPicker from '@/components/CategoryPicker.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -149,13 +150,9 @@ defineOptions({
             class="max-w-2xl space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="image"
-                    >{{ $t('products.image') }}
-                    <span class="font-normal text-muted-foreground"
-                        >({{ $t('common.optional') }})</span
-                    ></Label
-                >
+                <Label for="image">{{ $t('products.image') }}</Label>
                 <div class="flex items-center gap-4">
                     <img
                         v-if="imagePreviewUrl"
@@ -213,7 +210,7 @@ defineOptions({
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="name">{{ $t('products.name') }}</Label>
+                    <Label for="name" required>{{ $t('products.name') }}</Label>
                     <Input
                         id="name"
                         name="name"
@@ -296,7 +293,9 @@ defineOptions({
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="grid gap-2">
-                        <Label for="price">{{ $t('products.price') }}</Label>
+                        <Label for="price" required>{{
+                            $t('products.price')
+                        }}</Label>
                         <div class="relative">
                             <span
                                 class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-muted-foreground"
@@ -318,7 +317,7 @@ defineOptions({
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="tax_rate">{{
+                        <Label for="tax_rate" required>{{
                             $t('products.tax_rate')
                         }}</Label>
                         <div class="relative">
@@ -447,7 +446,7 @@ defineOptions({
                         class="grid grid-cols-[2fr_1fr_auto] items-start gap-2"
                     >
                         <div class="grid gap-1">
-                            <Label :for="`kit-component-${index}`">{{
+                            <Label :for="`kit-component-${index}`" required>{{
                                 $t('products.component')
                             }}</Label>
                             <Select v-model="item.component_id">
@@ -481,7 +480,7 @@ defineOptions({
                             />
                         </div>
                         <div class="grid gap-1">
-                            <Label :for="`kit-quantity-${index}`">{{
+                            <Label :for="`kit-quantity-${index}`" required>{{
                                 $t('products.component_quantity')
                             }}</Label>
                             <Input
@@ -539,7 +538,7 @@ defineOptions({
                         class="grid grid-cols-[1fr_1fr_auto] items-start gap-2"
                     >
                         <div class="grid gap-1">
-                            <Label :for="`tier-quantity-${index}`">{{
+                            <Label :for="`tier-quantity-${index}`" required>{{
                                 $t('products.wholesale_min_quantity')
                             }}</Label>
                             <Input
@@ -558,7 +557,7 @@ defineOptions({
                             />
                         </div>
                         <div class="grid gap-1">
-                            <Label :for="`tier-price-${index}`">{{
+                            <Label :for="`tier-price-${index}`" required>{{
                                 $t('products.wholesale_price')
                             }}</Label>
                             <Input
@@ -737,7 +736,7 @@ defineOptions({
                         />
                     </div>
                     <div class="grid gap-2">
-                        <Label :for="`store-min-stock-${store.id}`">
+                        <Label :for="`store-min-stock-${store.id}`" required>
                             {{ $t('products.min_stock') }}
                         </Label>
                         <Input

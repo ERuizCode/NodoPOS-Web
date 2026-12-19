@@ -5,6 +5,7 @@ import StockTransferController from '@/actions/App/Http/Controllers/StockTransfe
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { useTwoRowLimit } from '@/composables/useTwoRowLimit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -174,6 +175,7 @@ const submit = () =>
         </p>
 
         <form v-else class="grid min-w-0 gap-4" @submit.prevent="submit">
+            <RequiredNote />
             <div class="grid gap-3 sm:grid-cols-2">
                 <div class="grid gap-2">
                     <Label for="transfer-from">{{
@@ -307,7 +309,7 @@ const submit = () =>
                             </span>
                         </div>
                         <div class="grid gap-1">
-                            <Label :for="`transfer-quantity-${index}`">
+                            <Label :for="`transfer-quantity-${index}`" required>
                                 {{ $t('purchases.quantity') }}
                                 ({{ $t(`units.${line.product.unit}`) }})
                             </Label>

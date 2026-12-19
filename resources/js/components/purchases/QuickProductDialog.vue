@@ -4,6 +4,7 @@ import { ref, watch } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import CategoryPicker from '@/components/CategoryPicker.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -114,8 +115,11 @@ const submit = () => {
                 </DialogDescription>
             </DialogHeader>
             <form class="grid gap-4" @submit.prevent="submit">
+                <RequiredNote />
                 <div class="grid gap-2">
-                    <Label for="quick-name">{{ $t('products.name') }}</Label>
+                    <Label for="quick-name" required>{{
+                        $t('products.name')
+                    }}</Label>
                     <Input
                         id="quick-name"
                         v-model="name"
@@ -174,7 +178,7 @@ const submit = () => {
                         <InputError :message="errors.unit" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="quick-price">{{
+                        <Label for="quick-price" required>{{
                             $t('purchases.sale_price')
                         }}</Label>
                         <Input
@@ -190,7 +194,7 @@ const submit = () => {
                         <InputError :message="errors.price" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="quick-tax">{{
+                        <Label for="quick-tax" required>{{
                             $t('products.tax_rate')
                         }}</Label>
                         <Input

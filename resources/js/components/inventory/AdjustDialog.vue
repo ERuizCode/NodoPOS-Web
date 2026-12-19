@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -86,6 +87,7 @@ const submit = () => {
                 </DialogDescription>
             </DialogHeader>
             <form class="grid gap-4" @submit.prevent="submit">
+                <RequiredNote />
                 <p v-if="product" class="text-sm">
                     {{ $t('inventory.current_stock') }}:
                     <span class="font-medium">
@@ -94,7 +96,7 @@ const submit = () => {
                     </span>
                 </p>
                 <div class="grid gap-2">
-                    <Label for="adjust-quantity">{{
+                    <Label for="adjust-quantity" required>{{
                         $t('inventory.quantity')
                     }}</Label>
                     <Input
@@ -120,7 +122,7 @@ const submit = () => {
                     </span>
                 </p>
                 <div class="grid gap-2">
-                    <Label for="adjust-notes">{{
+                    <Label for="adjust-notes" required>{{
                         $t('inventory.notes')
                     }}</Label>
                     <Textarea

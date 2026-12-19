@@ -6,6 +6,7 @@ import { computed, ref } from 'vue';
 import SettingsController from '@/actions/App/Http/Controllers/Admin/SettingsController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -64,6 +65,7 @@ defineOptions({
             v-slot="{ errors, processing }"
             :options="{ preserveScroll: true }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
                 <Label for="business_name">{{
                     $t('business.business_name')
@@ -155,7 +157,7 @@ defineOptions({
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="grid content-start gap-2">
-                    <Label for="default_tax_rate">{{
+                    <Label for="default_tax_rate" required>{{
                         $t('business.default_tax_rate')
                     }}</Label>
                     <Input

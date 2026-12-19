@@ -6,6 +6,7 @@ import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSe
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import OpenSessionsTable from '@/components/OpenSessionsTable.vue';
+import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -59,8 +60,9 @@ const registerLabel = computed(
             class="max-w-xl space-y-6"
             v-slot="{ errors, processing }"
         >
+            <RequiredNote />
             <div class="grid gap-2">
-                <Label for="register_id">{{
+                <Label for="register_id" required>{{
                     $t('register_sessions.register')
                 }}</Label>
                 <Select v-model="registerId">
@@ -82,7 +84,7 @@ const registerLabel = computed(
             </div>
 
             <div class="grid gap-2">
-                <Label for="opening_float">{{
+                <Label for="opening_float" required>{{
                     $t('register_sessions.opening_float')
                 }}</Label>
                 <Input

@@ -27,6 +27,7 @@ const props = defineProps<{
         default_locale: string;
         logo_type: string;
         out_of_stock: string;
+        receipt_print: string;
     };
     locales: string[];
 }>();
@@ -241,6 +242,34 @@ defineOptions({
                     {{ $t('business.out_of_stock_help') }}
                 </p>
                 <InputError :message="errors.out_of_stock" />
+            </fieldset>
+
+            <fieldset class="grid gap-2" aria-describedby="receipt_print-help">
+                <legend class="mb-2 text-sm font-medium">
+                    {{ $t('business.receipt_print') }}
+                </legend>
+                <div class="flex flex-wrap gap-4">
+                    <label
+                        v-for="mode in ['ask', 'always', 'never']"
+                        :key="mode"
+                        class="flex items-center gap-2 text-sm"
+                    >
+                        <input
+                            type="radio"
+                            name="receipt_print"
+                            :value="mode"
+                            :checked="settings.receipt_print === mode"
+                        />
+                        {{ $t(`business.receipt_print_${mode}`) }}
+                    </label>
+                </div>
+                <p
+                    id="receipt_print-help"
+                    class="text-sm text-muted-foreground"
+                >
+                    {{ $t('business.receipt_print_help') }}
+                </p>
+                <InputError :message="errors.receipt_print" />
             </fieldset>
 
             <Button :disabled="processing">{{ $t('common.save') }}</Button>

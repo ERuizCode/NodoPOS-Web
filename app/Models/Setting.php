@@ -17,7 +17,7 @@ class Setting extends Model
 {
     use HasUuids;
 
-    /** Known keys and their value when never saved; default_tax_rate is in basis points (1600 = 16 %); appearance is the business default look as JSON; logo_type is nodopos|initials|icon|image; out_of_stock is warn|block (what the POS does with a product short of stock). */
+    /** Known keys and their value when never saved; default_tax_rate is in basis points (1600 = 16 %); appearance is the business default look as JSON; logo_type is nodopos|initials|icon|image; out_of_stock is warn|block (what the POS does with a product short of stock); receipt_print is ask|always|never (printing after a sale). */
     public const DEFAULTS = [
         'business_name' => null,
         'receipt_header' => null,
@@ -28,6 +28,7 @@ class Setting extends Model
         'logo_type' => 'nodopos',
         'logo_path' => null,
         'out_of_stock' => 'warn',
+        'receipt_print' => 'ask',
     ];
 
     /**

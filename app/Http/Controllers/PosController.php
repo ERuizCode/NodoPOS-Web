@@ -48,6 +48,7 @@ class PosController extends Controller
         /** @var User $user */
         $user = $request->user();
         $authorizer = $user->can('apply discounts') ? null : $this->authorizations->current($request->session(), $user, $storeId);
+        $settings = Setting::values();
         $search = $this->queryString($request, 'search');
         $customerSearch = $this->queryString($request, 'customer_search');
 
@@ -82,7 +83,8 @@ class PosController extends Controller
                 ])),
             // Price check (F6): what a code or name costs and how much is left, without touching the cart.
             'priceCheck' => Inertia::optional(fn () => $this->priceCheck($this->queryString($request, 'price_check'), $storeId)),
-            'outOfStock' => Setting::values()['out_of_stock'],
+            'outOfStock' => $settings['out_of_stock'],
+            'receiptPrint' => $settings['receipt_print'],
             'canDiscount' => $request->user()->can('apply discounts') || $authorizer !== null,
             'discountAuthorizedBy' => $authorizer?->name,
             // People who can authorize a discount with their PIN, loaded when the cashier asks.
@@ -120,11 +122,6 @@ class PosController extends Controller
         $this->authorizations->forget($request->session());
 
         $change = (int) $sale->payments->sum('change_cents');
-
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => __('pos.sale_completed', ['receipt' => $sale->receipt_number]),
-        ]);
 
         $request->session()->flash('lastSale', [
             'id' => $sale->id,

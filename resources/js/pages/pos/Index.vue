@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { Minus, Plus, X } from '@lucide/vue';
+import { CircleCheck, Minus, Plus, Printer, X } from '@lucide/vue';
 import {
     HoverCardContent,
     HoverCardPortal,
@@ -79,6 +79,7 @@ const props = defineProps<{
     outOfStock: 'warn' | 'block';
     discountAuthorizedBy: string | null;
     supervisors?: { id: string; name: string }[];
+    receiptPrint: 'ask' | 'always' | 'never';
 }>();
 
 const page = usePage();
@@ -632,6 +633,69 @@ const runPriceCheck = (event: KeyboardEvent) => {
 };
 
 // SweetAlert confirmations (discarding a sale) count too.
+// Prints the receipt PDF from a hidden frame so no tab opens. Phones download a PDF in a frame, so they get a tab.
+const printReceipt = (id: string) => {
+    const url = SaleController.receipt.url(id);
+
+    if (isTouch) {
+        window.open(url, '_blank', 'noopener');
+
+        return;
+    }
+
+    document.getElementById('receipt-frame')?.remove();
+    const frame = document.createElement('iframe');
+    frame.id = 'receipt-frame';
+    frame.title = trans('sales.print_receipt');
+    frame.className = 'fixed right-0 bottom-0 size-0 border-0';
+    frame.src = url;
+    frame.onload = () => {
+        try {
+            frame.contentWindow?.focus();
+            frame.contentWindow?.print();
+        } catch {
+            window.open(url, '_blank', 'noopener');
+        }
+    };
+    document.body.appendChild(frame);
+    toast.info(trans('pos.printing'), { id: 'pos-printing', duration: 2000 });
+};
+
+// After charging: the change in large type, P prints and Enter starts the next sale.
+const doneOpen = ref(false);
+
+watch(
+    () => props.lastSale?.id,
+    (id) => {
+        if (!id) {
+            return;
+        }
+
+        doneOpen.value = true;
+
+        if (props.receiptPrint === 'always') {
+            printReceipt(id);
+        }
+    },
+    { immediate: true },
+);
+
+const newSale = () => {
+    doneOpen.value = false;
+    focusSearch();
+};
+
+const onDoneKey = (event: KeyboardEvent) => {
+    if (
+        (event.key === 'p' || event.key === 'P') &&
+        props.lastSale &&
+        props.receiptPrint !== 'never'
+    ) {
+        event.preventDefault();
+        printReceipt(props.lastSale.id);
+    }
+};
+
 // Supervisor PIN: lets a cashier without the permission give discounts on the next sale.
 const authOpen = ref(false);
 const authSupervisor = ref('');
@@ -682,6 +746,7 @@ const submitAuthorization = () => {
 
 const anyDialog = () =>
     dialogOpen.value ||
+    doneOpen.value ||
     authOpen.value ||
     priceOpen.value ||
     choosing.value !== null ||
@@ -725,11 +790,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         park();
     } else if (event.key === 'F9' && props.lastSale && !event.repeat) {
         event.preventDefault();
-        window.open(
-            SaleController.receipt.url(props.lastSale.id),
-            '_blank',
-            'noopener',
-        );
+        printReceipt(props.lastSale.id);
     } else if (
         last &&
         !isTyping(event.target) &&
@@ -991,14 +1052,15 @@ const confirmSale = () => {
                     >{{ $t('pos.change') }}:
                     <strong>{{ format(lastSale.change_cents) }}</strong></span
                 >
-                <Button variant="outline" size="sm" as-child>
-                    <a
-                        :href="SaleController.receipt.url(lastSale.id)"
-                        target="_blank"
-                        rel="noopener"
-                    >
-                        {{ $t('sales.print_receipt') }}
-                    </a>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    title="F9"
+                    aria-keyshortcuts="F9"
+                    @click="printReceipt(lastSale.id)"
+                >
+                    {{ $t('sales.print_receipt') }}
                 </Button>
             </CardContent>
         </Card>
@@ -1754,6 +1816,65 @@ const confirmSale = () => {
                             {{ $t('pos.stock') }}:
                             {{ formatQuantity(variant.stock) }}
                         </span>
+                    </Button>
+                </div>
+            </DialogContent>
+        </Dialog>
+
+        <Dialog :open="doneOpen" @update:open="(value) => !value && newSale()">
+            <DialogContent
+                v-if="lastSale"
+                class="text-center sm:max-w-sm"
+                @keydown="onDoneKey"
+            >
+                <DialogHeader class="items-center sm:text-center">
+                    <CircleCheck
+                        class="size-10 text-green-600 dark:text-green-400"
+                        aria-hidden="true"
+                    />
+                    <DialogTitle>{{
+                        $t('pos.sale_done', {
+                            receipt: lastSale.receipt_number,
+                        })
+                    }}</DialogTitle>
+                    <DialogDescription>
+                        {{ $t('pos.total') }}:
+                        {{ format(lastSale.total_cents) }}
+                    </DialogDescription>
+                </DialogHeader>
+                <div>
+                    <div class="text-sm text-muted-foreground">
+                        {{ $t('pos.change') }}
+                    </div>
+                    <div class="text-5xl font-semibold tabular-nums">
+                        {{ format(lastSale.change_cents) }}
+                    </div>
+                </div>
+                <div class="grid gap-2">
+                    <Button
+                        v-if="receiptPrint !== 'never'"
+                        type="button"
+                        variant="outline"
+                        aria-keyshortcuts="P"
+                        @click="printReceipt(lastSale.id)"
+                    >
+                        <Printer aria-hidden="true" />
+                        {{
+                            receiptPrint === 'always'
+                                ? $t('pos.reprint')
+                                : $t('pos.print')
+                        }}
+                        <kbd class="ml-1 text-xs text-muted-foreground">P</kbd>
+                    </Button>
+                    <Button
+                        type="button"
+                        size="lg"
+                        autofocus
+                        aria-keyshortcuts="Enter"
+                        @click="newSale"
+                    >
+                        {{ $t('pos.new_sale') }}
+                        <kbd class="ml-1 text-xs opacity-80">Enter</kbd>
                     </Button>
                 </div>
             </DialogContent>

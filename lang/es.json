@@ -724,7 +724,6 @@
     "pos.low_stock": "Poco inventario",
     "pos.stock": "Existencia",
     "pos.no_results": "No se encontraron productos.",
-    "pos.sale_completed": "Venta :receipt completada.",
     "pos.last_sale": "Última venta",
     "pos.no_open_session": "Abre una sesión de caja para vender.",
     "pos.discount_not_allowed": "No tienes permiso para aplicar descuentos.",
@@ -1196,5 +1195,15 @@
     "pos.discount_authorized": "Descuento autorizado por :name para la siguiente venta.",
     "pos.authorized_by": "Descuentos autorizados por :name para esta venta.",
     "sales.discount_authorized_by": "Descuento autorizado por",
-    "pos.pin_throttled": "Demasiados intentos. Espera :seconds segundos."
+    "pos.pin_throttled": "Demasiados intentos. Espera :seconds segundos.",
+    "business.receipt_print": "Imprimir el ticket al cobrar",
+    "business.receipt_print_ask": "Preguntar",
+    "business.receipt_print_always": "Siempre",
+    "business.receipt_print_never": "Nunca",
+    "business.receipt_print_help": "Preguntar muestra el botón Imprimir (tecla P); Siempre lo manda a imprimir al cerrar la venta; Nunca no lo ofrece (se reimprime desde Ventas o con F9).",
+    "pos.sale_done": "Venta :receipt",
+    "pos.print": "Imprimir",
+    "pos.reprint": "Reimprimir",
+    "pos.new_sale": "Nueva venta",
+    "pos.printing": "Enviando el ticket a la impresora…"
 }

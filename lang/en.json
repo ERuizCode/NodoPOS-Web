@@ -724,7 +724,6 @@
     "pos.low_stock": "Low stock",
     "pos.stock": "Stock",
     "pos.no_results": "No products found.",
-    "pos.sale_completed": "Sale :receipt completed.",
     "pos.last_sale": "Last sale",
     "pos.no_open_session": "Open a register session to sell.",
     "pos.discount_not_allowed": "You are not allowed to apply discounts.",
@@ -1196,5 +1195,15 @@
     "pos.discount_authorized": "Discount authorized by :name for the next sale.",
     "pos.authorized_by": "Discounts authorized by :name for this sale.",
     "sales.discount_authorized_by": "Discount authorized by",
-    "pos.pin_throttled": "Too many tries. Wait :seconds seconds."
+    "pos.pin_throttled": "Too many tries. Wait :seconds seconds.",
+    "business.receipt_print": "Print the receipt after charging",
+    "business.receipt_print_ask": "Ask",
+    "business.receipt_print_always": "Always",
+    "business.receipt_print_never": "Never",
+    "business.receipt_print_help": "Ask shows the Print button (P key); Always sends it to print when the sale closes; Never does not offer it (reprint from Sales or with F9).",
+    "pos.sale_done": "Sale :receipt",
+    "pos.print": "Print",
+    "pos.reprint": "Reprint",
+    "pos.new_sale": "New sale",
+    "pos.printing": "Sending the receipt to the printer…"
 }

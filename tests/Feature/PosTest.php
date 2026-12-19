@@ -317,6 +317,14 @@ class PosTest extends TestCase
             ->assertSessionHas('lastSale.receipt_number', 'T01-C01-000001')
             ->assertSessionHas('lastSale.change_cents', 900);
 
+        // The next screen opens the completed-sale dialog with the business's print choice.
+        Setting::store(['receipt_print' => 'always']);
+        $this->actingAs($user)->get(route('pos.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('lastSale.receipt_number', 'T01-C01-000001')
+                ->where('lastSale.change_cents', 900)
+                ->where('receiptPrint', 'always'));
+
         $sale = Sale::with(['items', 'payments', 'movements'])->firstOrFail();
 
         $this->assertSame('T01-C01-000001', $sale->receipt_number);

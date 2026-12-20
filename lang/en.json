@@ -569,7 +569,6 @@
     "registers.code_locked": "It can't be changed because the register already has sales.",
     "registers.name": "Name",
     "registers.default_name": "Register :number",
-    "registers.name_suggestion": "Suggestion: :name",
     "registers.active": "Active",
     "registers.active_label": "Register in use",
     "registers.active_help": "When off, it cannot be opened. Its past sales are kept.",

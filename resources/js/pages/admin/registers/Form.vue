@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { Save } from '@lucide/vue';
-import { trans } from 'laravel-vue-i18n';
+import { trans, wTrans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import Heading from '@/components/Heading.vue';
@@ -45,6 +45,7 @@ const code = ref(
 );
 const name = ref(props.register?.name ?? '');
 const codeTouched = ref(false);
+const nameTouched = ref(false);
 
 watch(storeId, (value) => {
     if (!props.register && !codeTouched.value) {
@@ -59,10 +60,22 @@ const suggestedName = computed(() => {
 
     return props.register || !match
         ? null
-        : trans('registers.default_name', {
+        : // wTrans keeps it reactive, so the name fills in once the translations load.
+          wTrans('registers.default_name', {
               number: String(Number(match[1])),
-          });
+          }).value;
 });
+
+// New registers are named after their code (C02 -> Caja 2) until the user types a name.
+watch(
+    suggestedName,
+    (value) => {
+        if (value && !nameTouched.value) {
+            name.value = value;
+        }
+    },
+    { immediate: true },
+);
 
 const storeLabel = computed(() => {
     const store = props.stores.find((option) => option.id === storeId.value);
@@ -156,18 +169,8 @@ defineOptions({
                     class="mt-1 block w-full"
                     required
                     autocomplete="off"
+                    @input="nameTouched = true"
                 />
-                <p
-                    v-if="suggestedName && suggestedName !== name"
-                    class="text-sm text-muted-foreground"
-                    aria-live="polite"
-                >
-                    {{
-                        $t('registers.name_suggestion', {
-                            name: suggestedName,
-                        })
-                    }}
-                </p>
                 <InputError class="mt-2" :message="errors.name" />
             </div>
 

@@ -114,6 +114,9 @@ defineOptions({
                         )
                     }}
                 </p>
+                <p v-if="!store" class="text-sm text-muted-foreground">
+                    {{ $t('stores.code_example') }}
+                </p>
                 <p
                     v-if="suggestion && suggestion !== code"
                     class="text-sm text-muted-foreground"

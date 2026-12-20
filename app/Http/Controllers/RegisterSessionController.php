@@ -56,7 +56,7 @@ class RegisterSessionController extends Controller
                 ->sortBy(fn (Register $register) => "{$register->store->code}.{$register->code}")
                 ->map(fn (Register $register) => [
                     'id' => $register->id,
-                    'label' => "{$register->store->code} · {$register->code} - {$register->name}",
+                    'label' => "{$register->store->label} · {$register->code} - {$register->name}",
                 ])
                 ->values()
             : [];

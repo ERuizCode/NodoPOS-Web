@@ -96,7 +96,7 @@ class DeviceController extends Controller
             ->sortBy(fn (Register $register) => "{$register->store->code}.{$register->code}")
             ->map(fn (Register $register) => [
                 'id' => $register->id,
-                'label' => "{$register->store->code} · {$register->code} - {$register->name}",
+                'label' => "{$register->store->label} · {$register->code} - {$register->name}",
                 'has_active_device' => (bool) $register->getAttribute('has_active_device'),
             ])
             ->values();
@@ -122,7 +122,7 @@ class DeviceController extends Controller
 
         Inertia::flash('pairing_code', [
             'code' => $code,
-            'register' => "{$register->store->code} · {$register->code} - {$register->name}",
+            'register' => "{$register->store->label} · {$register->code} - {$register->name}",
             'expires_at' => now()->addMinutes(DeviceService::CODE_TTL_MINUTES)->toIso8601String(),
         ]);
 

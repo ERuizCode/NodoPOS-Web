@@ -55,9 +55,8 @@ class DashboardController extends Controller
         [$fromUtc, $toUtc] = $this->reports->rangeFromInput($fromDay->toDateString(), $today->toDateString());
         [$previousFromUtc, $previousToUtc] = $this->reports->rangeFromInput($previousDays[0]->toDateString(), $previousDays[1]->toDateString());
 
-        $sales = $this->reports->salesByDay($storeIds, $fromUtc, $toUtc);
-        $totals = $sales['totals'];
-        $previousTotals = $this->reports->salesByDay($storeIds, $previousFromUtc, $previousToUtc)['totals'];
+        $totals = $this->reports->salesTotals($storeIds, $fromUtc, $toUtc);
+        $previousTotals = $this->reports->salesTotals($storeIds, $previousFromUtc, $previousToUtc);
 
         $profit = $this->reports->estimatedProfit($storeIds, $fromUtc, $toUtc);
         $previousProfit = $this->reports->estimatedProfit($storeIds, $previousFromUtc, $previousToUtc);
@@ -70,7 +69,7 @@ class DashboardController extends Controller
                 'mode' => 'day',
                 'points' => array_map(
                     fn (array $day) => ['date' => $day['date'], 'total_cents' => (int) $day['total_cents'], 'tickets' => (int) $day['tickets']],
-                    $sales['rows'],
+                    $this->reports->salesByDay($storeIds, $fromUtc, $toUtc)['rows'],
                 ),
             ];
 

@@ -399,44 +399,70 @@ class ReportService
      */
     public function estimatedProfit(Collection|array $storeIds, CarbonInterface $fromUtc, CarbonInterface $toUtc): array
     {
-        $lines = DB::table('sale_items')
+        $sold = DB::table('sale_items')
             ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
             ->whereIn('sales.store_id', $this->ids($storeIds))
             ->where('sales.status', 'completed')
             ->whereBetween('sales.sold_at', [$fromUtc, $toUtc])
-            ->get(['sale_items.product_id', 'sale_items.quantity', 'sale_items.line_total_cents']);
-
-        $productIds = $lines->pluck('product_id')->unique()->values();
-        $costs = [];
+            ->groupBy('sale_items.product_id')
+            ->get([
+                'sale_items.product_id',
+                DB::raw('SUM(sale_items.quantity) as quantity'),
+                DB::raw('SUM(sale_items.line_total_cents) as amount_cents'),
+            ]);
 
         // shortcut: uses the last purchase cost and ignores returns, tax-included on both sides; move to a stored cost per sale line if margins must be exact
-        if ($productIds->isNotEmpty()) {
-            $purchases = DB::table('purchase_items')
-                ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
-                ->where('purchases.status', 'recorded')
-                ->whereIn('purchase_items.product_id', $productIds->all())
-                ->orderBy('purchases.purchased_at')
-                ->get(['purchase_items.product_id', 'purchase_items.unit_cost_cents']);
-
-            foreach ($purchases as $purchase) {
-                $costs[$purchase->product_id] = (int) $purchase->unit_cost_cents;
-            }
-        }
+        $costs = $sold->isEmpty() ? collect() : DB::table('purchase_items')
+            ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->where('purchases.status', 'recorded')
+            ->whereIn('purchase_items.product_id', $sold->pluck('product_id')->all())
+            // Only each product's latest purchase, not its whole history.
+            ->where('purchases.purchased_at', '=', fn ($query) => $query
+                ->selectRaw('MAX(latest.purchased_at)')
+                ->from('purchases as latest')
+                ->join('purchase_items as latest_items', 'latest_items.purchase_id', '=', 'latest.id')
+                ->where('latest.status', 'recorded')
+                ->whereColumn('latest_items.product_id', 'purchase_items.product_id'))
+            ->pluck('purchase_items.unit_cost_cents', 'purchase_items.product_id');
 
         $profit = 0;
-        $missing = [];
+        $missing = 0;
 
-        foreach ($lines as $line) {
-            if (! isset($costs[$line->product_id])) {
-                $missing[$line->product_id] = true;
+        foreach ($sold as $row) {
+            if (! $costs->has($row->product_id)) {
+                $missing++;
 
                 continue;
             }
 
-            $profit += (int) $line->line_total_cents - (int) round((int) $line->quantity * $costs[$line->product_id] / 1000);
+            $profit += (int) $row->amount_cents - (int) round((int) $row->quantity * (int) $costs[$row->product_id] / 1000);
         }
 
-        return ['profit_cents' => $profit, 'missing_cost_products' => count($missing)];
+        return ['profit_cents' => $profit, 'missing_cost_products' => $missing];
+    }
+
+    /**
+     * Completed and cancelled sale totals for a range, summed in SQL (no rows loaded).
+     *
+     * @param  Collection<int, string>|array<int, string>  $storeIds
+     * @return array{tickets: int, total_cents: int, cancelled_count: int, cancelled_cents: int}
+     */
+    public function salesTotals(Collection|array $storeIds, CarbonInterface $fromUtc, CarbonInterface $toUtc): array
+    {
+        $byStatus = DB::table('sales')
+            ->whereIn('store_id', $this->ids($storeIds))
+            ->whereBetween('sold_at', [$fromUtc, $toUtc])
+            ->whereIn('status', ['completed', 'cancelled'])
+            ->groupBy('status')
+            ->get(['status', DB::raw('COUNT(*) as count'), DB::raw('SUM(total_cents) as total_cents')])
+            ->keyBy('status');
+
+        return [
+            'tickets' => (int) ($byStatus['completed']->count ?? 0),
+            'total_cents' => (int) ($byStatus['completed']->total_cents ?? 0),
+            'cancelled_count' => (int) ($byStatus['cancelled']->count ?? 0),
+            'cancelled_cents' => (int) ($byStatus['cancelled']->total_cents ?? 0),
+        ];
     }
 
     /**

@@ -1241,10 +1241,14 @@ const confirmSale = () => {
                     v-if="results.length > 0 && productView === 'list'"
                     class="divide-y rounded-md border lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
                 >
-                    <li v-for="product in results" :key="product.id">
+                    <li
+                        v-for="product in results"
+                        :key="product.id"
+                        class="flex items-center"
+                    >
                         <button
                             type="button"
-                            class="flex w-full items-center gap-3 p-2 text-left text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            class="flex min-w-0 flex-1 items-center gap-3 p-2 text-left text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
                             :aria-label="
                                 product.variants?.length
                                     ? $t('pos.variants_of', {
@@ -1293,17 +1297,35 @@ const confirmSale = () => {
                                 class="w-20 shrink-0 text-right font-semibold tabular-nums"
                                 >{{ format(product.price_cents) }}</span
                             >
-                            <Badge
-                                v-if="inCart(product) > 0"
-                                class="shrink-0 tabular-nums"
-                                >{{ formatQuantity(inCart(product)) }}</Badge
-                            >
-                            <Plus
-                                v-else
-                                class="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                         </button>
+                        <div
+                            v-if="!product.variants?.length"
+                            class="flex shrink-0 items-center pr-1"
+                        >
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                :disabled="inCart(product) === 0"
+                                :aria-label="`${$t('common.decrease')}: ${product.name}`"
+                                @click="decreaseProduct(product)"
+                            >
+                                <Minus class="size-4" aria-hidden="true" />
+                            </Button>
+                            <span
+                                class="w-8 text-center text-sm font-medium tabular-nums"
+                                >{{ formatQuantity(inCart(product)) }}</span
+                            >
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                :aria-label="`${$t('common.increase')}: ${product.name}`"
+                                @click="addToCart(product)"
+                            >
+                                <Plus class="size-4" aria-hidden="true" />
+                            </Button>
+                        </div>
                     </li>
                 </ul>
                 <div
@@ -1623,13 +1645,13 @@ const confirmSale = () => {
                     <CardContent class="space-y-2 px-3">
                         <dl class="grid gap-1 text-sm">
                             <div
-                                class="flex justify-between gap-3 text-muted-foreground"
+                                class="flex flex-wrap justify-between gap-x-3 text-muted-foreground"
                             >
-                                <div class="flex gap-1">
+                                <div class="flex gap-1 whitespace-nowrap">
                                     <dt>{{ $t('pos.subtotal') }}</dt>
                                     <dd>{{ format(totals.gross) }}</dd>
                                 </div>
-                                <div class="flex gap-1">
+                                <div class="flex gap-1 whitespace-nowrap">
                                     <dt>{{ $t('pos.tax') }}</dt>
                                     <dd>{{ format(totals.tax) }}</dd>
                                 </div>

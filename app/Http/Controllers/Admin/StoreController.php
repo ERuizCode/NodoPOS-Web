@@ -38,9 +38,7 @@ class StoreController extends Controller
         $stores = Store::query()
             ->select(['id', 'code', 'name', 'phone', 'active'])
             ->withCount('registers')
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->whereRaw("code like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("name like ? escape '!'", [$this->like($search)])))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['code', 'name']))
             ->orderBy('code')
             ->paginate(15)
             ->withQueryString();

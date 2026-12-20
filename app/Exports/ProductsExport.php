@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Product;
+use App\Support\Money;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -51,7 +52,7 @@ class ProductsExport extends DefaultValueBinder implements FromArray, WithCustom
                 $product->name,
                 $product->category?->name,
                 $product->unit,
-                number_format($product->price_cents / 100, 2, '.', ''),
+                Money::decimal($product->price_cents),
                 $product->tax_rate / 100,
                 $product->active ? 1 : 0,
             ])

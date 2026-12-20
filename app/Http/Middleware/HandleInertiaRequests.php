@@ -56,7 +56,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
                 'can' => $user instanceof User
-                    ? ($user->hasRole(User::ADMIN_ROLE) ? Permission::pluck('name')->all() : $user->getAllPermissions()->pluck('name')->all())
+                    ? ($user->isAdmin() ? Permission::pluck('name')->all() : $user->getAllPermissions()->pluck('name')->all())
                     : [],
             ],
             // shortcut: the badge may lag up to 60 s behind stock changes; drop the cache if that confuses users.

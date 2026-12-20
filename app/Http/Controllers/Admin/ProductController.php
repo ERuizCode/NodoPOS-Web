@@ -13,6 +13,7 @@ use App\Models\Setting;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\ProductService;
+use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -35,10 +36,7 @@ class ProductController extends Controller
         $products = Product::query()
             ->select(['id', 'category_id', 'parent_id', 'barcode', 'sku', 'name', 'price_cents', 'unit', 'active', 'image_path'])
             ->with(['category' => fn ($query) => $query->withTrashed()->select(['id', 'name']), 'parent' => fn ($query) => $query->withTrashed()->select(['id', 'name'])])
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->whereRaw("name like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("barcode like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("sku like ? escape '!'", [$this->like($search)])))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['name', 'barcode', 'sku']))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()
@@ -98,7 +96,7 @@ class ProductController extends Controller
                 'parent_id' => $parent->id,
                 'category_id' => $parent->category_id,
                 'unit' => $parent->unit,
-                'price' => number_format($parent->price_cents / 100, 2, '.', ''),
+                'price' => Money::decimal($parent->price_cents),
                 'tax_rate' => number_format($parent->tax_rate / 100, 2, '.', ''),
             ] : null,
         ]);
@@ -194,10 +192,10 @@ class ProductController extends Controller
                 'description' => $product->description,
                 'image_url' => $product->imageUrl(),
                 'unit' => $product->unit,
-                'price' => number_format($product->price_cents / 100, 2, '.', ''),
+                'price' => Money::decimal($product->price_cents),
                 'price_tiers' => $product->priceTiers->map(fn ($tier) => [
                     'min_quantity' => (string) ($tier->min_quantity / 1000),
-                    'price' => number_format($tier->price_cents / 100, 2, '.', ''),
+                    'price' => Money::decimal($tier->price_cents),
                 ])->all(),
                 'kit_items' => $product->kitItems->map(fn ($item) => [
                     'component_id' => $item->component_id,
@@ -250,7 +248,7 @@ class ProductController extends Controller
                         'code' => $store->code,
                         'name' => $store->name,
                         'price' => $current?->price_cents !== null
-                            ? number_format($current->price_cents / 100, 2, '.', '')
+                            ? Money::decimal($current->price_cents)
                             : null,
                         'min_stock' => number_format(($current->min_stock ?? 0) / 1000, 3, '.', ''),
                     ];

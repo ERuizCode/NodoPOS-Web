@@ -65,7 +65,7 @@ class RoleRequest extends FormRequest
                 $requested = array_filter((array) $this->input('permissions', []), 'is_string');
 
                 // Non-admins cannot grant permissions they do not have themselves.
-                if (! $actor->hasRole(User::ADMIN_ROLE) && array_diff($requested, $actor->getAllPermissions()->pluck('name')->all()) !== []) {
+                if (! $actor->isAdmin() && array_diff($requested, $actor->getAllPermissions()->pluck('name')->all()) !== []) {
                     $validator->errors()->add('permissions', __('roles.cannot_grant_permission'));
                 }
 

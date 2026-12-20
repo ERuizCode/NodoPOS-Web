@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Requests\Inventory\ReceiveStockTransferRequest;
 use App\Http\Requests\Inventory\StoreStockTransferRequest;
 use App\Models\Product;
@@ -19,6 +20,8 @@ use Inertia\Response;
 
 class StockTransferController extends Controller
 {
+    use FiltersQueries;
+
     public function __construct(private StockTransferService $transfers, private InventoryService $inventory) {}
 
     public function index(Request $request): Response
@@ -104,7 +107,7 @@ class StockTransferController extends Controller
             $user,
             Store::query()->findOrFail((string) $request->validated('from_store_id')),
             Store::query()->findOrFail((string) $request->validated('to_store_id')),
-            is_string($notes) && $notes !== '' ? $notes : null,
+            $this->optional($notes),
             $request->items(),
         );
 

@@ -98,10 +98,7 @@ class InventoryCountController extends Controller
             : Product::query()->withTrashed()->whereIn('products.id', $items->keys());
 
         $products = $query
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->whereRaw("products.name like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("products.barcode like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("products.sku like ? escape '!'", [$this->like($search)])))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['products.name', 'products.barcode', 'products.sku']))
             ->orderBy('products.name')
             ->paginate(50)
             ->withQueryString()

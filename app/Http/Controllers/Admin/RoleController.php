@@ -33,7 +33,7 @@ class RoleController extends Controller
             ->select(['id', 'name'])
             ->with('permissions:id,name')
             ->withCount(['users', 'permissions'])
-            ->when($search !== '', fn ($query) => $query->whereRaw("name like ? escape '!'", [$this->like($search)]))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['name']))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()

@@ -57,7 +57,7 @@ class SaleController extends Controller
             ->when($storeId !== null, fn ($query) => $query->where('store_id', $storeId))
             ->when($registerId !== null, fn ($query) => $query->where('register_id', $registerId))
             ->when(in_array($status, Sale::STATUSES, true), fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->whereRaw("receipt_number like ? escape '!'", [$this->like($search)]))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['receipt_number']))
             ->orderByDesc('sold_at')
             ->paginate(20)
             ->withQueryString()

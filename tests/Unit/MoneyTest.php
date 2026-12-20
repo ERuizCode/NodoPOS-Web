@@ -16,6 +16,13 @@ class MoneyTest extends TestCase
         $this->assertSame('-$1,234.56', Money::format(-123456));
     }
 
+    public function test_formats_cents_as_plain_decimal(): void
+    {
+        $this->assertSame('0.00', Money::decimal(0));
+        $this->assertSame('12.50', Money::decimal(1250));
+        $this->assertSame('-1.05', Money::decimal(-105));
+    }
+
     public function test_converts_decimals_to_cents(): void
     {
         $this->assertSame(1250, Money::toCents('12.50'));

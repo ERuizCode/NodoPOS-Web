@@ -66,6 +66,12 @@ class User extends Authenticatable
         return $this->belongsToMany(Store::class)->withTimestamps();
     }
 
+    /** Whether the user has the admin role; Gate::before lets admins do everything. */
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(self::ADMIN_ROLE);
+    }
+
     // Whoever manages stores (admin through Gate::before) sees every store; the rest only their assigned ones.
     public function canAccessAllStores(): bool
     {

@@ -24,11 +24,7 @@ class SupplierController extends Controller
 
         $suppliers = Supplier::query()
             ->select(['id', 'name', 'contact_name', 'email', 'phone'])
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->whereRaw("name like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("tax_id like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("email like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("phone like ? escape '!'", [$this->like($search)])))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['name', 'tax_id', 'email', 'phone']))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();

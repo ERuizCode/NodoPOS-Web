@@ -16,6 +16,12 @@ class Money
         return (int) round((float) $value * 1000);
     }
 
+    /** Cents as a plain decimal string for form fields, e.g. 1250 -> "12.50". */
+    public static function decimal(int $cents): string
+    {
+        return number_format($cents / 100, 2, '.', '');
+    }
+
     /** Formats cents as MXN, e.g. 123456 -> $1,234.56. */
     public static function format(int $cents): string
     {

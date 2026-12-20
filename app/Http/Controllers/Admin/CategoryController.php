@@ -25,7 +25,7 @@ class CategoryController extends Controller
         $categories = Category::query()
             ->select(['id', 'name', 'description'])
             ->withCount('products')
-            ->when($search !== '', fn ($query) => $query->whereRaw("name like ? escape '!'", [$this->like($search)]))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['name']))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();

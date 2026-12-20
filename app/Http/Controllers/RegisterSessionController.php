@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Requests\Register\CloseRegisterRequest;
 use App\Http\Requests\Register\OpenRegisterRequest;
 use App\Http\Requests\Register\StoreCashMovementRequest;
@@ -20,6 +21,8 @@ use Inertia\Response;
 
 class RegisterSessionController extends Controller
 {
+    use FiltersQueries;
+
     public function __construct(private RegisterService $service, private CashMovementService $movements) {}
 
     public function show(Request $request): Response
@@ -99,7 +102,7 @@ class RegisterSessionController extends Controller
 
         $notes = $request->validated('notes');
 
-        $this->service->close($user, $opening, $request->countedCents(), is_string($notes) && $notes !== '' ? $notes : null);
+        $this->service->close($user, $opening, $request->countedCents(), $this->optional($notes));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('register_sessions.closed')]);
 

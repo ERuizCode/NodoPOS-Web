@@ -110,7 +110,7 @@ class UserRequest extends FormRequest
                 $newActive = $this->boolean('active');
 
                 // Non-admins can only assign roles whose permissions are all within their own.
-                if (! $actor->hasRole(User::ADMIN_ROLE) && $requestedRoles !== []) {
+                if (! $actor->isAdmin() && $requestedRoles !== []) {
                     $own = $actor->getAllPermissions()->pluck('name');
                     $higher = Role::with('permissions')->whereIn('name', $requestedRoles)->get()
                         ->contains(fn (Role $role) => $role->permissions->pluck('name')->diff($own)->isNotEmpty());
@@ -121,7 +121,7 @@ class UserRequest extends FormRequest
                 }
 
                 if (! $target instanceof User) {
-                    if (in_array(User::ADMIN_ROLE, $requestedRoles, true) && ! $actor->hasRole(User::ADMIN_ROLE)) {
+                    if (in_array(User::ADMIN_ROLE, $requestedRoles, true) && ! $actor->isAdmin()) {
                         $validator->errors()->add('roles', __('users.only_admin_grants_admin'));
                     }
 
@@ -152,7 +152,7 @@ class UserRequest extends FormRequest
                 $wasAdmin = in_array(User::ADMIN_ROLE, $currentRoles, true);
                 $isAdmin = in_array(User::ADMIN_ROLE, $requestedRoles, true);
 
-                if ($wasAdmin !== $isAdmin && ! $actor->hasRole(User::ADMIN_ROLE)) {
+                if ($wasAdmin !== $isAdmin && ! $actor->isAdmin()) {
                     $validator->errors()->add('roles', __('users.only_admin_grants_admin'));
                 }
 

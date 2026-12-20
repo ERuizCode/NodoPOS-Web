@@ -40,17 +40,13 @@ class InventoryController extends Controller
         $store = $this->selectedStore($request, $stores);
 
         $search = trim((string) $request->query('search'));
-        $categoryId = $request->query('category_id');
-        $categoryId = is_string($categoryId) && $categoryId !== '' ? $categoryId : null;
+        $categoryId = $this->optional($request->query('category_id'));
         $lowOnly = $request->boolean('low_only');
 
         $query = $store === null ? Product::query()->whereRaw('0 = 1') : $this->service->stockQuery($store);
 
         $products = $query
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->whereRaw("products.name like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("products.barcode like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("products.sku like ? escape '!'", [$this->like($search)])))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['products.name', 'products.barcode', 'products.sku']))
             ->when($categoryId !== null, fn ($query) => $query->where('products.category_id', $categoryId))
             ->when($lowOnly, fn ($query) => $query->whereRaw('coalesce(product_store.min_stock, 0) > 0 and coalesce(stock_totals.stock, 0) < product_store.min_stock'))
             ->orderBy('products.name')

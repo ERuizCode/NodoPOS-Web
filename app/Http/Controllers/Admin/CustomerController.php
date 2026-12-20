@@ -28,11 +28,7 @@ class CustomerController extends Controller
         $customers = Customer::query()
             ->select(['id', 'name', 'tax_id', 'email', 'phone', 'credit_limit_cents'])
             ->withSum('creditEntries as credit_balance_cents', 'amount_cents')
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->whereRaw("name like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("tax_id like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("email like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("phone like ? escape '!'", [$this->like($search)])))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['name', 'tax_id', 'email', 'phone']))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()
@@ -74,7 +70,7 @@ class CustomerController extends Controller
         return Inertia::render('admin/customers/Form', [
             'customer' => [
                 ...$customer->only(['id', 'name', 'tax_id', 'legal_name', 'tax_regime', 'tax_postal_code', 'cfdi_use', 'email', 'phone', 'address', 'notes']),
-                'credit_limit' => number_format($customer->credit_limit_cents / 100, 2, '.', ''),
+                'credit_limit' => Money::decimal($customer->credit_limit_cents),
             ],
             'canManageCredit' => $request->user()->can('manage credit'),
         ]);

@@ -68,19 +68,23 @@ class PosController extends Controller
             ],
             'results' => $this->searchProducts($search, $storeId, $category),
             'categories' => $categories,
-            'customers' => Inertia::optional(fn () => Customer::query()
-                ->whereRaw("name like ? escape '!'", [$this->like($customerSearch)])
-                ->withSum('creditEntries as credit_balance_cents', 'amount_cents')
-                ->orderBy('name')
-                ->limit(10)
-                ->get(['id', 'name', 'credit_limit_cents'])
-                ->map(fn (Customer $customer) => [
-                    'id' => $customer->id,
-                    'name' => $customer->name,
-                    'credit_available_cents' => $customer->credit_limit_cents > 0
-                        ? $customer->credit_limit_cents - (int) $customer->getAttribute('credit_balance_cents')
-                        : null,
-                ])),
+            'customers' => Inertia::optional(function () use ($customerSearch) {
+                $customers = Customer::query();
+                $this->whereSearch($customers, $customerSearch, ['name']);
+
+                return $customers
+                    ->withSum('creditEntries as credit_balance_cents', 'amount_cents')
+                    ->orderBy('name')
+                    ->limit(10)
+                    ->get(['id', 'name', 'credit_limit_cents'])
+                    ->map(fn (Customer $customer) => [
+                        'id' => $customer->id,
+                        'name' => $customer->name,
+                        'credit_available_cents' => $customer->credit_limit_cents > 0
+                            ? $customer->credit_limit_cents - (int) $customer->getAttribute('credit_balance_cents')
+                            : null,
+                    ]);
+            }),
             // Price check (F6): what a code or name costs and how much is left, without touching the cart.
             'priceCheck' => Inertia::optional(fn () => $this->priceCheck($this->queryString($request, 'price_check'), $storeId)),
             'outOfStock' => $settings['out_of_stock'],
@@ -113,7 +117,7 @@ class PosController extends Controller
             $opening,
             $request->items(),
             $request->payments(),
-            is_string($customerId) && $customerId !== '' ? $customerId : null,
+            $this->optional($customerId),
             $request->saleDiscount(),
             $request->discountAuthorizer()?->id,
         );

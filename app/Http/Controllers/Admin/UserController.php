@@ -32,9 +32,7 @@ class UserController extends Controller
         $users = User::query()
             ->select(['id', 'name', 'email', 'active'])
             ->with(['roles:id,name', 'stores:id,code'])
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-                ->whereRaw("name like ? escape '!'", [$this->like($search)])
-                ->orWhereRaw("email like ? escape '!'", [$this->like($search)])))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['name', 'email']))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()
@@ -100,7 +98,7 @@ class UserController extends Controller
             abort(403);
         }
 
-        if ($user->hasRole(User::ADMIN_ROLE) && $user->active && ! User::role(User::ADMIN_ROLE)
+        if ($user->isAdmin() && $user->active && ! User::role(User::ADMIN_ROLE)
             ->where('active', true)
             ->whereKeyNot($user->id)
             ->exists()) {
@@ -155,7 +153,7 @@ class UserController extends Controller
                 'can_close' => $actor->can('close', $opening),
             ] : null,
             'isSelf' => $user !== null && $user->is($actor),
-            'actorIsAdmin' => $actor->hasRole(User::ADMIN_ROLE),
+            'actorIsAdmin' => $actor->isAdmin(),
         ];
     }
 

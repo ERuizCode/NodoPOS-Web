@@ -56,7 +56,7 @@ class PurchaseController extends Controller
             ->when(in_array($status, Purchase::STATUSES, true), fn ($query) => $query->where('status', $status))
             ->when($from !== null, fn ($query) => $query->where('purchased_at', '>=', $from->copy()->startOfDay()->utc()))
             ->when($to !== null, fn ($query) => $query->where('purchased_at', '<=', $to->copy()->endOfDay()->utc()))
-            ->when($search !== '', fn ($query) => $query->whereRaw("supplier_invoice like ? escape '!'", [$this->like($search)]))
+            ->when($search !== '', fn ($query) => $this->whereSearch($query, $search, ['supplier_invoice']))
             ->orderByDesc('purchased_at')
             ->orderByDesc('id')
             ->paginate(20)
@@ -141,10 +141,10 @@ class PurchaseController extends Controller
         $purchase = $this->service->record(
             $user,
             Store::query()->findOrFail((string) $request->validated('store_id')),
-            is_string($supplierId) && $supplierId !== '' ? $supplierId : null,
-            is_string($invoice) && $invoice !== '' ? $invoice : null,
+            $this->optional($supplierId),
+            $this->optional($invoice),
             $request->purchasedAt(),
-            is_string($notes) && $notes !== '' ? $notes : null,
+            $this->optional($notes),
             $request->items(),
         );
 

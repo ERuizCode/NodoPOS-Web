@@ -32,10 +32,6 @@ class RolePolicy
      */
     private function isAboveOrOwn(User $user, Role $role): bool
     {
-        if ($user->hasRole(User::ADMIN_ROLE)) {
-            return false;
-        }
-
         return $user->hasRole($role->name)
             || $role->permissions->pluck('name')->diff($user->getAllPermissions()->pluck('name'))->isNotEmpty();
     }

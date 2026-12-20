@@ -23,6 +23,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useFormatDate } from '@/composables/useFormatDate';
+import { MOVEMENT_ICONS } from '@/lib/movementIcons';
 import { formatQuantity, signed } from '@/lib/quantity';
 import type {
     InventoryOption,
@@ -136,6 +137,11 @@ const target = () => ({
                 <CardContent class="space-y-1">
                     <div class="flex items-start justify-between gap-2">
                         <Badge variant="secondary">
+                            <component
+                                :is="MOVEMENT_ICONS[movement.type]"
+                                v-if="MOVEMENT_ICONS[movement.type]"
+                                aria-hidden="true"
+                            />
                             {{ $t(`inventory.types.${movement.type}`) }}
                         </Badge>
                         <span
@@ -199,6 +205,11 @@ const target = () => ({
                         }}</TableCell>
                         <TableCell>
                             <Badge variant="secondary">
+                                <component
+                                    :is="MOVEMENT_ICONS[movement.type]"
+                                    v-if="MOVEMENT_ICONS[movement.type]"
+                                    aria-hidden="true"
+                                />
                                 {{ $t(`inventory.types.${movement.type}`) }}
                             </Badge>
                         </TableCell>

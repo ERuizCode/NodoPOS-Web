@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { Save } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
@@ -144,7 +145,10 @@ defineOptions({
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="processing">{{ $t('common.save') }}</Button>
+                <Button :disabled="processing">
+                    <Save aria-hidden="true" />
+                    {{ $t('common.save') }}
+                </Button>
                 <Button variant="secondary" as-child>
                     <Link :href="RegisterController.index()">
                         {{ $t('common.cancel') }}

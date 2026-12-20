@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Eye } from '@lucide/vue';
+import { Eye, Plus } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
@@ -96,9 +96,10 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
         <div class="flex flex-wrap items-center justify-between gap-2">
             <Heading :title="$t('purchases.title')" />
             <Button as-child>
-                <Link :href="PurchaseController.create()">{{
-                    $t('purchases.new')
-                }}</Link>
+                <Link :href="PurchaseController.create()">
+                    <Plus aria-hidden="true" />
+                    {{ $t('purchases.new') }}
+                </Link>
             </Button>
         </div>
 

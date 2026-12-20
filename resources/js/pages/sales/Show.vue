@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Ban, Printer, Undo2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
@@ -173,12 +174,14 @@ const returnSale = () => {
                         target="_blank"
                         rel="noopener"
                     >
+                        <Printer aria-hidden="true" />
                         {{ $t('sales.print_receipt') }}
                     </a>
                 </Button>
                 <Dialog v-if="canCancel" v-model:open="dialogOpen">
                     <DialogTrigger as-child>
                         <Button variant="destructive">
+                            <Ban aria-hidden="true" />
                             {{ $t('sales.cancel_sale') }}
                         </Button>
                     </DialogTrigger>
@@ -216,6 +219,7 @@ const returnSale = () => {
                                 :disabled="processing"
                                 @click="cancelSale"
                             >
+                                <Ban aria-hidden="true" />
                                 {{ $t('sales.cancel_sale') }}
                             </Button>
                         </DialogFooter>
@@ -224,6 +228,7 @@ const returnSale = () => {
                 <Dialog v-if="canReturn" v-model:open="returnOpen">
                     <DialogTrigger as-child>
                         <Button variant="outline">
+                            <Undo2 aria-hidden="true" />
                             {{ $t('sale_returns.action') }}
                         </Button>
                     </DialogTrigger>

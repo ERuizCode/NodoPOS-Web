@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { Save } from '@lucide/vue';
 import { computed } from 'vue';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import Heading from '@/components/Heading.vue';
@@ -127,7 +128,10 @@ defineOptions({
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="processing">{{ $t('common.save') }}</Button>
+                <Button :disabled="processing">
+                    <Save aria-hidden="true" />
+                    {{ $t('common.save') }}
+                </Button>
                 <Button variant="secondary" as-child>
                     <Link :href="SupplierController.index()">
                         {{ $t('common.cancel') }}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -48,6 +48,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
             <Heading :title="$t('suppliers.title')" />
             <Button as-child>
                 <Link :href="SupplierController.create()">
+                    <Plus aria-hidden="true" />
                     {{ $t('suppliers.new') }}
                 </Link>
             </Button>

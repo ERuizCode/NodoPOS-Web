@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
-import { Languages } from '@lucide/vue';
+import { Languages, Save } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import SettingsController from '@/actions/App/Http/Controllers/Admin/SettingsController';
@@ -274,7 +274,10 @@ defineOptions({
                 <InputError :message="errors.receipt_print" />
             </fieldset>
 
-            <Button :disabled="processing">{{ $t('common.save') }}</Button>
+            <Button :disabled="processing">
+                <Save aria-hidden="true" />
+                {{ $t('common.save') }}
+            </Button>
         </Form>
     </div>
 </template>

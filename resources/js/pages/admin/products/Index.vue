@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Download, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import Heading from '@/components/Heading.vue';
@@ -97,6 +97,7 @@ const submitImport = () => {
             <div class="flex flex-wrap gap-2">
                 <Button variant="outline" as-child>
                     <a :href="ProductController.export.url()">
+                        <Download aria-hidden="true" />
                         {{ $t('products.export') }}
                     </a>
                 </Button>
@@ -156,6 +157,7 @@ const submitImport = () => {
                 </Dialog>
                 <Button as-child>
                     <Link :href="ProductController.create()">
+                        <Plus aria-hidden="true" />
                         {{ $t('products.new') }}
                     </Link>
                 </Button>

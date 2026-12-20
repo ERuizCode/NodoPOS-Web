@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -48,6 +48,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
             <Heading :title="$t('categories.title')" />
             <Button as-child>
                 <Link :href="CategoryController.create()">
+                    <Plus aria-hidden="true" />
                     {{ $t('categories.new') }}
                 </Link>
             </Button>

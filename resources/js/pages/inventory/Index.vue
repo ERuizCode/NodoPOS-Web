@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Plus } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
@@ -113,9 +114,10 @@ const movementsHref = (product: InventoryRow) =>
         <div class="flex flex-wrap items-center justify-between gap-2">
             <Heading :title="$t('inventory.title')" />
             <Button v-if="canRecordPurchase" variant="outline" as-child>
-                <Link :href="PurchaseController.create()">{{
-                    $t('purchases.new')
-                }}</Link>
+                <Link :href="PurchaseController.create()">
+                    <Plus aria-hidden="true" />
+                    {{ $t('purchases.new') }}
+                </Link>
             </Button>
         </div>
 

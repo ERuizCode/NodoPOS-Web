@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
+import { Save } from '@lucide/vue';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/Heading.vue';
@@ -76,8 +77,10 @@ const user = computed(() => page.props.auth.user);
                 <Button
                     :disabled="processing"
                     data-test="update-profile-button"
-                    >{{ $t('common.save') }}</Button
                 >
+                    <Save aria-hidden="true" />
+                    {{ $t('common.save') }}
+                </Button>
             </div>
         </Form>
     </div>

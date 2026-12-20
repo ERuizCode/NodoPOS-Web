@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { LockOpen } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
@@ -103,6 +104,7 @@ const registerLabel = computed(
             </div>
 
             <Button :disabled="processing">
+                <LockOpen aria-hidden="true" />
                 {{ $t('register_sessions.open') }}
             </Button>
         </Form>

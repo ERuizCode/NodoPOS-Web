@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -49,6 +49,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
             <Heading :title="$t('users.title')" />
             <Button as-child>
                 <Link :href="UserController.create()">
+                    <Plus aria-hidden="true" />
                     {{ $t('users.new') }}
                 </Link>
             </Button>

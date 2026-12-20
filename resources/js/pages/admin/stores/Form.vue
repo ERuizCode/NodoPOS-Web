@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { Languages } from '@lucide/vue';
+import { Languages, Save } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
@@ -212,7 +212,10 @@ defineOptions({
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="processing">{{ $t('common.save') }}</Button>
+                <Button :disabled="processing">
+                    <Save aria-hidden="true" />
+                    {{ $t('common.save') }}
+                </Button>
                 <Button variant="secondary" as-child>
                     <Link :href="StoreController.index()">
                         {{ $t('common.cancel') }}

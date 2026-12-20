@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Banknote, Calculator, Receipt, TrendingUp } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
+import type { Component } from 'vue';
 import { computed, ref, watch } from 'vue';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
@@ -99,6 +101,14 @@ watch([storeId, period], () => {
 type ChangeKind = 'up' | 'down' | 'same' | 'no_previous' | 'none';
 type Change = { kind: ChangeKind; percent: number };
 
+type KpiCard = {
+    key: 'sales' | 'tickets' | 'average' | 'profit';
+    title: string;
+    icon: Component;
+    value: string;
+    change: Change;
+};
+
 const change = (current: number, previous: number): Change => {
     if (previous === 0) {
         // A loss against a zero period has no meaningful percent: show nothing.
@@ -117,7 +127,7 @@ const change = (current: number, previous: number): Change => {
     };
 };
 
-const kpiCards = computed(() => {
+const kpiCards = computed<KpiCard[]>(() => {
     if (!props.stats) {
         return [];
     }
@@ -128,24 +138,28 @@ const kpiCards = computed(() => {
         {
             key: 'sales' as const,
             title: 'dashboard.sales',
+            icon: Banknote,
             value: money(kpis.total_cents),
             change: change(kpis.total_cents, previous.total_cents),
         },
         {
             key: 'tickets' as const,
             title: 'dashboard.tickets',
+            icon: Receipt,
             value: String(kpis.tickets),
             change: change(kpis.tickets, previous.tickets),
         },
         {
             key: 'average' as const,
             title: 'dashboard.average_ticket',
+            icon: Calculator,
             value: money(kpis.average_cents),
             change: change(kpis.average_cents, previous.average_cents),
         },
         {
             key: 'profit' as const,
             title: 'dashboard.profit',
+            icon: TrendingUp,
             value: money(kpis.profit_cents),
             change: change(kpis.profit_cents, previous.profit_cents),
         },
@@ -381,9 +395,16 @@ const alertRows = computed<AlertRow[]>(() => {
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Card v-for="card in kpiCards" :key="card.key" class="gap-2">
                     <CardHeader>
-                        <CardTitle class="text-sm font-medium">{{
-                            $t(card.title)
-                        }}</CardTitle>
+                        <CardTitle
+                            class="flex items-center gap-2 text-sm font-medium"
+                        >
+                            <component
+                                :is="card.icon"
+                                class="size-4 text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            {{ $t(card.title) }}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-1">
                         <p class="text-2xl font-semibold break-words">

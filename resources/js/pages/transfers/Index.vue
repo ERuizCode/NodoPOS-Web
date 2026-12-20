@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Eye } from '@lucide/vue';
+import { Eye, Plus } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import StockTransferController from '@/actions/App/Http/Controllers/StockTransferController';
 import Heading from '@/components/Heading.vue';
@@ -71,9 +71,10 @@ const formatDate = (value: string | null) => (value ? formatAt(value) : '');
         <div class="flex flex-wrap items-center justify-between gap-2">
             <Heading :title="$t('transfers.title')" />
             <Button v-if="canCreate" as-child>
-                <Link :href="StockTransferController.create()">{{
-                    $t('transfers.new')
-                }}</Link>
+                <Link :href="StockTransferController.create()">
+                    <Plus aria-hidden="true" />
+                    {{ $t('transfers.new') }}
+                </Link>
             </Button>
         </div>
 

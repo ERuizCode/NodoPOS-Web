@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, router } from '@inertiajs/vue3';
+import { ArrowDownCircle, ArrowUpCircle, Check, Lock } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import Heading from '@/components/Heading.vue';
@@ -191,6 +192,7 @@ const cards = computed(() => [
 
         <div v-if="canManageCash" class="flex flex-wrap gap-2">
             <Button type="button" @click="openMovement('in')">
+                <ArrowDownCircle aria-hidden="true" />
                 {{ $t('cash_movements.add_in') }}
             </Button>
             <Button
@@ -198,6 +200,7 @@ const cards = computed(() => [
                 variant="outline"
                 @click="openMovement('out')"
             >
+                <ArrowUpCircle aria-hidden="true" />
                 {{ $t('cash_movements.add_out') }}
             </Button>
         </div>
@@ -298,6 +301,7 @@ const cards = computed(() => [
             <Dialog>
                 <DialogTrigger as-child>
                     <Button type="button" variant="destructive">
+                        <Lock aria-hidden="true" />
                         {{ $t('register_sessions.close') }}
                     </Button>
                 </DialogTrigger>
@@ -343,6 +347,7 @@ const cards = computed(() => [
                             variant="destructive"
                             :disabled="processing"
                         >
+                            <Lock aria-hidden="true" />
                             {{ $t('register_sessions.close') }}
                         </Button>
                     </DialogFooter>
@@ -403,6 +408,7 @@ const cards = computed(() => [
                         :disabled="movementProcessing"
                         @click="recordMovement"
                     >
+                        <Check aria-hidden="true" />
                         {{ $t('cash_movements.add') }}
                     </Button>
                 </DialogFooter>

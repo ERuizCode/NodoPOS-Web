@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Plus } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import InventoryCountController from '@/actions/App/Http/Controllers/InventoryCountController';
@@ -120,6 +121,7 @@ const start = () =>
                 v-if="canStart && stores.length > 0"
                 @click="startOpen = true"
             >
+                <Plus aria-hidden="true" />
                 {{ $t('inventory_counts.new') }}
             </Button>
         </div>

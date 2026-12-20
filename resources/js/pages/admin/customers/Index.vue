@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Coins, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import Heading from '@/components/Heading.vue';
@@ -94,6 +94,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
             <Heading :title="$t('customers.title')" />
             <Button as-child>
                 <Link :href="CustomerController.create()">
+                    <Plus aria-hidden="true" />
                     {{ $t('customers.new') }}
                 </Link>
             </Button>
@@ -175,6 +176,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                     :aria-label="`${$t('credit.collect')}: ${customer.name}`"
                                     @click="openPayment(customer)"
                                 >
+                                    <Coins aria-hidden="true" />
                                     {{ $t('credit.collect') }}
                                 </Button>
                                 <Button variant="outline" size="sm" as-child>

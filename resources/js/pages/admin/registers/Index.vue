@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import Heading from '@/components/Heading.vue';
 import StoresTabs from '@/components/StoresTabs.vue';
@@ -51,6 +51,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
             <Heading :title="$t('registers.title')" />
             <Button as-child>
                 <Link :href="RegisterController.create()">
+                    <Plus aria-hidden="true" />
                     {{ $t('registers.new') }}
                 </Link>
             </Button>

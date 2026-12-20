@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
@@ -26,7 +26,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
 import { useFormatCents } from '@/lib/money';
 import type {
@@ -51,11 +51,8 @@ const props = defineProps<{
     suppliers: PurchaseOption[];
 }>();
 
-const page = usePage();
-
 const format = useFormatCents();
-const formatDate = (value: string) =>
-    formatDateTime(value, page.props.locale, page.props.timezone);
+const formatDate = useFormatDate();
 
 const storeId = ref(props.filters.store_id || ALL);
 const supplierId = ref(props.filters.supplier_id || ALL);

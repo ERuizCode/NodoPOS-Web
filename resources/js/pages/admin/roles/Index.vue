@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -16,7 +16,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useSearchVisit } from '@/composables/useSearchVisit';
-import { confirmDelete } from '@/lib/confirm';
+import { confirmAndDelete } from '@/lib/confirm';
 import type { Paginated, RoleListItem } from '@/types';
 
 defineOptions({
@@ -118,18 +118,13 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                     variant="destructive"
                                     size="sm"
                                     @click="
-                                        async () =>
-                                            (await confirmDelete(
-                                                $t('roles.delete_title'),
-                                                $t('roles.delete_confirm', {
-                                                    name: role.label,
-                                                }),
-                                            )) &&
-                                            router.delete(
-                                                RoleController.destroy.url(
-                                                    role.id,
-                                                ),
-                                            )
+                                        confirmAndDelete(
+                                            $t('roles.delete_title'),
+                                            $t('roles.delete_confirm', {
+                                                name: role.label,
+                                            }),
+                                            RoleController.destroy.url(role.id),
+                                        )
                                     "
                                 >
                                     {{ $t('Delete') }}

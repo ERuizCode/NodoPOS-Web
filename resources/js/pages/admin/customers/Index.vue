@@ -28,7 +28,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useSearchVisit } from '@/composables/useSearchVisit';
-import { confirmDelete } from '@/lib/confirm';
+import { confirmAndDelete } from '@/lib/confirm';
 import { centsToInput, useFormatCents } from '@/lib/money';
 import type { CustomerRow, Paginated } from '@/types';
 
@@ -189,18 +189,15 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                     variant="destructive"
                                     size="sm"
                                     @click="
-                                        async () =>
-                                            (await confirmDelete(
-                                                $t('customers.delete_title'),
-                                                $t('customers.delete_confirm', {
-                                                    name: customer.name,
-                                                }),
-                                            )) &&
-                                            router.delete(
-                                                CustomerController.destroy.url(
-                                                    customer.id,
-                                                ),
-                                            )
+                                        confirmAndDelete(
+                                            $t('customers.delete_title'),
+                                            $t('customers.delete_confirm', {
+                                                name: customer.name,
+                                            }),
+                                            CustomerController.destroy.url(
+                                                customer.id,
+                                            ),
+                                        )
                                     "
                                 >
                                     {{ $t('Delete') }}

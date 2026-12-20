@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import InventoryCountController from '@/actions/App/Http/Controllers/InventoryCountController';
@@ -34,7 +34,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
 import type {
     InventoryCategory,
@@ -63,8 +63,6 @@ const props = defineProps<{
     canStart: boolean;
 }>();
 
-const page = usePage();
-
 const storeFilter = ref(props.filters.store_id || ALL);
 
 watch(storeFilter, (value) =>
@@ -77,8 +75,9 @@ watch(storeFilter, (value) =>
     ),
 );
 
-const formatDate = (value: string | null) =>
-    value ? formatDateTime(value, page.props.locale, page.props.timezone) : '';
+const formatAt = useFormatDate();
+
+const formatDate = (value: string | null) => (value ? formatAt(value) : '');
 
 const statusVariant = (status: InventoryCountRow['status']) =>
     status === 'open'

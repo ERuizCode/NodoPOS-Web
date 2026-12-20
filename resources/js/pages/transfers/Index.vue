@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import StockTransferController from '@/actions/App/Http/Controllers/StockTransferController';
 import Heading from '@/components/Heading.vue';
@@ -22,7 +22,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
 import type { Paginated, TransferRow, TransferStatus } from '@/types';
 
@@ -43,8 +43,6 @@ const props = defineProps<{
     canCreate: boolean;
 }>();
 
-const page = usePage();
-
 const STATUSES: TransferStatus[] = ['sent', 'received', 'cancelled'];
 
 const status = ref(props.filters.status || ALL);
@@ -59,8 +57,9 @@ watch(status, (value) =>
     ),
 );
 
-const formatDate = (value: string | null) =>
-    value ? formatDateTime(value, page.props.locale, page.props.timezone) : '';
+const formatAt = useFormatDate();
+
+const formatDate = (value: string | null) => (value ? formatAt(value) : '');
 </script>
 
 <template>

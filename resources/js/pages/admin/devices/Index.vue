@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
@@ -37,8 +37,8 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { confirmDelete } from '@/lib/confirm';
-import { formatDateTime } from '@/lib/date';
 import { ALL, fromSelect } from '@/lib/filters';
 import type {
     DeviceRow,
@@ -64,12 +64,10 @@ const props = defineProps<{
     filters: { store_id: string; status: string };
 }>();
 
-const page = usePage();
+const formatAt = useFormatDate();
 
 const formatDate = (value: string | null) =>
-    value
-        ? formatDateTime(value, page.props.locale, page.props.timezone)
-        : trans('devices.never');
+    value ? formatAt(value) : trans('devices.never');
 
 const storeId = ref(props.filters.store_id || ALL);
 const status = ref(props.filters.status || ALL);

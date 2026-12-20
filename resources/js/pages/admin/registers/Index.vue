@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import Heading from '@/components/Heading.vue';
 import StoresTabs from '@/components/StoresTabs.vue';
@@ -17,7 +17,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useSearchVisit } from '@/composables/useSearchVisit';
-import { confirmDelete } from '@/lib/confirm';
+import { confirmAndDelete } from '@/lib/confirm';
 import type { Paginated, Register } from '@/types';
 
 defineOptions({
@@ -124,18 +124,15 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                     variant="destructive"
                                     size="sm"
                                     @click="
-                                        async () =>
-                                            (await confirmDelete(
-                                                $t('registers.delete_title'),
-                                                $t('registers.delete_confirm', {
-                                                    name: register.name,
-                                                }),
-                                            )) &&
-                                            router.delete(
-                                                RegisterController.destroy.url(
-                                                    register.id,
-                                                ),
-                                            )
+                                        confirmAndDelete(
+                                            $t('registers.delete_title'),
+                                            $t('registers.delete_confirm', {
+                                                name: register.name,
+                                            }),
+                                            RegisterController.destroy.url(
+                                                register.id,
+                                            ),
+                                        )
                                     "
                                 >
                                     {{ $t('Delete') }}

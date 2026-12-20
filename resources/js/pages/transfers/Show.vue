@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import StockTransferController from '@/actions/App/Http/Controllers/StockTransferController';
 import Heading from '@/components/Heading.vue';
@@ -25,7 +25,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { formatQuantity, isWholeUnit, toThousandths } from '@/lib/quantity';
 import type { TransferDetail, TransferItem } from '@/types';
 
@@ -46,10 +46,9 @@ const props = defineProps<{
     canCancel: boolean;
 }>();
 
-const page = usePage();
+const formatAt = useFormatDate();
 
-const formatDate = (value: string | null) =>
-    value ? formatDateTime(value, page.props.locale, page.props.timezone) : '';
+const formatDate = (value: string | null) => (value ? formatAt(value) : '');
 
 // Received quantities default to what was sent; the destination lowers what did not arrive.
 const received = ref<Record<string, string>>({});

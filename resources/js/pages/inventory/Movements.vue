@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import InventoryCountController from '@/actions/App/Http/Controllers/InventoryCountController';
@@ -22,7 +22,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { formatQuantity, signed } from '@/lib/quantity';
 import type {
     InventoryOption,
@@ -46,10 +46,7 @@ const props = defineProps<{
     canAdjust: boolean;
 }>();
 
-const page = usePage();
-
-const formatDate = (value: string) =>
-    formatDateTime(value, page.props.locale, page.props.timezone);
+const formatDate = useFormatDate();
 
 const SOURCE_PAGES = {
     sale: SaleController.show,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import Heading from '@/components/Heading.vue';
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
 import type { PurchaseDetail } from '@/types';
@@ -38,11 +38,8 @@ defineOptions({
     },
 });
 
-const page = usePage();
-
 const format = useFormatCents();
-const formatDate = (value: string) =>
-    formatDateTime(value, page.props.locale, page.props.timezone);
+const formatDate = useFormatDate();
 
 const reason = ref('');
 const errors = ref<Record<string, string>>({});

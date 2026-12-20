@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, router, usePage } from '@inertiajs/vue3';
+import { Form, Head, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import Heading from '@/components/Heading.vue';
@@ -22,7 +22,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { toCents, useFormatCents } from '@/lib/money';
 import type {
     CashMovement,
@@ -50,9 +50,8 @@ const props = defineProps<{
     openSessions: OpenSession[];
 }>();
 
-const page = usePage();
-
 const format = useFormatCents();
+const formatDate = useFormatDate();
 
 const counted = ref('');
 
@@ -170,13 +169,7 @@ const cards = computed(() => [
                     {{ $t('register_sessions.opened_at') }}
                 </dt>
                 <dd class="font-medium">
-                    {{
-                        formatDateTime(
-                            opening.opened_at,
-                            page.props.locale,
-                            page.props.timezone,
-                        )
-                    }}
+                    {{ formatDate(opening.opened_at) }}
                 </dd>
             </div>
         </dl>
@@ -245,13 +238,7 @@ const cards = computed(() => [
                             </div>
                             <div class="text-xs text-muted-foreground">
                                 {{ movement.user }} ·
-                                {{
-                                    formatDateTime(
-                                        movement.occurred_at,
-                                        page.props.locale,
-                                        page.props.timezone,
-                                    )
-                                }}
+                                {{ formatDate(movement.occurred_at) }}
                             </div>
                         </div>
                         <span

@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import Swal from 'sweetalert2';
 
@@ -36,4 +37,15 @@ export async function confirmDelete(
     });
 
     return result.isConfirmed;
+}
+
+/** Asks before deleting and, when confirmed, sends the DELETE request. */
+export async function confirmAndDelete(
+    title: string,
+    text: string,
+    url: string,
+): Promise<void> {
+    if (await confirmDelete(title, text)) {
+        router.delete(url);
+    }
 }

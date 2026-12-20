@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import RegisterSessionController from '@/actions/App/Http/Controllers/RegisterSessionController';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,15 +10,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import type { OpenSession } from '@/types';
 
 defineProps<{ sessions: OpenSession[] }>();
 
-const page = usePage();
-
-const formatDate = (value: string) =>
-    formatDateTime(value, page.props.locale, page.props.timezone);
+const formatDate = useFormatDate();
 </script>
 
 <template>

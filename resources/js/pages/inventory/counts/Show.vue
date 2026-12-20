@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
@@ -30,7 +30,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDateTime } from '@/lib/date';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { formatQuantity, signed, stepFor, toThousandths } from '@/lib/quantity';
 import type {
     InventoryCountDetail,
@@ -57,10 +57,9 @@ const props = defineProps<{
     canEdit: boolean;
 }>();
 
-const page = usePage();
+const formatAt = useFormatDate();
 
-const formatDate = (value: string | null) =>
-    value ? formatDateTime(value, page.props.locale, page.props.timezone) : '';
+const formatDate = (value: string | null) => (value ? formatAt(value) : '');
 
 const search = ref(props.filters.search);
 

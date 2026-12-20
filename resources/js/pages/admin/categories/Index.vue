@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSearchVisit } from '@/composables/useSearchVisit';
-import { confirmDelete } from '@/lib/confirm';
+import { confirmAndDelete } from '@/lib/confirm';
 import {
     Table,
     TableBody,
@@ -109,19 +109,15 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                     variant="destructive"
                                     size="sm"
                                     @click="
-                                        async () =>
-                                            (await confirmDelete(
-                                                $t('categories.delete_title'),
-                                                $t(
-                                                    'categories.delete_confirm',
-                                                    { name: category.name },
-                                                ),
-                                            )) &&
-                                            router.delete(
-                                                CategoryController.destroy.url(
-                                                    category.id,
-                                                ),
-                                            )
+                                        confirmAndDelete(
+                                            $t('categories.delete_title'),
+                                            $t('categories.delete_confirm', {
+                                                name: category.name,
+                                            }),
+                                            CategoryController.destroy.url(
+                                                category.id,
+                                            ),
+                                        )
                                     "
                                 >
                                     {{ $t('Delete') }}

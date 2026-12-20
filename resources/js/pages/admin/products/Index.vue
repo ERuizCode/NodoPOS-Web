@@ -28,7 +28,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useSearchVisit } from '@/composables/useSearchVisit';
-import { confirmDelete } from '@/lib/confirm';
+import { confirmAndDelete } from '@/lib/confirm';
 import { useFormatCents } from '@/lib/money';
 import type { Paginated, ProductListItem } from '@/types';
 
@@ -265,18 +265,15 @@ const submitImport = () => {
                                     variant="destructive"
                                     size="sm"
                                     @click="
-                                        async () =>
-                                            (await confirmDelete(
-                                                $t('products.delete_title'),
-                                                $t('products.delete_confirm', {
-                                                    name: product.name,
-                                                }),
-                                            )) &&
-                                            router.delete(
-                                                ProductController.destroy.url(
-                                                    product.id,
-                                                ),
-                                            )
+                                        confirmAndDelete(
+                                            $t('products.delete_title'),
+                                            $t('products.delete_confirm', {
+                                                name: product.name,
+                                            }),
+                                            ProductController.destroy.url(
+                                                product.id,
+                                            ),
+                                        )
                                     "
                                 >
                                     {{ $t('Delete') }}

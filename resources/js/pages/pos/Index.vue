@@ -29,6 +29,7 @@ import ProductImage from '@/components/ProductImage.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
 import RequiredNote from '@/components/RequiredNote.vue';
 import { Badge } from '@/components/ui/badge';
+import { useFormatDate } from '@/composables/useFormatDate';
 import { useTabAccent } from '@/composables/useTabAccent';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -58,7 +59,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { confirmDelete } from '@/lib/confirm';
-import { formatDateTime } from '@/lib/date';
 import { centsToInput, toCents, useFormatCents } from '@/lib/money';
 import {
     formatQuantity,
@@ -105,6 +105,7 @@ const page = usePage();
 const tabAccent = useTabAccent();
 
 const format = useFormatCents();
+const formatDate = useFormatDate();
 
 const METHODS: PaymentMethod[] = ['cash', 'card', 'transfer'];
 
@@ -1090,15 +1091,10 @@ const confirmSale = () => {
                                     }}
                                     ·
                                     {{
-                                        formatDateTime(
-                                            row.sale.parked_at,
-                                            page.props.locale,
-                                            page.props.timezone,
-                                            {
-                                                hour: '2-digit',
-                                                minute: '2-digit',
-                                            },
-                                        )
+                                        formatDate(row.sale.parked_at, {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        })
                                     }}
                                 </p>
                                 <div class="flex gap-2">

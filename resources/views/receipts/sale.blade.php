@@ -7,7 +7,11 @@
 
     $qty = fn (int $thousandths) => rtrim(rtrim(number_format($thousandths / 1000, 3, '.', ''), '0'), '.');
     $date = fn ($value) => $value->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
-    $taxGroups = $sale->items->groupBy('tax_rate')->sortKeys();
+    // Wholesale saving per line, from the regular price stored at the sale (null on older and synced sales).
+    $wholesale = fn ($item) => $item->list_price_cents !== null && $item->list_price_cents > $item->unit_price_cents
+        ? (int) round(($item->list_price_cents - $item->unit_price_cents) * $item->quantity / 1000)
+        : 0;
+    $savings = $sale->items->sum($wholesale) + $sale->discount_cents;
     $barcode = base64_encode((new BarcodeGeneratorPNG)->getBarcode($sale->receipt_number, BarcodeGeneratorPNG::TYPE_CODE_128, 1, 40));
 @endphp
 <!DOCTYPE html>
@@ -63,9 +67,12 @@
         @foreach ($sale->items as $item)
             <tr><td colspan="2" class="bold">{{ $item->product_name }}</td></tr>
             <tr>
-                <td>{{ $qty($item->quantity) }} {{ $item->product ? __('units.'.$item->product->unit) : '' }} x {{ Money::format($item->unit_price_cents) }}</td>
+                <td>{{ $qty($item->quantity) }} {{ $item->product ? __('units.'.$item->product->unit) : '' }} x {{ Money::format($item->unit_price_cents) }}@if ($wholesale($item) > 0) <s>{{ Money::format($item->list_price_cents) }}</s>@endif</td>
                 <td class="right">{{ Money::format($item->line_total_cents) }}</td>
             </tr>
+            @if ($wholesale($item) > 0)
+                <tr><td colspan="2">{{ __('receipts.wholesale') }}</td></tr>
+            @endif
             @if ($item->discount_cents > 0)
                 <tr>
                     <td>{{ __('receipts.discount') }}</td>
@@ -78,26 +85,12 @@
     <div class="rule"></div>
 
     <table>
-        <tr><td>{{ __('receipts.subtotal') }}</td><td class="right">{{ Money::format($sale->subtotal_cents) }}</td></tr>
-        <tr><td>{{ __('receipts.discount') }}</td><td class="right">-{{ Money::format($sale->discount_cents) }}</td></tr>
+        <tr><td>{{ __('receipts.subtotal_before_tax') }}</td><td class="right">{{ Money::format($sale->total_cents - $sale->tax_cents) }}</td></tr>
+        <tr><td>{{ __('receipts.tax') }}</td><td class="right">{{ Money::format($sale->tax_cents) }}</td></tr>
         <tr class="total"><td>{{ __('receipts.total') }}</td><td class="right">{{ Money::format($sale->total_cents) }}</td></tr>
-    </table>
-
-    <div class="rule"></div>
-
-    <div class="bold">{{ __('receipts.tax_included') }}</div>
-    <table>
-        @foreach ($taxGroups as $rate => $group)
-            <tr>
-                @if ((int) $rate === 0)
-                    <td>{{ __('receipts.exempt') }}</td>
-                    <td class="right">{{ Money::format((int) $group->sum('line_total_cents')) }}</td>
-                @else
-                    <td>{{ rtrim(rtrim(number_format($rate / 100, 2, '.', ''), '0'), '.') }}%</td>
-                    <td class="right">{{ Money::format((int) $group->sum('tax_cents')) }}</td>
-                @endif
-            </tr>
-        @endforeach
+        @if ($savings > 0)
+            <tr><td>{{ __('receipts.savings') }}</td><td class="right">{{ Money::format($savings) }}</td></tr>
+        @endif
     </table>
 
     <div class="rule"></div>

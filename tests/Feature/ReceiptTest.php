@@ -150,6 +150,42 @@ class ReceiptTest extends TestCase
         $this->assertStringNotContainsString('CANCELLED', $html);
     }
 
+    public function test_receipt_shows_tax_totals_and_wholesale_savings(): void
+    {
+        $seller = $this->user(['sell']);
+        $opening = RegisterOpening::create([
+            'store_id' => $this->store->id,
+            'register_id' => $this->register->id,
+            'user_id' => $seller->id,
+            'opening_float_cents' => 0,
+            'opened_at' => now(),
+            'status' => 'open',
+        ]);
+        $product = Product::factory()->create(['unit' => 'piece', 'price_cents' => 2000, 'tax_rate' => 1600]);
+        $product->priceTiers()->create(['min_quantity' => 6000, 'price_cents' => 1800]);
+
+        $sale = app(SaleService::class)->sell(
+            $seller,
+            $opening,
+            [['product_id' => $product->id, 'quantity' => 6000, 'discount_type' => 'amount', 'discount_value' => 300]],
+            [['method' => 'cash', 'amount' => 10500, 'tendered' => 10500, 'reference' => null]],
+            null,
+        );
+
+        $this->assertSame(2000, $sale->items->first()->list_price_cents);
+
+        app()->setLocale('en');
+        $html = view('receipts.sale', ['sale' => $sale->load(['items.product', 'payments', 'store', 'register', 'user', 'customer'])])->render();
+
+        // 6 x $18.00 - $3.00 = $105.00, tax 16 % included = $14.48; saved $12.00 wholesale + $3.00 discount.
+        $this->assertStringContainsString('<s>$20.00</s>', $html);
+        $this->assertStringContainsString('Wholesale', $html);
+        $this->assertStringContainsString('$90.52', $html);
+        $this->assertStringContainsString('$14.48', $html);
+        $this->assertStringContainsString('You saved', $html);
+        $this->assertStringContainsString('$15.00', $html);
+    }
+
     public function test_cancelled_receipt_view_shows_the_mark(): void
     {
         $seller = $this->user(['sell']);

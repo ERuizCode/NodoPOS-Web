@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * @property string $product_name
  * @property int $quantity Thousandths.
  * @property int $unit_price_cents
+ * @property int|null $list_price_cents Regular price when sold (before wholesale); null on older and synced sales.
  * @property int $discount_cents
  * @property int $tax_rate
  * @property int $ieps_rate
@@ -29,7 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'sale_id', 'product_id', 'product_name', 'quantity', 'unit_price_cents',
+    'sale_id', 'product_id', 'product_name', 'quantity', 'unit_price_cents', 'list_price_cents',
     'discount_cents', 'tax_rate', 'ieps_rate', 'tax_cents', 'line_total_cents', 'kit_components',
 ])]
 class SaleItem extends Model
@@ -40,6 +41,7 @@ class SaleItem extends Model
     {
         return [
             'quantity' => 'integer',
+            'list_price_cents' => 'integer',
             'unit_price_cents' => 'integer',
             'discount_cents' => 'integer',
             'tax_rate' => 'integer',

@@ -6,7 +6,7 @@
 
     $qty = fn (int $thousandths) => rtrim(rtrim(number_format($thousandths / 1000, 3, '.', ''), '0'), '.');
     $date = fn ($value) => $value->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
-    $taxGroups = $saleReturn->items->groupBy(fn ($item) => $item->saleItem->tax_rate)->sortKeys();
+    $tax = (int) $saleReturn->items->sum('tax_cents');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -59,27 +59,12 @@
     <div class="rule"></div>
 
     <table>
+        <tr><td>{{ __('receipts.subtotal_before_tax') }}</td><td class="right">{{ Money::format($saleReturn->total_cents - $tax) }}</td></tr>
+        <tr><td>{{ __('receipts.tax') }}</td><td class="right">{{ Money::format($tax) }}</td></tr>
         <tr class="total"><td>{{ __('receipts.refund_total') }}</td><td class="right">{{ Money::format($saleReturn->total_cents) }}</td></tr>
         @if ($saleReturn->credit_cents > 0)
             <tr><td>{{ __('receipts.refund_to_credit') }}</td><td class="right">{{ Money::format($saleReturn->credit_cents) }}</td></tr>
         @endif
-    </table>
-
-    <div class="rule"></div>
-
-    <div class="bold">{{ __('receipts.tax_included') }}</div>
-    <table>
-        @foreach ($taxGroups as $rate => $group)
-            <tr>
-                @if ((int) $rate === 0)
-                    <td>{{ __('receipts.exempt') }}</td>
-                    <td class="right">{{ Money::format((int) $group->sum('total_cents')) }}</td>
-                @else
-                    <td>{{ rtrim(rtrim(number_format($rate / 100, 2, '.', ''), '0'), '.') }}%</td>
-                    <td class="right">{{ Money::format((int) $group->sum('tax_cents')) }}</td>
-                @endif
-            </tr>
-        @endforeach
     </table>
 
     <div class="rule"></div>

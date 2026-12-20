@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { CircleCheck, Minus, Plus, Printer, X } from '@lucide/vue';
+import { CircleCheck, Ellipsis, Minus, Plus, Printer, X } from '@lucide/vue';
 import {
     HoverCardContent,
     HoverCardPortal,
@@ -31,6 +31,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import QuantityInput from '@/components/QuantityInput.vue';
@@ -98,6 +104,20 @@ const category = ref('');
 // Same key as PosController::TOP_SELLERS.
 const TOP_SELLERS = 'top';
 const cart = ref<CartItem[]>([]);
+// Newest line on top; index stays the cart's, which errors and removal use.
+const cartView = computed(() =>
+    cart.value.map((item, index) => ({ item, index })).reverse(),
+);
+const lastAddedId = ref<string | null>(null);
+// The sale discount stays folded until asked for, used or rejected, like a line's.
+const saleDiscountOpen = ref(false);
+const showSaleDiscount = computed(
+    () =>
+        saleDiscountOpen.value ||
+        saleDiscount.value.value !== '' ||
+        Boolean(errors.value.discount_value),
+);
+let lastAddedTimer: ReturnType<typeof setTimeout> | undefined;
 const customer = ref<PosCustomer | null>(null);
 const customerSearch = ref('');
 
@@ -228,6 +248,9 @@ const choosing = ref<PosProduct | null>(null);
 const choosingQuantity = ref(1);
 
 const putInCart = (product: PosProduct, quantity: number) => {
+    lastAddedId.value = product.id;
+    clearTimeout(lastAddedTimer);
+    lastAddedTimer = setTimeout(() => (lastAddedId.value = null), 1500);
     const existing = cart.value.find((item) => item.product.id === product.id);
 
     if (existing) {
@@ -488,6 +511,7 @@ const park = () => {
     cart.value = [];
     customer.value = null;
     saleDiscount.value = { type: 'percent', value: '' };
+    saleDiscountOpen.value = false;
     errors.value = {};
     focusSearch();
 };
@@ -523,6 +547,7 @@ const discardCurrent = async () => {
         cart.value = [];
         customer.value = null;
         saleDiscount.value = { type: 'percent', value: '' };
+        saleDiscountOpen.value = false;
         errors.value = {};
         focusSearch();
     }
@@ -891,6 +916,7 @@ const confirmSale = () => {
                 cart.value = [];
                 customer.value = null;
                 saleDiscount.value = { type: 'percent', value: '' };
+                saleDiscountOpen.value = false;
                 dialogOpen.value = false;
                 focusSearch();
             },
@@ -1200,14 +1226,17 @@ const confirmSale = () => {
                 </p>
             </div>
 
-            <div id="pos-cart" class="min-w-0 scroll-mt-4 space-y-4">
+            <div
+                id="pos-cart"
+                class="min-w-0 scroll-mt-4 space-y-4 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100svh-6rem)] lg:flex-col lg:gap-4 lg:space-y-0 [&>*]:shrink-0 [&>ul]:shrink"
+            >
                 <p
                     v-if="resumedNumber !== null"
                     class="rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-sm font-medium"
                 >
                     {{ $t('pos.resumed_parked', { n: String(resumedNumber) }) }}
                 </p>
-                <Card>
+                <Card class="gap-3 py-4">
                     <CardHeader>
                         <CardTitle class="text-sm font-medium">
                             {{ $t('pos.customer') }}
@@ -1244,9 +1273,6 @@ const confirmSale = () => {
                             </Button>
                         </div>
                         <template v-else>
-                            <p class="text-sm text-muted-foreground">
-                                {{ $t('pos.no_customer') }}
-                            </p>
                             <Input
                                 v-model="customerSearch"
                                 type="search"
@@ -1289,135 +1315,147 @@ const confirmSale = () => {
                     {{ $t('pos.empty_cart') }}
                 </p>
 
-                <ul v-else class="space-y-2">
+                <ul
+                    v-else
+                    class="divide-y overflow-x-hidden rounded-md border lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+                >
                     <li
-                        v-for="(item, index) in cart"
+                        v-for="{ item, index } in cartView"
                         :key="item.product.id"
-                        class="grid gap-2 rounded-md border p-3"
+                        class="grid gap-2 p-2 transition-colors duration-700"
+                        :class="{
+                            'bg-primary/10': item.product.id === lastAddedId,
+                        }"
                     >
-                        <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
                             <div
-                                class="flex min-w-0 flex-wrap items-center gap-2"
+                                class="size-9 shrink-0 overflow-hidden rounded-md border"
                             >
-                                <div
-                                    class="size-10 shrink-0 overflow-hidden rounded-md border"
-                                >
-                                    <ProductImage
-                                        :src="item.product.image_url"
-                                        alt=""
-                                    />
-                                </div>
-                                <span class="font-medium break-words">{{
-                                    item.product.name
-                                }}</span>
-                                <Badge
-                                    v-if="isLowStock(item)"
-                                    variant="destructive"
-                                >
-                                    {{ $t('pos.low_stock') }}
-                                </Badge>
-                            </div>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                class="-mt-1 -mr-2 shrink-0"
-                                :aria-label="
-                                    $t('pos.remove_item', {
-                                        name: item.product.name,
-                                    })
-                                "
-                                @click="removeItem(index)"
-                            >
-                                {{ $t('pos.remove') }}
-                            </Button>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <QuantityInput
-                                v-model="item.quantity"
-                                class="w-36"
-                                :min="1"
-                                :step="quantityStep(item)"
-                                :label="item.product.name"
-                                :aria-label="`${$t('pos.quantity')}: ${item.product.name}`"
-                            />
-                            <span class="text-sm text-muted-foreground">
-                                ×
-                                {{
-                                    format(
-                                        unitPrice(
-                                            item,
-                                            Math.round(
-                                                Number(item.quantity) * 1000,
-                                            ) || 0,
-                                        ),
-                                    )
-                                }}
-                                <Badge
-                                    v-if="isWholesale(item)"
-                                    variant="secondary"
-                                    >{{ $t('pos.wholesale') }}</Badge
-                                >
-                            </span>
-                            <span class="ml-auto text-lg font-semibold">{{
-                                format(lineTotals(item).total)
-                            }}</span>
-                        </div>
-                        <template v-if="canDiscount">
-                            <div
-                                v-if="showDiscount(item, index)"
-                                class="flex flex-wrap items-center gap-2"
-                            >
-                                <Select
-                                    v-model="item.discountType"
-                                    @update:model-value="
-                                        (value) =>
-                                            (item.discountType =
-                                                value as DiscountType)
-                                    "
-                                >
-                                    <SelectTrigger
-                                        class="w-16"
-                                        :aria-label="`${$t('pos.discount_type')}: ${item.product.name}`"
-                                    >
-                                        <SelectValue>{{
-                                            item.discountType === 'percent'
-                                                ? $t('pos.discount_percent')
-                                                : $t('pos.discount_amount')
-                                        }}</SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="percent">{{
-                                            $t('pos.discount_percent')
-                                        }}</SelectItem>
-                                        <SelectItem value="amount">{{
-                                            $t('pos.discount_amount')
-                                        }}</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <Input
-                                    v-model="item.discountValue"
-                                    type="number"
-                                    inputmode="decimal"
-                                    min="0"
-                                    step="0.01"
-                                    :aria-label="`${$t('pos.discount')}: ${item.product.name}`"
-                                    :placeholder="$t('pos.discount')"
-                                    class="w-28"
+                                <ProductImage
+                                    :src="item.product.image_url"
+                                    alt=""
                                 />
                             </div>
-                            <Button
-                                v-else
-                                type="button"
-                                variant="link"
-                                size="sm"
-                                class="h-auto justify-self-start p-0 text-muted-foreground"
-                                :aria-label="`${$t('pos.line_discount')}: ${item.product.name}`"
-                                @click="openDiscounts.add(item.product.id)"
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate text-sm font-medium">
+                                    {{ item.product.name }}
+                                </div>
+                                <div
+                                    class="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground"
+                                >
+                                    ×
+                                    {{
+                                        format(
+                                            unitPrice(
+                                                item,
+                                                Math.round(
+                                                    Number(item.quantity) *
+                                                        1000,
+                                                ) || 0,
+                                            ),
+                                        )
+                                    }}
+                                    <span v-if="isWholesale(item)"
+                                        >· {{ $t('pos.wholesale') }}</span
+                                    >
+                                    <span
+                                        v-if="isLowStock(item)"
+                                        class="font-medium text-destructive"
+                                        >· {{ $t('pos.low_stock') }}</span
+                                    >
+                                </div>
+                            </div>
+                            <span
+                                class="shrink-0 text-right font-semibold tabular-nums"
+                                >{{ format(lineTotals(item).total) }}</span
                             >
-                                {{ $t('pos.line_discount') }}
-                            </Button>
-                        </template>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger as-child>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        class="shrink-0"
+                                        :aria-label="
+                                            $t('pos.line_actions', {
+                                                name: item.product.name,
+                                            })
+                                        "
+                                    >
+                                        <Ellipsis
+                                            class="size-4"
+                                            aria-hidden="true"
+                                        />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuItem
+                                        v-if="canDiscount"
+                                        @select="
+                                            openDiscounts.add(item.product.id)
+                                        "
+                                    >
+                                        {{ $t('pos.line_discount') }}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        variant="destructive"
+                                        @select="removeItem(index)"
+                                    >
+                                        {{ $t('pos.remove') }}
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                        <QuantityInput
+                            v-model="item.quantity"
+                            class="ml-11 w-36"
+                            :min="1"
+                            :step="quantityStep(item)"
+                            :label="item.product.name"
+                            :aria-label="`${$t('pos.quantity')}: ${item.product.name}`"
+                        />
+                        <div
+                            v-if="canDiscount && showDiscount(item, index)"
+                            class="flex flex-wrap items-center gap-2 pl-11"
+                        >
+                            <Select
+                                v-model="item.discountType"
+                                @update:model-value="
+                                    (value) =>
+                                        (item.discountType =
+                                            value as DiscountType)
+                                "
+                            >
+                                <SelectTrigger
+                                    class="w-16"
+                                    :aria-label="`${$t('pos.discount_type')}: ${item.product.name}`"
+                                >
+                                    <SelectValue>{{
+                                        item.discountType === 'percent'
+                                            ? $t('pos.discount_percent')
+                                            : $t('pos.discount_amount')
+                                    }}</SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="percent">{{
+                                        $t('pos.discount_percent')
+                                    }}</SelectItem>
+                                    <SelectItem value="amount">{{
+                                        $t('pos.discount_amount')
+                                    }}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <Input
+                                v-model="item.discountValue"
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                step="0.01"
+                                :aria-label="`${$t('pos.discount')}: ${item.product.name}`"
+                                :placeholder="$t('pos.discount')"
+                                class="w-28"
+                            />
+                        </div>
                         <p
                             v-for="key in [
                                 `items.${index}.quantity`,
@@ -1426,21 +1464,21 @@ const confirmSale = () => {
                             ]"
                             v-show="errors[key]"
                             :key="key"
-                            class="text-xs text-red-600"
+                            class="pl-11 text-xs text-red-600"
                         >
                             {{ errors[key] }}
                         </p>
                         <p
                             v-if="lineProblem(item)"
-                            class="text-xs text-red-600"
+                            class="pl-11 text-xs text-red-600"
                         >
                             {{ lineProblem(item) }}
                         </p>
                     </li>
                 </ul>
 
-                <Card>
-                    <CardContent class="space-y-2 pt-6">
+                <Card class="py-4">
+                    <CardContent class="space-y-2">
                         <dl class="grid gap-1 text-sm">
                             <div class="flex justify-between">
                                 <dt>{{ $t('pos.subtotal') }}</dt>
@@ -1486,8 +1524,18 @@ const confirmSale = () => {
                         >
                             {{ $t('pos.request_authorization') }}
                         </Button>
+                        <Button
+                            v-if="canDiscount && !showSaleDiscount"
+                            type="button"
+                            variant="link"
+                            size="sm"
+                            class="h-auto p-0 text-muted-foreground"
+                            @click="saleDiscountOpen = true"
+                        >
+                            {{ $t('pos.sale_discount') }}
+                        </Button>
                         <div
-                            v-if="canDiscount"
+                            v-if="canDiscount && showSaleDiscount"
                             class="flex flex-wrap items-center gap-2"
                         >
                             <Label for="sale-discount" class="text-sm">{{

@@ -688,8 +688,28 @@ const focusTendered = (event: Event) => {
     }
 };
 
+// Cash received below its amount is refused by the server too; flag it before charging.
+const tenderedTooLow = (row: PaymentRow) =>
+    row.method === 'cash' &&
+    row.tendered !== '' &&
+    toCents(row.tendered) < toCents(row.amount);
+
+const canConfirm = computed(
+    () =>
+        remaining.value === 0 &&
+        payments.value.every(
+            (row) => toCents(row.amount) > 0 && !tenderedTooLow(row),
+        ),
+);
+
+// Server errors are per row index, so they no longer fit once a row goes.
+const removePayment = (index: number) => {
+    payments.value.splice(index, 1);
+    errors.value = {};
+};
+
 const submitPayment = () => {
-    if (!processing.value && remaining.value === 0) {
+    if (!processing.value && canConfirm.value) {
         confirmSale();
     }
 };
@@ -799,7 +819,8 @@ const addPayment = () => {
         method: payments.value.some((row) => row.method === 'cash')
             ? 'card'
             : 'cash',
-        amount: centsToInput(Math.max(remaining.value, 0)),
+        // Nothing left: start empty so the cashier types the split instead of sending 0.
+        amount: remaining.value > 0 ? centsToInput(remaining.value) : '',
         tendered: '',
         reference: '',
     });
@@ -1881,6 +1902,20 @@ const confirmSale = () => {
                         :key="index"
                         class="grid gap-2 rounded-md border p-3"
                     >
+                        <div
+                            v-if="payments.length > 1"
+                            class="-mb-2 flex justify-end"
+                        >
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                @click="removePayment(index)"
+                            >
+                                <X aria-hidden="true" />
+                                {{ $t('pos.remove') }}
+                            </Button>
+                        </div>
                         <div class="grid gap-2 sm:grid-cols-2">
                             <div class="grid gap-1 sm:col-span-2">
                                 <span
@@ -1940,6 +1975,12 @@ const confirmSale = () => {
                                 step="0.01"
                                 :placeholder="row.amount"
                             />
+                            <p
+                                v-if="tenderedTooLow(row)"
+                                class="text-sm text-red-600"
+                            >
+                                {{ $t('pos.tendered_too_low') }}
+                            </p>
                             <div class="flex flex-wrap gap-2">
                                 <Button
                                     type="button"
@@ -2032,7 +2073,7 @@ const confirmSale = () => {
                         </DialogClose>
                         <Button
                             type="submit"
-                            :disabled="processing || remaining !== 0"
+                            :disabled="processing || !canConfirm"
                         >
                             {{ $t('pos.confirm_sale') }}
                         </Button>

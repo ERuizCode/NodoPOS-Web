@@ -2,9 +2,10 @@
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { Save } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import Heading from '@/components/Heading.vue';
+import { nextCode } from '@/lib/code';
 import InputError from '@/components/InputError.vue';
 import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,8 @@ import type { Register, Store } from '@/types';
 const props = defineProps<{
     register: Register | null;
     stores: Pick<Store, 'id' | 'code' | 'name'>[];
+    takenCodes?: Record<string, string[]>;
+    codeLocked?: boolean;
 }>();
 
 const title = computed(() =>
@@ -36,6 +39,19 @@ const form = computed(() =>
 );
 
 const storeId = ref(props.register?.store_id ?? '');
+const code = ref(
+    props.register?.code ??
+        nextCode('C', props.takenCodes?.[storeId.value] ?? []),
+);
+const name = ref(props.register?.name ?? '');
+const codeTouched = ref(false);
+
+watch(storeId, (value) => {
+    if (!props.register && !codeTouched.value) {
+        code.value = nextCode('C', props.takenCodes?.[value] ?? []);
+    }
+});
+
 const active = ref(props.register?.active ?? true);
 
 const storeLabel = computed(() => {
@@ -101,11 +117,23 @@ defineOptions({
                 <Input
                     id="code"
                     name="code"
+                    v-model="code"
                     class="mt-1 block w-full"
-                    :default-value="register?.code ?? ''"
+                    aria-describedby="code-help"
+                    :readonly="codeLocked"
                     required
                     autocomplete="off"
+                    @input="codeTouched = true"
                 />
+                <p id="code-help" class="text-sm text-muted-foreground">
+                    {{
+                        $t(
+                            codeLocked
+                                ? 'registers.code_locked'
+                                : 'registers.code_help',
+                        )
+                    }}
+                </p>
                 <InputError class="mt-2" :message="errors.code" />
             </div>
 
@@ -114,8 +142,8 @@ defineOptions({
                 <Input
                     id="name"
                     name="name"
+                    v-model="name"
                     class="mt-1 block w-full"
-                    :default-value="register?.name ?? ''"
                     required
                     autocomplete="off"
                 />

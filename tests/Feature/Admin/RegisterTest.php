@@ -3,6 +3,8 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Register;
+use App\Models\RegisterOpening;
+use App\Models\Sale;
 use App\Models\Store;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -27,6 +29,32 @@ class RegisterTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
 
         return User::factory()->create()->givePermissionTo($permission);
+    }
+
+    private function saleFor(Register $register): Sale
+    {
+        $user = User::factory()->create();
+        $opening = RegisterOpening::create([
+            'store_id' => $register->store_id,
+            'register_id' => $register->id,
+            'user_id' => $user->id,
+            'opening_float_cents' => 10000,
+            'opened_at' => now(),
+            'status' => 'open',
+        ]);
+
+        return Sale::create([
+            'store_id' => $register->store_id,
+            'register_id' => $register->id,
+            'user_id' => $user->id,
+            'register_opening_id' => $opening->id,
+            'receipt_number' => "{$register->store->code}-{$register->code}-000001",
+            'sequence' => 1,
+            'sold_at' => now(),
+            'subtotal_cents' => 100,
+            'total_cents' => 100,
+            'status' => 'completed',
+        ]);
     }
 
     public function test_guests_are_redirected_to_login(): void
@@ -240,6 +268,79 @@ class RegisterTest extends TestCase
             'code' => 'C01',
             'name' => 'Caja Principal',
         ]);
+    }
+
+    public function test_register_code_cannot_change_once_it_has_sales(): void
+    {
+        $user = $this->userWithPermission('manage registers');
+        $store = Store::factory()->create();
+        $register = Register::factory()->for($store)->create(['code' => 'C01', 'name' => 'Caja 1']);
+        $this->saleFor($register);
+
+        $this->actingAs($user)
+            ->put(route('admin.registers.update', $register), [
+                'store_id' => $store->id,
+                'code' => 'C02',
+                'name' => 'Caja 1',
+                'active' => '1',
+            ])
+            ->assertSessionHasErrors('code');
+
+        $this->assertDatabaseHas('registers', ['id' => $register->id, 'code' => 'C01']);
+    }
+
+    public function test_register_code_can_be_kept_once_it_has_sales(): void
+    {
+        $user = $this->userWithPermission('manage registers');
+        $store = Store::factory()->create();
+        $register = Register::factory()->for($store)->create(['code' => 'C01', 'name' => 'Caja 1']);
+        $this->saleFor($register);
+
+        $this->actingAs($user)
+            ->put(route('admin.registers.update', $register), [
+                'store_id' => $store->id,
+                'code' => 'c01',
+                'name' => 'Caja Principal',
+                'active' => '1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.registers.index'));
+
+        $this->assertDatabaseHas('registers', ['id' => $register->id, 'code' => 'C01', 'name' => 'Caja Principal']);
+    }
+
+    public function test_register_code_can_change_without_sales(): void
+    {
+        $user = $this->userWithPermission('manage registers');
+        $store = Store::factory()->create();
+        $register = Register::factory()->for($store)->create(['code' => 'C01', 'name' => 'Caja 1']);
+
+        $this->actingAs($user)
+            ->put(route('admin.registers.update', $register), [
+                'store_id' => $store->id,
+                'code' => 'C02',
+                'name' => 'Caja 1',
+                'active' => '1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.registers.index'));
+
+        $this->assertDatabaseHas('registers', ['id' => $register->id, 'code' => 'C02']);
+    }
+
+    public function test_create_page_lists_codes_taken_by_soft_deleted_registers(): void
+    {
+        $user = $this->userWithPermission('manage registers');
+        $store = Store::factory()->create();
+        Register::factory()->for($store)->create(['code' => 'C01']);
+        Register::factory()->for($store)->create(['code' => 'C02'])->delete();
+
+        $this->actingAs($user)
+            ->get(route('admin.registers.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/registers/Form')
+                ->where("takenCodes.{$store->id}", fn ($codes) => collect($codes)->sort()->values()->all() === ['C01', 'C02'])
+            );
     }
 
     public function test_user_with_the_permission_can_soft_delete_a_register(): void

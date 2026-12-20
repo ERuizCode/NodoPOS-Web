@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RegisterRequest;
 use App\Models\Register;
+use App\Models\Sale;
 use App\Models\Store;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,8 @@ class RegisterController extends Controller
         return Inertia::render('admin/registers/Form', [
             'register' => null,
             'stores' => Store::query()->orderBy('code')->get(['id', 'code', 'name']),
+            // The unique index includes soft-deleted registers, so their codes are taken too.
+            'takenCodes' => Register::withTrashed()->get(['store_id', 'code'])->groupBy('store_id')->map->pluck('code'),
         ]);
     }
 
@@ -70,6 +73,8 @@ class RegisterController extends Controller
         return Inertia::render('admin/registers/Form', [
             'register' => $register->only(['id', 'store_id', 'code', 'name', 'active']),
             'stores' => Store::query()->orderBy('code')->get(['id', 'code', 'name']),
+            'codeLocked' => Sale::query()->where('register_id', $register->id)->exists(),
+            'takenCodes' => (object) [],
         ]);
     }
 

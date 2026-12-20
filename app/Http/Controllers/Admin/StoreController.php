@@ -57,6 +57,8 @@ class StoreController extends Controller
             'store' => null,
             'locales' => SetLocale::locales(),
             'defaultLocale' => Setting::values()['default_locale'],
+            // The unique index includes soft-deleted stores, so their codes are taken too.
+            'takenCodes' => Store::withTrashed()->pluck('code'),
         ]);
     }
 
@@ -76,6 +78,8 @@ class StoreController extends Controller
         return Inertia::render('admin/stores/Form', [
             'store' => $store->only(['id', 'code', 'name', 'address', 'phone', 'tax_id', 'legal_name', 'tax_regime', 'postal_code', 'locale', 'active']),
             'locales' => SetLocale::locales(),
+            'codeLocked' => $store->sales()->exists(),
+            'takenCodes' => [],
         ]);
     }
 

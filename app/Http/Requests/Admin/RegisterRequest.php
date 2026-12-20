@@ -3,9 +3,12 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Register;
+use App\Models\Sale;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class RegisterRequest extends FormRequest
 {
@@ -52,5 +55,20 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'active' => ['required', 'boolean'],
         ];
+    }
+
+    /**
+     * @return array<int, Closure>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            $register = $this->route('register');
+
+            // Receipts already printed carry the code, so it freezes once the register has sales.
+            if ($register instanceof Register && Sale::query()->where('register_id', $register->id)->exists() && strtoupper((string) $this->input('code')) !== $register->code) {
+                $validator->errors()->add('code', __('registers.code_locked'));
+            }
+        }];
     }
 }

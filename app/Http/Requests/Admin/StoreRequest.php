@@ -4,9 +4,11 @@ namespace App\Http\Requests\Admin;
 
 use App\Http\Middleware\SetLocale;
 use App\Models\Store;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreRequest extends FormRequest
 {
@@ -65,5 +67,20 @@ class StoreRequest extends FormRequest
             'tax_regime' => __('cfdi.tax_regime'),
             'postal_code' => __('cfdi.postal_code'),
         ];
+    }
+
+    /**
+     * @return array<int, Closure>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            $store = $this->route('store');
+
+            // Receipts already printed carry the code, so it freezes once the store has sales.
+            if ($store instanceof Store && $store->sales()->exists() && strtoupper((string) $this->input('code')) !== $store->code) {
+                $validator->errors()->add('code', __('stores.code_locked'));
+            }
+        }];
     }
 }

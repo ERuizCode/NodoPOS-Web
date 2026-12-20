@@ -2,9 +2,10 @@
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { Languages, Save } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import Heading from '@/components/Heading.vue';
+import { codeFromName, nextCode } from '@/lib/code';
 import InputError from '@/components/InputError.vue';
 import RequiredNote from '@/components/RequiredNote.vue';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,8 @@ const props = defineProps<{
     store: Store | null;
     locales: string[];
     defaultLocale?: string;
+    takenCodes?: string[];
+    codeLocked?: boolean;
 }>();
 
 const title = computed(() => (props.store ? 'stores.edit' : 'stores.new'));
@@ -34,6 +37,18 @@ const form = computed(() =>
         ? StoreController.update.form(props.store.id)
         : StoreController.store.form(),
 );
+
+const code = ref(props.store?.code ?? nextCode('T', props.takenCodes ?? []));
+const name = ref(props.store?.name ?? '');
+const codeTouched = ref(false);
+
+watch(name, (value) => {
+    if (!props.store && !codeTouched.value) {
+        code.value =
+            codeFromName(value, props.takenCodes ?? []) ??
+            nextCode('T', props.takenCodes ?? []);
+    }
+});
 
 const locale = ref(props.store?.locale ?? props.defaultLocale ?? 'es');
 const active = ref(props.store?.active ?? true);
@@ -71,29 +86,41 @@ defineOptions({
         >
             <RequiredNote />
             <div class="grid gap-2">
-                <Label for="code" required>{{ $t('stores.code') }}</Label>
-                <Input
-                    id="code"
-                    name="code"
-                    class="mt-1 block w-full"
-                    :default-value="store?.code ?? ''"
-                    required
-                    autocomplete="off"
-                />
-                <InputError class="mt-2" :message="errors.code" />
-            </div>
-
-            <div class="grid gap-2">
                 <Label for="name" required>{{ $t('stores.name') }}</Label>
                 <Input
                     id="name"
                     name="name"
+                    v-model="name"
                     class="mt-1 block w-full"
-                    :default-value="store?.name ?? ''"
                     required
                     autocomplete="off"
                 />
                 <InputError class="mt-2" :message="errors.name" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="code" required>{{ $t('stores.code') }}</Label>
+                <Input
+                    id="code"
+                    name="code"
+                    v-model="code"
+                    class="mt-1 block w-full"
+                    aria-describedby="code-help"
+                    :readonly="codeLocked"
+                    required
+                    autocomplete="off"
+                    @input="codeTouched = true"
+                />
+                <p id="code-help" class="text-sm text-muted-foreground">
+                    {{
+                        $t(
+                            codeLocked
+                                ? 'stores.code_locked'
+                                : 'stores.code_help',
+                        )
+                    }}
+                </p>
+                <InputError class="mt-2" :message="errors.code" />
             </div>
 
             <div class="grid gap-2">

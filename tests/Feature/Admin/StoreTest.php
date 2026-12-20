@@ -3,6 +3,8 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Register;
+use App\Models\RegisterOpening;
+use App\Models\Sale;
 use App\Models\Store;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -26,6 +28,33 @@ class StoreTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
 
         return User::factory()->create()->givePermissionTo($permission);
+    }
+
+    private function saleFor(Store $store): Sale
+    {
+        $user = User::factory()->create();
+        $register = Register::factory()->for($store)->create();
+        $opening = RegisterOpening::create([
+            'store_id' => $store->id,
+            'register_id' => $register->id,
+            'user_id' => $user->id,
+            'opening_float_cents' => 10000,
+            'opened_at' => now(),
+            'status' => 'open',
+        ]);
+
+        return Sale::create([
+            'store_id' => $store->id,
+            'register_id' => $register->id,
+            'user_id' => $user->id,
+            'register_opening_id' => $opening->id,
+            'receipt_number' => "{$store->code}-{$register->code}-000001",
+            'sequence' => 1,
+            'sold_at' => now(),
+            'subtotal_cents' => 100,
+            'total_cents' => 100,
+            'status' => 'completed',
+        ]);
     }
 
     public function test_guests_are_redirected_to_login(): void
@@ -221,6 +250,75 @@ class StoreTest extends TestCase
             'code' => 'T01',
             'name' => 'Central SA',
         ]);
+    }
+
+    public function test_store_code_cannot_change_once_it_has_sales(): void
+    {
+        $user = $this->userWithPermission('manage stores');
+        $store = Store::factory()->create(['code' => 'T01', 'name' => 'Central']);
+        $this->saleFor($store);
+
+        $this->actingAs($user)
+            ->put(route('admin.stores.update', $store), [
+                'code' => 'T02',
+                'name' => 'Central',
+                'locale' => 'es',
+                'active' => '1',
+            ])
+            ->assertSessionHasErrors('code');
+
+        $this->assertDatabaseHas('stores', ['id' => $store->id, 'code' => 'T01']);
+    }
+
+    public function test_store_code_can_be_kept_once_it_has_sales(): void
+    {
+        $user = $this->userWithPermission('manage stores');
+        $store = Store::factory()->create(['code' => 'T01', 'name' => 'Central']);
+        $this->saleFor($store);
+
+        $this->actingAs($user)
+            ->put(route('admin.stores.update', $store), [
+                'code' => 't01',
+                'name' => 'Central SA',
+                'locale' => 'es',
+                'active' => '1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.stores.index'));
+
+        $this->assertDatabaseHas('stores', ['id' => $store->id, 'code' => 'T01', 'name' => 'Central SA']);
+    }
+
+    public function test_store_code_can_change_without_sales(): void
+    {
+        $user = $this->userWithPermission('manage stores');
+        $store = Store::factory()->create(['code' => 'T01', 'name' => 'Central']);
+
+        $this->actingAs($user)
+            ->put(route('admin.stores.update', $store), [
+                'code' => 'T02',
+                'name' => 'Central',
+                'locale' => 'es',
+                'active' => '1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.stores.index'));
+
+        $this->assertDatabaseHas('stores', ['id' => $store->id, 'code' => 'T02']);
+    }
+
+    public function test_create_page_lists_codes_taken_by_soft_deleted_stores(): void
+    {
+        $user = $this->userWithPermission('manage stores');
+        Store::factory()->create(['code' => 'T01']);
+        Store::factory()->create(['code' => 'T02'])->delete();
+
+        $this->actingAs($user)
+            ->get(route('admin.stores.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/stores/Form')
+                ->where('takenCodes', fn ($codes) => collect($codes)->sort()->values()->all() === ['T01', 'T02'])
+            );
     }
 
     public function test_user_with_the_permission_can_soft_delete_a_store(): void

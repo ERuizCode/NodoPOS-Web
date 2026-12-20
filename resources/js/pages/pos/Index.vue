@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
 import {
-    CircleCheck,
     CircleHelp,
     Ellipsis,
     LayoutGrid,
     List,
     Minus,
     Plus,
-    Printer,
     X,
 } from '@lucide/vue';
 import {
@@ -23,11 +21,12 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import Swal from 'sweetalert2';
 import { toast } from 'vue-sonner';
 import PosController from '@/actions/App/Http/Controllers/PosController';
-import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/Heading.vue';
 import ProductImage from '@/components/ProductImage.vue';
 import ProductPickCard from '@/components/ProductPickCard.vue';
-import RequiredNote from '@/components/RequiredNote.vue';
+import PriceCheckDialog from '@/components/pos/PriceCheckDialog.vue';
+import SaleDoneDialog from '@/components/pos/SaleDoneDialog.vue';
+import SupervisorPinDialog from '@/components/pos/SupervisorPinDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { useTabAccent } from '@/composables/useTabAccent';
@@ -66,6 +65,7 @@ import {
     stepFor,
     toThousandths,
 } from '@/lib/quantity';
+import { printReceipt } from '@/lib/receipt';
 import { lineTotals, saleTotals, unitPrice } from '@/lib/sale';
 import type { SaleDiscount } from '@/lib/sale';
 import type {
@@ -680,67 +680,6 @@ const submitPayment = () => {
 
 // Price check (F6): looks a product up without adding it.
 const priceOpen = ref(false);
-const priceCode = ref('');
-// Results of an earlier check stay in the props: show them only after a check in this opening.
-const priceChecked = ref(false);
-// Each opening gets a number, so a late answer from an earlier one is ignored.
-let priceOpening = 0;
-
-const openPriceCheck = () => {
-    priceOpening++;
-    priceCode.value = '';
-    priceChecked.value = false;
-    priceOpen.value = true;
-};
-
-// The code stays selected so the next scan replaces it.
-const runPriceCheck = (event: KeyboardEvent) => {
-    const field = event.target as HTMLInputElement;
-    const code = priceCode.value.trim();
-    const opening = priceOpening;
-
-    if (code !== '') {
-        router.reload({
-            only: ['priceCheck'],
-            data: { price_check: code },
-            onSuccess: () => {
-                if (opening === priceOpening && priceOpen.value) {
-                    priceChecked.value = true;
-                    field.select();
-                }
-            },
-        });
-    }
-};
-
-// SweetAlert confirmations (discarding a sale) count too.
-// Prints the receipt PDF from a hidden frame so no tab opens. Phones download a PDF in a frame, so they get a tab.
-const printReceipt = (id: string) => {
-    const url = SaleController.receipt.url(id);
-
-    if (isTouch) {
-        window.open(url, '_blank', 'noopener');
-
-        return;
-    }
-
-    document.getElementById('receipt-frame')?.remove();
-    const frame = document.createElement('iframe');
-    frame.id = 'receipt-frame';
-    frame.title = trans('sales.print_receipt');
-    frame.className = 'fixed right-0 bottom-0 size-0 border-0';
-    frame.src = url;
-    frame.onload = () => {
-        try {
-            frame.contentWindow?.focus();
-            frame.contentWindow?.print();
-        } catch {
-            window.open(url, '_blank', 'noopener');
-        }
-    };
-    document.body.appendChild(frame);
-    toast.info(trans('pos.printing'), { id: 'pos-printing', duration: 2000 });
-};
 
 // After charging: the change in large type, P prints and Enter starts the next sale.
 const doneOpen = ref(false);
@@ -761,78 +700,15 @@ watch(
     { immediate: true },
 );
 
-// The dialog focuses its first button (Print); Enter must start the next sale instead.
-const newSaleButton = ref<InstanceType<typeof Button> | null>(null);
-
-const focusNewSale = (event: Event) => {
-    event.preventDefault();
-    (newSaleButton.value?.$el as HTMLElement | undefined)?.focus();
-};
-
 const newSale = () => {
     doneOpen.value = false;
     focusSearch();
 };
 
-const onDoneKey = (event: KeyboardEvent) => {
-    if (
-        (event.key === 'p' || event.key === 'P') &&
-        props.lastSale &&
-        props.receiptPrint !== 'never'
-    ) {
-        event.preventDefault();
-        printReceipt(props.lastSale.id);
-    }
-};
-
 // Supervisor PIN: lets a cashier without the permission give discounts on the next sale.
 const authOpen = ref(false);
-const authSupervisor = ref('');
-const authPin = ref('');
-const authErrors = ref<Record<string, string>>({});
-const authProcessing = ref(false);
 
-const openAuthorization = () => {
-    authSupervisor.value = '';
-    authPin.value = '';
-    authErrors.value = {};
-    authOpen.value = true;
-    router.reload({ only: ['supervisors'] });
-};
-
-const supervisorName = computed(
-    () =>
-        props.supervisors?.find((item) => item.id === authSupervisor.value)
-            ?.name ?? '',
-);
-
-const submitAuthorization = () => {
-    if (authSupervisor.value === '') {
-        authErrors.value = { supervisor_id: trans('pos.choose_supervisor') };
-
-        return;
-    }
-
-    router.post(
-        PosController.authorizeDiscount.url(),
-        { supervisor_id: authSupervisor.value, pin: authPin.value },
-        {
-            preserveState: true,
-            preserveScroll: true,
-            onStart: () => (authProcessing.value = true),
-            onFinish: () => (authProcessing.value = false),
-            onError: (bag) => {
-                authErrors.value = bag;
-                authPin.value = '';
-            },
-            onSuccess: () => {
-                authOpen.value = false;
-                focusSearch();
-            },
-        },
-    );
-};
-
+// SweetAlert confirmations (discarding a sale) count too.
 const anyDialog = () =>
     dialogOpen.value ||
     doneOpen.value ||
@@ -873,7 +749,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         openCharge();
     } else if (event.key === 'F6') {
         event.preventDefault();
-        openPriceCheck();
+        priceOpen.value = true;
     } else if (event.key === 'F8') {
         event.preventDefault();
         park();
@@ -1812,7 +1688,7 @@ const confirmSale = () => {
                             type="button"
                             variant="outline"
                             size="sm"
-                            @click="openAuthorization"
+                            @click="authOpen = true"
                         >
                             {{ $t('pos.request_authorization') }}
                         </Button>
@@ -2161,199 +2037,19 @@ const confirmSale = () => {
             </DialogContent>
         </Dialog>
 
-        <Dialog :open="doneOpen" @update:open="(value) => !value && newSale()">
-            <DialogContent
-                v-if="lastSale"
-                class="text-center sm:max-w-sm"
-                @keydown="onDoneKey"
-                @open-auto-focus="focusNewSale"
-            >
-                <DialogHeader class="items-center sm:text-center">
-                    <CircleCheck
-                        class="size-10 text-green-600 dark:text-green-400"
-                        aria-hidden="true"
-                    />
-                    <DialogTitle>{{
-                        $t('pos.sale_done', {
-                            receipt: lastSale.receipt_number,
-                        })
-                    }}</DialogTitle>
-                    <DialogDescription>
-                        {{ $t('pos.total') }}:
-                        {{ format(lastSale.total_cents) }}
-                    </DialogDescription>
-                </DialogHeader>
-                <div>
-                    <div class="text-sm text-muted-foreground">
-                        {{ $t('pos.change') }}
-                    </div>
-                    <div class="text-5xl font-semibold tabular-nums">
-                        {{ format(lastSale.change_cents) }}
-                    </div>
-                </div>
-                <div class="grid gap-2">
-                    <Button
-                        v-if="receiptPrint !== 'never'"
-                        type="button"
-                        variant="outline"
-                        aria-keyshortcuts="P"
-                        @click="printReceipt(lastSale.id)"
-                    >
-                        <Printer aria-hidden="true" />
-                        {{
-                            receiptPrint === 'always'
-                                ? $t('pos.reprint')
-                                : $t('pos.print')
-                        }}
-                        <kbd class="ml-1 text-xs text-muted-foreground">P</kbd>
-                    </Button>
-                    <Button
-                        ref="newSaleButton"
-                        type="button"
-                        size="lg"
-                        aria-keyshortcuts="Enter"
-                        @click="newSale"
-                    >
-                        {{ $t('pos.new_sale') }}
-                        <kbd class="ml-1 text-xs opacity-80">Enter</kbd>
-                    </Button>
-                </div>
-            </DialogContent>
-        </Dialog>
+        <SaleDoneDialog
+            v-model:open="doneOpen"
+            :last-sale="lastSale"
+            :receipt-print="receiptPrint"
+            @new-sale="newSale"
+        />
 
-        <Dialog v-model:open="authOpen">
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{{
-                        $t('pos.request_authorization')
-                    }}</DialogTitle>
-                    <DialogDescription>
-                        {{ $t('pos.authorization_help') }}
-                    </DialogDescription>
-                </DialogHeader>
-                <form class="grid gap-4" @submit.prevent="submitAuthorization">
-                    <RequiredNote />
-                    <p
-                        v-if="supervisors && supervisors.length === 0"
-                        class="text-sm text-muted-foreground"
-                    >
-                        {{ $t('pos.no_supervisors') }}
-                    </p>
-                    <div class="grid gap-2">
-                        <Label for="auth-supervisor" required>{{
-                            $t('pos.supervisor')
-                        }}</Label>
-                        <Select v-model="authSupervisor">
-                            <SelectTrigger id="auth-supervisor" class="w-full">
-                                <SelectValue
-                                    :placeholder="$t('pos.choose_supervisor')"
-                                    >{{ supervisorName }}</SelectValue
-                                >
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem
-                                    v-for="supervisor in supervisors ?? []"
-                                    :key="supervisor.id"
-                                    :value="supervisor.id"
-                                >
-                                    {{ supervisor.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <p
-                            v-if="authErrors.supervisor_id"
-                            class="text-sm text-red-600"
-                        >
-                            {{ authErrors.supervisor_id }}
-                        </p>
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="auth-pin" required>{{
-                            $t('pin.pin')
-                        }}</Label>
-                        <Input
-                            id="auth-pin"
-                            v-model="authPin"
-                            type="password"
-                            inputmode="numeric"
-                            autocomplete="off"
-                            maxlength="6"
-                            required
-                        />
-                        <p v-if="authErrors.pin" class="text-sm text-red-600">
-                            {{ authErrors.pin }}
-                        </p>
-                    </div>
-                    <DialogFooter class="gap-2">
-                        <DialogClose as-child>
-                            <Button type="button" variant="outline">{{
-                                $t('common.cancel')
-                            }}</Button>
-                        </DialogClose>
-                        <Button type="submit" :disabled="authProcessing">{{
-                            $t('pos.authorize')
-                        }}</Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+        <SupervisorPinDialog
+            v-model:open="authOpen"
+            :supervisors="supervisors"
+            @authorized="focusSearch"
+        />
 
-        <Dialog v-model:open="priceOpen">
-            <DialogContent class="max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>{{ $t('pos.price_check') }}</DialogTitle>
-                    <DialogDescription>
-                        {{ $t('pos.price_check_help') }}
-                    </DialogDescription>
-                </DialogHeader>
-                <Input
-                    v-model="priceCode"
-                    type="search"
-                    autocomplete="off"
-                    :aria-label="$t('pos.search_label')"
-                    :placeholder="$t('pos.search_placeholder')"
-                    @keydown.enter.prevent="runPriceCheck"
-                />
-                <ul
-                    v-if="priceChecked && priceCheck?.length"
-                    class="grid gap-2"
-                    aria-live="polite"
-                >
-                    <li
-                        v-for="product in priceCheck"
-                        :key="product.id"
-                        class="flex items-center justify-between gap-4 rounded-md border p-3"
-                    >
-                        <span class="min-w-0">
-                            <span class="block font-medium">{{
-                                product.name
-                            }}</span>
-                            <span
-                                class="text-sm"
-                                :class="
-                                    product.stock <= 0
-                                        ? 'text-destructive'
-                                        : 'text-muted-foreground'
-                                "
-                            >
-                                {{ $t('pos.stock') }}:
-                                {{ formatQuantity(product.stock) }}
-                                · {{ $t(`units.${product.unit}`) }}
-                            </span>
-                        </span>
-                        <span class="shrink-0 text-lg font-semibold">{{
-                            format(product.price_cents)
-                        }}</span>
-                    </li>
-                </ul>
-                <p
-                    v-else-if="priceChecked"
-                    class="text-sm text-muted-foreground"
-                    aria-live="polite"
-                >
-                    {{ $t('pos.no_results') }}
-                </p>
-            </DialogContent>
-        </Dialog>
+        <PriceCheckDialog v-model:open="priceOpen" :results="priceCheck" />
     </div>
 </template>

@@ -706,6 +706,7 @@ const canConfirm = computed(
 const removePayment = (index: number) => {
     payments.value.splice(index, 1);
     errors.value = {};
+    balanceFirst();
 };
 
 const submitPayment = () => {
@@ -814,7 +815,24 @@ const scrollToCart = () =>
         .getElementById('pos-cart')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+// The first payment takes what the others leave, so typing a card amount lowers the cash.
+const balanceFirst = () => {
+    const [first, ...others] = payments.value;
+
+    if (first) {
+        const rest =
+            totals.value.total -
+            others.reduce((sum, row) => sum + toCents(row.amount), 0);
+        first.amount = centsToInput(Math.max(rest, 0));
+    }
+};
+
 const addPayment = () => {
+    // Cash handed short of its amount: the cash covers what was received and the new payment the rest.
+    payments.value
+        .filter((row) => tenderedTooLow(row))
+        .forEach((row) => (row.amount = centsToInput(toCents(row.tendered))));
+
     payments.value.push({
         method: payments.value.some((row) => row.method === 'cash')
             ? 'card'
@@ -1960,6 +1978,7 @@ const confirmSale = () => {
                                     type="number"
                                     min="0"
                                     step="0.01"
+                                    @input="index > 0 && balanceFirst()"
                                 />
                             </div>
                         </div>

@@ -3,7 +3,6 @@ import { Head, Link } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import Heading from '@/components/Heading.vue';
-import StoresTabs from '@/components/StoresTabs.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,7 +45,6 @@ const search = useSearchVisit(props.filters.search, (search) =>
     <Head :title="$t('registers.title')" />
 
     <div class="flex h-full flex-1 flex-col gap-4 p-4">
-        <StoresTabs />
         <div class="flex flex-wrap items-center justify-between gap-4">
             <Heading :title="$t('registers.title')" />
             <Button as-child>

@@ -75,12 +75,10 @@ class StoreTest extends TestCase
         $this->actingAs($cashier)->delete(route('admin.stores.destroy', $store))->assertForbidden();
     }
 
-    public function test_the_stores_entry_opens_the_first_tab_the_user_may_see(): void
+    public function test_a_user_with_only_manage_registers_cannot_list_stores(): void
     {
         $this->actingAs($this->userWithPermission('manage registers'))
-            ->get(route('admin.stores.index'))->assertRedirect(route('admin.registers.index'));
-        $this->actingAs($this->userWithPermission('pair devices'))
-            ->get(route('admin.stores.index'))->assertRedirect(route('admin.devices.index'));
+            ->get(route('admin.stores.index'))->assertForbidden();
     }
 
     public function test_cashier_is_forbidden_before_validation(): void

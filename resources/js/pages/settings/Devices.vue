@@ -5,7 +5,6 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import DeviceController from '@/actions/App/Http/Controllers/Admin/DeviceController';
 import Heading from '@/components/Heading.vue';
-import StoresTabs from '@/components/StoresTabs.vue';
 import InputError from '@/components/InputError.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
@@ -230,10 +229,9 @@ const revoke = async (device: DeviceRow) => {
 <template>
     <Head :title="$t('devices.title')" />
 
-    <div class="flex h-full min-w-0 flex-1 flex-col gap-4 p-4">
-        <StoresTabs />
+    <div class="flex flex-col space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <Heading :title="$t('devices.title')" />
+            <Heading variant="small" :title="$t('devices.title')" />
             <Button @click="generating = true">
                 {{ $t('devices.generate_code') }}
             </Button>

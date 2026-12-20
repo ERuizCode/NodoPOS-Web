@@ -4,11 +4,13 @@ import {
     Building2,
     Languages,
     LockKeyhole,
+    MonitorSmartphone,
     Palette,
     PersonStanding,
     UserRound,
 } from '@lucide/vue';
 import { computed } from 'vue';
+import DeviceController from '@/actions/App/Http/Controllers/Admin/DeviceController';
 import SettingsController from '@/actions/App/Http/Controllers/Admin/SettingsController';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -60,6 +62,15 @@ const sidebarNavItems = computed<NavItem[]>(() => [
               },
           ]
         : []),
+    ...(page.props.auth.can.includes('pair devices')
+        ? [
+              {
+                  title: 'devices.title',
+                  href: DeviceController.index(),
+                  icon: MonitorSmartphone,
+              },
+          ]
+        : []),
 ]);
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
@@ -103,7 +114,7 @@ const tabAccent = useTabAccent();
 
             <Separator class="my-6 lg:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
+            <div class="min-w-0 flex-1 md:max-w-2xl">
                 <section class="max-w-xl space-y-12">
                     <slot />
                 </section>

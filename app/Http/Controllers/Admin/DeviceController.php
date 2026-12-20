@@ -101,7 +101,7 @@ class DeviceController extends Controller
             ])
             ->values();
 
-        return Inertia::render('admin/devices/Index', [
+        return Inertia::render('settings/Devices', [
             'devices' => $devices,
             'pending' => $pending,
             'registers' => $registers,

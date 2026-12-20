@@ -142,7 +142,7 @@ class DeviceTest extends TestCase
         $response->assertOk();
 
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('admin/devices/Index')
+            ->component('settings/Devices')
             ->has('devices.data', 1)
             ->where('devices.data.0.revoked', false)
             ->has('pending', 1)

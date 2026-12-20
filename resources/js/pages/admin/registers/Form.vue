@@ -54,6 +54,16 @@ watch(storeId, (value) => {
 
 const active = ref(props.register?.active ?? true);
 
+const suggestedName = computed(() => {
+    const match = /^C(\d+)$/i.exec(code.value);
+
+    return props.register || !match
+        ? null
+        : trans('registers.default_name', {
+              number: String(Number(match[1])),
+          });
+});
+
 const storeLabel = computed(() => {
     const store = props.stores.find((option) => option.id === storeId.value);
 
@@ -147,6 +157,17 @@ defineOptions({
                     required
                     autocomplete="off"
                 />
+                <p
+                    v-if="suggestedName && suggestedName !== name"
+                    class="text-sm text-muted-foreground"
+                    aria-live="polite"
+                >
+                    {{
+                        $t('registers.name_suggestion', {
+                            name: suggestedName,
+                        })
+                    }}
+                </p>
                 <InputError class="mt-2" :message="errors.name" />
             </div>
 

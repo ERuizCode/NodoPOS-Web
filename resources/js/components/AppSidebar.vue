@@ -6,6 +6,7 @@ import {
     Boxes,
     ClipboardCheck,
     LayoutGrid,
+    Monitor,
     Package,
     PackagePlus,
     Receipt,
@@ -24,6 +25,7 @@ import { computed } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
+import RegisterController from '@/actions/App/Http/Controllers/Admin/RegisterController';
 import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import SupplierController from '@/actions/App/Http/Controllers/Admin/SupplierController';
@@ -163,12 +165,13 @@ const mainNavGroups: NavGroup[] = [
                 title: 'nav.stores',
                 href: StoreController.index(),
                 icon: Store,
-                // Registers and devices are tabs of this section.
-                permission: [
-                    'manage stores',
-                    'manage registers',
-                    'pair devices',
-                ],
+                permission: 'manage stores',
+            },
+            {
+                title: 'registers.title',
+                href: RegisterController.index(),
+                icon: Monitor,
+                permission: 'manage registers',
             },
             {
                 title: 'nav.users',

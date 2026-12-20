@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { CircleCheck, Ellipsis, Minus, Plus, Printer, X } from '@lucide/vue';
+import {
+    CircleCheck,
+    CircleHelp,
+    Ellipsis,
+    LayoutGrid,
+    List,
+    Minus,
+    Plus,
+    Printer,
+    X,
+} from '@lucide/vue';
 import {
     HoverCardContent,
     HoverCardPortal,
@@ -21,7 +31,7 @@ import RequiredNote from '@/components/RequiredNote.vue';
 import { Badge } from '@/components/ui/badge';
 import { useTabAccent } from '@/composables/useTabAccent';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogClose,
@@ -109,6 +119,9 @@ const cartView = computed(() =>
     cart.value.map((item, index) => ({ item, index })).reverse(),
 );
 const lastAddedId = ref<string | null>(null);
+// Grid or list of products, remembered per device.
+const productView = useStorage<'grid' | 'list'>('pos.product_view', 'grid');
+const shortcutsOpen = ref(false);
 // The sale discount stays folded until asked for, used or rejected, like a line's.
 const saleDiscountOpen = ref(false);
 const showSaleDiscount = computed(
@@ -939,7 +952,9 @@ const confirmSale = () => {
 <template>
     <Head :title="$t('pos.title')" />
 
-    <div class="flex h-full min-w-0 flex-1 flex-col gap-4 p-4 pb-28 lg:pb-4">
+    <div
+        class="flex h-full min-w-0 flex-1 flex-col gap-4 p-4 pb-28 lg:h-[calc(100svh-1rem)] lg:flex-none lg:pb-4"
+    >
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
                 <Heading :title="$t('pos.title')" />
@@ -1085,48 +1100,100 @@ const confirmSale = () => {
             </p>
         </div>
 
-        <Card v-if="lastSale">
-            <CardHeader>
-                <CardTitle class="text-sm font-medium">
-                    {{ $t('pos.last_sale') }}: {{ lastSale.receipt_number }}
-                </CardTitle>
-            </CardHeader>
-            <CardContent class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                <span
-                    >{{ $t('pos.total') }}:
-                    <strong>{{ format(lastSale.total_cents) }}</strong></span
-                >
-                <span
-                    >{{ $t('pos.change') }}:
-                    <strong>{{ format(lastSale.change_cents) }}</strong></span
-                >
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    title="F9"
-                    aria-keyshortcuts="F9"
-                    @click="printReceipt(lastSale.id)"
-                >
-                    {{ $t('sales.print_receipt') }}
-                </Button>
-            </CardContent>
-        </Card>
+        <div
+            v-if="lastSale"
+            class="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-md border px-3 py-1.5 text-sm"
+        >
+            <span class="font-medium"
+                >{{ $t('pos.last_sale') }}: {{ lastSale.receipt_number }}</span
+            >
+            <span
+                >{{ $t('pos.total') }}:
+                <strong>{{ format(lastSale.total_cents) }}</strong></span
+            >
+            <span
+                >{{ $t('pos.change') }}:
+                <strong>{{ format(lastSale.change_cents) }}</strong></span
+            >
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                title="F9"
+                aria-keyshortcuts="F9"
+                @click="printReceipt(lastSale.id)"
+            >
+                {{ $t('sales.print_receipt') }}
+            </Button>
+        </div>
 
-        <div class="grid min-w-0 flex-1 gap-4 lg:grid-cols-3">
-            <div class="min-w-0 space-y-4 lg:col-span-2">
-                <Input
-                    ref="searchInput"
-                    v-model="search"
-                    type="search"
-                    :autofocus="!isTouch"
-                    autocomplete="off"
-                    :aria-label="$t('pos.search_label')"
-                    :placeholder="$t('pos.search_placeholder')"
-                    @input="onSearchInput"
-                    @keydown.enter.prevent="onEnter"
-                />
-                <p class="hidden text-xs text-muted-foreground lg:block">
+        <div
+            class="grid min-w-0 flex-1 gap-4 lg:min-h-0 lg:grid-cols-3 lg:grid-rows-[minmax(0,1fr)]"
+        >
+            <div
+                class="min-w-0 space-y-4 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:gap-3 lg:space-y-0"
+            >
+                <div class="flex gap-2">
+                    <Input
+                        ref="searchInput"
+                        v-model="search"
+                        type="search"
+                        :autofocus="!isTouch"
+                        autocomplete="off"
+                        :aria-label="$t('pos.search_label')"
+                        :placeholder="$t('pos.search_placeholder')"
+                        @input="onSearchInput"
+                        @keydown.enter.prevent="onEnter"
+                    />
+                    <div
+                        class="flex shrink-0 rounded-md border"
+                        role="group"
+                        :aria-label="$t('pos.view')"
+                    >
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            class="rounded-r-none"
+                            :class="{ 'bg-muted': productView === 'grid' }"
+                            :aria-pressed="productView === 'grid'"
+                            :aria-label="$t('pos.view_grid')"
+                            :title="$t('pos.view_grid')"
+                            @click="productView = 'grid'"
+                        >
+                            <LayoutGrid class="size-4" aria-hidden="true" />
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            class="rounded-l-none"
+                            :class="{ 'bg-muted': productView === 'list' }"
+                            :aria-pressed="productView === 'list'"
+                            :aria-label="$t('pos.view_list')"
+                            :title="$t('pos.view_list')"
+                            @click="productView = 'list'"
+                        >
+                            <List class="size-4" aria-hidden="true" />
+                        </Button>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        class="hidden shrink-0 lg:inline-flex"
+                        :aria-expanded="shortcutsOpen"
+                        aria-controls="pos-shortcuts"
+                        @click="shortcutsOpen = !shortcutsOpen"
+                    >
+                        <CircleHelp class="size-4" aria-hidden="true" />
+                        {{ $t('pos.shortcuts') }}
+                    </Button>
+                </div>
+                <p
+                    v-show="shortcutsOpen"
+                    id="pos-shortcuts"
+                    class="text-xs text-muted-foreground"
+                >
                     {{ $t('pos.shortcuts_hint') }}
                 </p>
 
@@ -1170,9 +1237,78 @@ const confirmSale = () => {
                     </Button>
                 </div>
 
+                <ul
+                    v-if="results.length > 0 && productView === 'list'"
+                    class="divide-y rounded-md border lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+                >
+                    <li v-for="product in results" :key="product.id">
+                        <button
+                            type="button"
+                            class="flex w-full items-center gap-3 p-2 text-left text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            :aria-label="
+                                product.variants?.length
+                                    ? $t('pos.variants_of', {
+                                          name: product.name,
+                                          count: String(
+                                              product.variants.length,
+                                          ),
+                                      })
+                                    : $t('pos.add_product', {
+                                          name: product.name,
+                                          price: format(product.price_cents),
+                                          stock: formatQuantity(product.stock),
+                                      })
+                            "
+                            @click="addToCart(product)"
+                        >
+                            <div
+                                class="size-9 shrink-0 overflow-hidden rounded-md border"
+                            >
+                                <ProductImage :src="product.image_url" alt="" />
+                            </div>
+                            <span class="min-w-0 flex-1 truncate font-medium">{{
+                                product.name
+                            }}</span>
+                            <span
+                                v-if="product.variants?.length"
+                                class="shrink-0 text-muted-foreground"
+                                >{{
+                                    $t('pos.variant_count', {
+                                        count: String(product.variants.length),
+                                    })
+                                }}</span
+                            >
+                            <span
+                                v-else
+                                class="shrink-0"
+                                :class="
+                                    product.stock <= 0
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground'
+                                "
+                                >{{ $t('pos.stock') }}:
+                                {{ formatQuantity(product.stock) }}</span
+                            >
+                            <span
+                                class="w-20 shrink-0 text-right font-semibold tabular-nums"
+                                >{{ format(product.price_cents) }}</span
+                            >
+                            <Badge
+                                v-if="inCart(product) > 0"
+                                class="shrink-0 tabular-nums"
+                                >{{ formatQuantity(inCart(product)) }}</Badge
+                            >
+                            <Plus
+                                v-else
+                                class="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </button>
+                    </li>
+                </ul>
                 <div
-                    v-if="results.length > 0"
-                    class="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:max-h-[30rem] lg:overflow-y-auto lg:pr-2 xl:grid-cols-5"
+                    v-else-if="results.length > 0"
+                    class="grid auto-rows-max grid-cols-3 content-start gap-2 sm:grid-cols-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2 xl:grid-cols-5"
                 >
                     <ProductPickCard
                         v-for="product in results"
@@ -1239,7 +1375,7 @@ const confirmSale = () => {
 
             <div
                 id="pos-cart"
-                class="min-w-0 scroll-mt-4 space-y-4 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100svh-6rem)] lg:flex-col lg:gap-4 lg:space-y-0 [&>*]:shrink-0 [&>ul]:shrink"
+                class="min-w-0 scroll-mt-4 space-y-4 lg:flex lg:min-h-0 lg:flex-col lg:gap-3 lg:space-y-0 [&>*]:shrink-0 [&>ul]:shrink"
             >
                 <p
                     v-if="resumedNumber !== null"
@@ -1247,13 +1383,8 @@ const confirmSale = () => {
                 >
                     {{ $t('pos.resumed_parked', { n: String(resumedNumber) }) }}
                 </p>
-                <Card class="gap-3 py-4">
-                    <CardHeader>
-                        <CardTitle class="text-sm font-medium">
-                            {{ $t('pos.customer') }}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent class="space-y-2">
+                <Card class="py-3">
+                    <CardContent class="space-y-2 px-3">
                         <div
                             v-if="customer"
                             class="flex items-center justify-between text-sm"
@@ -1289,7 +1420,7 @@ const confirmSale = () => {
                                 type="search"
                                 autocomplete="off"
                                 :aria-label="$t('pos.customer_search')"
-                                :placeholder="$t('pos.customer_search')"
+                                :placeholder="`${$t('pos.customer')}: ${$t('pos.customer_search')}`"
                                 @input="searchCustomers"
                             />
                             <ul
@@ -1488,12 +1619,20 @@ const confirmSale = () => {
                     </li>
                 </ul>
 
-                <Card class="py-4">
-                    <CardContent class="space-y-2">
+                <Card class="py-3">
+                    <CardContent class="space-y-2 px-3">
                         <dl class="grid gap-1 text-sm">
-                            <div class="flex justify-between">
-                                <dt>{{ $t('pos.subtotal') }}</dt>
-                                <dd>{{ format(totals.gross) }}</dd>
+                            <div
+                                class="flex justify-between gap-3 text-muted-foreground"
+                            >
+                                <div class="flex gap-1">
+                                    <dt>{{ $t('pos.subtotal') }}</dt>
+                                    <dd>{{ format(totals.gross) }}</dd>
+                                </div>
+                                <div class="flex gap-1">
+                                    <dt>{{ $t('pos.tax') }}</dt>
+                                    <dd>{{ format(totals.tax) }}</dd>
+                                </div>
                             </div>
                             <div
                                 v-if="totals.discount > 0"
@@ -1501,10 +1640,6 @@ const confirmSale = () => {
                             >
                                 <dt>{{ $t('pos.discount') }}</dt>
                                 <dd>-{{ format(totals.discount) }}</dd>
-                            </div>
-                            <div class="flex justify-between">
-                                <dt>{{ $t('pos.tax') }}</dt>
-                                <dd>{{ format(totals.tax) }}</dd>
                             </div>
                             <div
                                 class="flex justify-between text-2xl font-semibold"
@@ -1600,28 +1735,31 @@ const confirmSale = () => {
                                 {{ $t('pos.discount_too_large') }}
                             </p>
                         </div>
-                        <Button
-                            type="button"
-                            class="hidden w-full lg:inline-flex"
-                            size="lg"
-                            title="F4"
-                            aria-keyshortcuts="F4"
-                            :disabled="!canCharge"
-                            @click="openCharge"
-                        >
-                            {{ $t('pos.charge') }}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            class="hidden w-full lg:inline-flex"
-                            title="F8"
-                            aria-keyshortcuts="F8"
-                            :disabled="cart.length === 0"
-                            @click="park"
-                        >
-                            {{ $t('pos.park') }}
-                        </Button>
+                        <div class="hidden gap-2 lg:flex">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="lg"
+                                class="flex-1"
+                                title="F8"
+                                aria-keyshortcuts="F8"
+                                :disabled="cart.length === 0"
+                                @click="park"
+                            >
+                                {{ $t('pos.park') }}
+                            </Button>
+                            <Button
+                                type="button"
+                                size="lg"
+                                class="flex-[2]"
+                                title="F4"
+                                aria-keyshortcuts="F4"
+                                :disabled="!canCharge"
+                                @click="openCharge"
+                            >
+                                {{ $t('pos.charge') }}
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
             </div>

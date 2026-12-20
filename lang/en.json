@@ -711,6 +711,7 @@
     "pos.payments": "Payments",
     "pos.method": "Method",
     "pos.amount": "Amount",
+    "pos.cash_received": "Cash received",
     "pos.tendered": "Tendered",
     "pos.change": "Change",
     "pos.reference": "Reference",

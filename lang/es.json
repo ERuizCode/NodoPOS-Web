@@ -711,6 +711,7 @@
     "pos.payments": "Pagos",
     "pos.method": "Método",
     "pos.amount": "Monto",
+    "pos.cash_received": "Efectivo recibido",
     "pos.tendered": "Recibido",
     "pos.change": "Cambio",
     "pos.reference": "Referencia",

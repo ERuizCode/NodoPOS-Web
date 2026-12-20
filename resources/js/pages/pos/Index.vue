@@ -2012,7 +2012,7 @@ const confirmSale = () => {
                         class="grid gap-2 rounded-md bg-muted p-3"
                     >
                         <Label for="payment-tendered">{{
-                            $t('pos.tendered')
+                            $t('pos.cash_received')
                         }}</Label>
                         <Input
                             id="payment-tendered"

@@ -565,7 +565,7 @@
     "registers.edit": "Edit register",
     "registers.store": "Store",
     "registers.code": "Code",
-    "registers.code_help": "Shown on receipts. The store's next free code is suggested; you can change it.",
+    "registers.code_help": "Shown on receipts. Best left automatic.",
     "registers.code_locked": "It can't be changed because the register already has sales.",
     "registers.name": "Name",
     "registers.default_name": "Register :number",

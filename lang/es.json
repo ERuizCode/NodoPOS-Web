@@ -565,7 +565,7 @@
     "registers.edit": "Editar caja",
     "registers.store": "Tienda",
     "registers.code": "Código",
-    "registers.code_help": "Aparece en los tickets. Se sugiere el siguiente libre de la tienda; puedes cambiarlo.",
+    "registers.code_help": "Aparece en los tickets. Se sugiere dejarlo automático.",
     "registers.code_locked": "No se puede cambiar porque la caja ya tiene ventas.",
     "registers.name": "Nombre",
     "registers.default_name": "Caja :number",

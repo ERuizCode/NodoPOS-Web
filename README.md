@@ -24,7 +24,7 @@ NodoPOS Web is the central server and admin panel of **NodoPOS**, a point-of-sal
 - **Catalogs:** products, categories, customers and suppliers, with Excel import and export of products.
 - **Dynamic roles and permissions:** built-in roles (admin, cashier, warehouse) plus custom roles created from the admin panel with granular permissions.
 - **Reports:** sales by day, by store and cashier (per payment method), by product and register closings, exportable to Excel and PDF.
-- **Dashboard:** sales, tickets, average ticket and estimated profit for today, 7 days, 30 days or the month, compared with the previous period; sales by hour or by day, payment methods, categories and top products; alerts with a direct action (low stock, registers open over 12 hours, transfers to receive, customer credit), for all stores or one. Stores, registers, users, roles and linked devices (Dispositivos screen: pairing codes, revoke, last sync) are managed from the admin panel.
+- **Dashboard:** sales, tickets, average ticket and estimated profit for today, 7 days, 30 days or the month, compared with the previous period; sales by hour or by day, payment methods, categories and top products; alerts with a direct action (low stock, registers open over 12 hours, transfers to receive, customer credit), for all stores or one. Stores, registers, users and roles are managed from the admin panel; linked devices (pairing codes, revoke, last sync) from Settings › Devices.
 - **Register PIN:** each user can have a 4 to 6 digit PIN, synced as a bcrypt hash so the desktop can log in offline.
 - **Sync API:** device pairing, status, pull and push endpoints for NodoPOS Desktop registers ([reference](docs/sync-api.md)).
 

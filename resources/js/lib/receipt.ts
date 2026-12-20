@@ -14,6 +14,8 @@ export function printReceipt(id: string): void {
         return;
     }
 
+    // The frame takes focus to print; give it back so keys (Enter on "New sale") keep working.
+    const previous = document.activeElement as HTMLElement | null;
     document.getElementById('receipt-frame')?.remove();
     const frame = document.createElement('iframe');
     frame.id = 'receipt-frame';
@@ -24,6 +26,7 @@ export function printReceipt(id: string): void {
         try {
             frame.contentWindow?.focus();
             frame.contentWindow?.print();
+            previous?.focus();
         } catch {
             window.open(url, '_blank', 'noopener');
         }

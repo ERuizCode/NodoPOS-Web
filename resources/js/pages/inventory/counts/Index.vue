@@ -36,6 +36,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
+import { statusIcon } from '@/lib/status';
 import type {
     InventoryCategory,
     InventoryCountRow,
@@ -193,6 +194,11 @@ const start = () =>
                         }}</TableCell>
                         <TableCell>
                             <Badge :variant="statusVariant(count.status)">
+                                <component
+                                    :is="statusIcon(count.status)"
+                                    v-if="statusIcon(count.status)"
+                                    aria-hidden="true"
+                                />
                                 {{
                                     $t(
                                         `inventory_counts.status_${count.status}`,

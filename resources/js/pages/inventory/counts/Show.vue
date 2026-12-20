@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/table';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { formatQuantity, signed, stepFor, toThousandths } from '@/lib/quantity';
+import { statusIcon } from '@/lib/status';
 import type {
     InventoryCountDetail,
     InventoryCountProduct,
@@ -192,7 +193,14 @@ const step = (unit: string) => stepFor(unit);
                     count.category ?? $t('inventory_counts.all_products')
                 "
             />
-            <Badge>{{ $t(`inventory_counts.status_${count.status}`) }}</Badge>
+            <Badge>
+                <component
+                    :is="statusIcon(count.status)"
+                    v-if="statusIcon(count.status)"
+                    aria-hidden="true"
+                />
+                {{ $t(`inventory_counts.status_${count.status}`) }}
+            </Badge>
         </div>
 
         <div class="grid gap-1 text-sm text-muted-foreground">

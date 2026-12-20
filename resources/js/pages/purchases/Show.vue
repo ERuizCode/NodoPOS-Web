@@ -23,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
+import { statusIcon } from '@/lib/status';
 import type { PurchaseDetail } from '@/types';
 
 const props = defineProps<{
@@ -81,6 +82,11 @@ const cancelPurchase = () => {
                             : 'secondary'
                     "
                 >
+                    <component
+                        :is="statusIcon(purchase.status)"
+                        v-if="statusIcon(purchase.status)"
+                        aria-hidden="true"
+                    />
                     {{ $t(`purchases.statuses.${purchase.status}`) }}
                 </Badge>
             </div>

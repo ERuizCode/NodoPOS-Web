@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
 import {
+    ArrowLeftRight,
+    Banknote,
     CircleHelp,
+    CreditCard,
     Ellipsis,
     LayoutGrid,
     List,
     Minus,
+    NotebookPen,
+    Pause,
     Plus,
+    ScanBarcode,
+    ShoppingCart,
+    UserRound,
     X,
 } from '@lucide/vue';
 import {
@@ -17,6 +25,7 @@ import {
 } from 'reka-ui';
 import { useEventListener, useStorage } from '@vueuse/core';
 import { trans } from 'laravel-vue-i18n';
+import type { Component } from 'vue';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import Swal from 'sweetalert2';
 import { toast } from 'vue-sonner';
@@ -108,6 +117,13 @@ const format = useFormatCents();
 const formatDate = useFormatDate();
 
 const METHODS: PaymentMethod[] = ['cash', 'card', 'transfer'];
+
+const METHOD_ICONS: Record<PaymentMethod, Component> = {
+    cash: Banknote,
+    card: CreditCard,
+    transfer: ArrowLeftRight,
+    credit: NotebookPen,
+};
 
 const searchInput = ref<InstanceType<typeof Input> | null>(null);
 const search = ref('');
@@ -1034,17 +1050,24 @@ const confirmSale = () => {
                 class="min-w-0 space-y-4 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:gap-3 lg:space-y-0"
             >
                 <div class="flex gap-2">
-                    <Input
-                        ref="searchInput"
-                        v-model="search"
-                        type="search"
-                        :autofocus="!isTouch"
-                        autocomplete="off"
-                        :aria-label="$t('pos.search_label')"
-                        :placeholder="$t('pos.search_placeholder')"
-                        @input="onSearchInput"
-                        @keydown.enter.prevent="onEnter"
-                    />
+                    <div class="relative min-w-0 flex-1">
+                        <ScanBarcode
+                            class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden="true"
+                        />
+                        <Input
+                            ref="searchInput"
+                            v-model="search"
+                            type="search"
+                            class="pl-8"
+                            :autofocus="!isTouch"
+                            autocomplete="off"
+                            :aria-label="$t('pos.search_label')"
+                            :placeholder="$t('pos.search_placeholder')"
+                            @input="onSearchInput"
+                            @keydown.enter.prevent="onEnter"
+                        />
+                    </div>
                     <div
                         class="flex shrink-0 rounded-md border"
                         role="group"
@@ -1337,14 +1360,21 @@ const confirmSale = () => {
                             </Button>
                         </div>
                         <template v-else>
-                            <Input
-                                v-model="customerSearch"
-                                type="search"
-                                autocomplete="off"
-                                :aria-label="$t('pos.customer_search')"
-                                :placeholder="`${$t('pos.customer')}: ${$t('pos.customer_search')}`"
-                                @input="searchCustomers"
-                            />
+                            <div class="relative min-w-0 flex-1">
+                                <UserRound
+                                    class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <Input
+                                    v-model="customerSearch"
+                                    type="search"
+                                    class="pl-8"
+                                    autocomplete="off"
+                                    :aria-label="$t('pos.customer_search')"
+                                    :placeholder="`${$t('pos.customer')}: ${$t('pos.customer_search')}`"
+                                    @input="searchCustomers"
+                                />
+                            </div>
                             <ul
                                 v-if="customerSearch.trim() !== ''"
                                 class="divide-y rounded-md border text-sm"
@@ -1376,6 +1406,10 @@ const confirmSale = () => {
                     v-if="cart.length === 0"
                     class="rounded-md border p-6 text-center text-sm text-muted-foreground"
                 >
+                    <ShoppingCart
+                        class="mx-auto mb-2 size-6"
+                        aria-hidden="true"
+                    />
                     {{ $t('pos.empty_cart') }}
                 </p>
 
@@ -1768,6 +1802,7 @@ const confirmSale = () => {
                                 :disabled="cart.length === 0"
                                 @click="park"
                             >
+                                <Pause aria-hidden="true" />
                                 {{ $t('pos.park') }}
                             </Button>
                             <Button
@@ -1779,6 +1814,7 @@ const confirmSale = () => {
                                 :disabled="!canCharge"
                                 @click="openCharge"
                             >
+                                <Banknote aria-hidden="true" />
                                 {{ $t('pos.charge') }}
                                 {{ format(totals.total) }}
                             </Button>
@@ -1812,6 +1848,7 @@ const confirmSale = () => {
                 :disabled="cart.length === 0"
                 @click="park"
             >
+                <Pause aria-hidden="true" />
                 {{ $t('pos.park') }}
             </Button>
             <Button
@@ -1820,6 +1857,7 @@ const confirmSale = () => {
                 :disabled="!canCharge"
                 @click="openCharge"
             >
+                <Banknote aria-hidden="true" />
                 {{ $t('pos.charge') }} {{ format(totals.total) }}
             </Button>
         </div>
@@ -1844,39 +1882,38 @@ const confirmSale = () => {
                         class="grid gap-2 rounded-md border p-3"
                     >
                         <div class="grid gap-2 sm:grid-cols-2">
-                            <div class="grid gap-1">
-                                <Label :for="`payment-method-${index}`">{{
-                                    $t('pos.method')
-                                }}</Label>
-                                <Select
-                                    v-model="row.method"
-                                    @update:model-value="
-                                        (value) =>
-                                            (row.method =
-                                                value as PaymentMethod)
-                                    "
+                            <div class="grid gap-1 sm:col-span-2">
+                                <span
+                                    :id="`payment-method-${index}`"
+                                    class="text-sm font-medium"
                                 >
-                                    <SelectTrigger
-                                        :id="`payment-method-${index}`"
-                                        class="w-full"
-                                        :aria-label="$t('pos.method')"
+                                    {{ $t('pos.method') }}
+                                </span>
+                                <div
+                                    role="group"
+                                    :aria-labelledby="`payment-method-${index}`"
+                                    class="flex flex-wrap gap-2"
+                                >
+                                    <Button
+                                        v-for="method in methods"
+                                        :key="method"
+                                        type="button"
+                                        size="sm"
+                                        :variant="
+                                            row.method === method
+                                                ? 'default'
+                                                : 'outline'
+                                        "
+                                        :aria-pressed="row.method === method"
+                                        @click="row.method = method"
                                     >
-                                        <SelectValue>{{
-                                            $t(`payment_methods.${row.method}`)
-                                        }}</SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem
-                                            v-for="method in methods"
-                                            :key="method"
-                                            :value="method"
-                                        >
-                                            {{
-                                                $t(`payment_methods.${method}`)
-                                            }}
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                        <component
+                                            :is="METHOD_ICONS[method]"
+                                            aria-hidden="true"
+                                        />
+                                        {{ $t(`payment_methods.${method}`) }}
+                                    </Button>
+                                </div>
                             </div>
                             <div class="grid gap-1">
                                 <Label :for="`payment-amount-${index}`">{{

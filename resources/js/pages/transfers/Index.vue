@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Eye } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import StockTransferController from '@/actions/App/Http/Controllers/StockTransferController';
 import Heading from '@/components/Heading.vue';
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/table';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
+import { statusIcon } from '@/lib/status';
 import type { Paginated, TransferRow, TransferStatus } from '@/types';
 
 defineOptions({
@@ -144,6 +146,11 @@ const formatDate = (value: string | null) => (value ? formatAt(value) : '');
                                         : 'secondary'
                                 "
                             >
+                                <component
+                                    :is="statusIcon(transfer.status)"
+                                    v-if="statusIcon(transfer.status)"
+                                    aria-hidden="true"
+                                />
                                 {{ $t(`transfers.status_${transfer.status}`) }}
                             </Badge>
                         </TableCell>
@@ -157,6 +164,7 @@ const formatDate = (value: string | null) => (value ? formatAt(value) : '');
                                     "
                                     :aria-label="`${$t('transfers.view')}: ${transfer.from} → ${transfer.to}`"
                                 >
+                                    <Eye aria-hidden="true" />
                                     {{ $t('transfers.view') }}
                                 </Link>
                             </Button>

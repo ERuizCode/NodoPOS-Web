@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Pencil, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import CustomerController from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import Heading from '@/components/Heading.vue';
@@ -182,6 +183,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                             CustomerController.edit(customer.id)
                                         "
                                     >
+                                        <Pencil aria-hidden="true" />
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
@@ -200,6 +202,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                         )
                                     "
                                 >
+                                    <Trash2 aria-hidden="true" />
                                     {{ $t('Delete') }}
                                 </Button>
                             </div>

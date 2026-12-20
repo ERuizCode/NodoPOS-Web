@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { Pencil, Trash2 } from '@lucide/vue';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import Heading from '@/components/Heading.vue';
 import StoresTabs from '@/components/StoresTabs.vue';
@@ -118,6 +119,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                     <Link
                                         :href="StoreController.edit(store.id)"
                                     >
+                                        <Pencil aria-hidden="true" />
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
@@ -136,6 +138,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                         )
                                     "
                                 >
+                                    <Trash2 aria-hidden="true" />
                                     {{ $t('Delete') }}
                                 </Button>
                             </div>

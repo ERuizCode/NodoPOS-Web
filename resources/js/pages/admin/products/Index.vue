@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import ProductController from '@/actions/App/Http/Controllers/Admin/ProductController';
 import Heading from '@/components/Heading.vue';
@@ -258,6 +259,7 @@ const submitImport = () => {
                                             ProductController.edit(product.id)
                                         "
                                     >
+                                        <Pencil aria-hidden="true" />
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
@@ -276,6 +278,7 @@ const submitImport = () => {
                                         )
                                     "
                                 >
+                                    <Trash2 aria-hidden="true" />
                                     {{ $t('Delete') }}
                                 </Button>
                             </div>

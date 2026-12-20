@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/table';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { formatQuantity, isWholeUnit, toThousandths } from '@/lib/quantity';
+import { statusIcon } from '@/lib/status';
 import type { TransferDetail, TransferItem } from '@/types';
 
 defineOptions({
@@ -115,7 +116,14 @@ const cancel = () =>
         <div class="flex flex-wrap items-start justify-between gap-2">
             <Heading :title="`${transfer.from} → ${transfer.to}`" />
             <div class="flex items-center gap-2">
-                <Badge>{{ $t(`transfers.status_${transfer.status}`) }}</Badge>
+                <Badge>
+                    <component
+                        :is="statusIcon(transfer.status)"
+                        v-if="statusIcon(transfer.status)"
+                        aria-hidden="true"
+                    />
+                    {{ $t(`transfers.status_${transfer.status}`) }}
+                </Badge>
                 <Button variant="outline" size="sm" as-child>
                     <Link :href="StockTransferController.index()">{{
                         $t('transfers.back')

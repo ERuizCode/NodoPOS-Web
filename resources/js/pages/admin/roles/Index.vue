@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { Pencil, Trash2 } from '@lucide/vue';
 import RoleController from '@/actions/App/Http/Controllers/Admin/RoleController';
 import Heading from '@/components/Heading.vue';
 import Pagination from '@/components/Pagination.vue';
@@ -110,6 +111,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                     as-child
                                 >
                                     <Link :href="RoleController.edit(role.id)">
+                                        <Pencil aria-hidden="true" />
                                         {{ $t('Edit') }}
                                     </Link>
                                 </Button>
@@ -127,6 +129,7 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                         )
                                     "
                                 >
+                                    <Trash2 aria-hidden="true" />
                                     {{ $t('Delete') }}
                                 </Button>
                             </div>

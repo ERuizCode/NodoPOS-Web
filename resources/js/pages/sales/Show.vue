@@ -25,6 +25,7 @@ import QuantityInput from '@/components/QuantityInput.vue';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity, toThousandths } from '@/lib/quantity';
+import { statusIcon } from '@/lib/status';
 import type { SaleDetail, SaleReturn } from '@/types';
 
 const props = defineProps<{
@@ -152,6 +153,11 @@ const returnSale = () => {
                             : 'secondary'
                     "
                 >
+                    <component
+                        :is="statusIcon(sale.status)"
+                        v-if="statusIcon(sale.status)"
+                        aria-hidden="true"
+                    />
                     {{ $t(`sales.statuses.${sale.status}`) }}
                 </Badge>
             </div>

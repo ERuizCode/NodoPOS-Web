@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Eye } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
@@ -29,6 +30,7 @@ import {
 import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
 import { useFormatCents } from '@/lib/money';
+import { statusIcon } from '@/lib/status';
 import type {
     Paginated,
     PurchaseFilters,
@@ -218,6 +220,11 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
                                     : 'secondary'
                             "
                         >
+                            <component
+                                :is="statusIcon(purchase.status)"
+                                v-if="statusIcon(purchase.status)"
+                                aria-hidden="true"
+                            />
                             {{ $t(`purchases.statuses.${purchase.status}`) }}
                         </Badge>
                     </div>
@@ -239,6 +246,7 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
                                 :href="PurchaseController.show(purchase.id)"
                                 :aria-label="`${$t('purchases.view')}: ${formatDate(purchase.purchased_at)}`"
                             >
+                                <Eye aria-hidden="true" />
                                 {{ $t('purchases.view') }}
                             </Link>
                         </Button>
@@ -293,6 +301,11 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
                                         : 'secondary'
                                 "
                             >
+                                <component
+                                    :is="statusIcon(purchase.status)"
+                                    v-if="statusIcon(purchase.status)"
+                                    aria-hidden="true"
+                                />
                                 {{
                                     $t(`purchases.statuses.${purchase.status}`)
                                 }}
@@ -304,6 +317,7 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
                                     :href="PurchaseController.show(purchase.id)"
                                     :aria-label="`${$t('purchases.view')}: ${formatDate(purchase.purchased_at)}`"
                                 >
+                                    <Eye aria-hidden="true" />
                                     {{ $t('purchases.view') }}
                                 </Link>
                             </Button>

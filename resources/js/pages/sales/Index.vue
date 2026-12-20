@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Eye } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
@@ -29,6 +30,7 @@ import {
 import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
 import { useFormatCents } from '@/lib/money';
+import { statusIcon } from '@/lib/status';
 import type {
     Paginated,
     SaleFilterOption,
@@ -219,6 +221,11 @@ watch(storeId, () => {
                                     : 'secondary'
                             "
                         >
+                            <component
+                                :is="statusIcon(sale.status)"
+                                v-if="statusIcon(sale.status)"
+                                aria-hidden="true"
+                            />
                             {{ $t(`sales.statuses.${sale.status}`) }}
                         </Badge>
                     </div>
@@ -235,6 +242,7 @@ watch(storeId, () => {
                                 :href="SaleController.show(sale.id)"
                                 :aria-label="`${$t('sales.view')}: ${sale.receipt_number}`"
                             >
+                                <Eye aria-hidden="true" />
                                 {{ $t('sales.view') }}
                             </Link>
                         </Button>
@@ -282,6 +290,11 @@ watch(storeId, () => {
                                         : 'secondary'
                                 "
                             >
+                                <component
+                                    :is="statusIcon(sale.status)"
+                                    v-if="statusIcon(sale.status)"
+                                    aria-hidden="true"
+                                />
                                 {{ $t(`sales.statuses.${sale.status}`) }}
                             </Badge>
                         </TableCell>
@@ -291,6 +304,7 @@ watch(storeId, () => {
                                     :href="SaleController.show(sale.id)"
                                     :aria-label="`${$t('sales.view')}: ${sale.receipt_number}`"
                                 >
+                                    <Eye aria-hidden="true" />
                                     {{ $t('sales.view') }}
                                 </Link>
                             </Button>

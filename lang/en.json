@@ -540,6 +540,7 @@
     "stores.code": "Code",
     "stores.code_help": "Shown on receipts. Best left automatic; you can change it until the store has sales.",
     "stores.code_suggestion": "Suggested from the name: :code",
+    "stores.name_help": "For example, for “Downtown Store” the suggested code is DOWNTOWN, or its equivalent.",
     "stores.code_locked": "It can't be changed because the store already has sales.",
     "stores.name": "Name",
     "stores.phone": "Phone",

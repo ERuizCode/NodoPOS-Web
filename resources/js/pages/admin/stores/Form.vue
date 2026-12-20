@@ -87,13 +87,9 @@ defineOptions({
                     name="name"
                     v-model="name"
                     class="mt-1 block w-full"
-                    aria-describedby="name-help"
                     required
                     autocomplete="off"
                 />
-                <p id="name-help" class="text-sm text-muted-foreground">
-                    {{ $t('stores.name_help') }}
-                </p>
                 <InputError class="mt-2" :message="errors.name" />
             </div>
 

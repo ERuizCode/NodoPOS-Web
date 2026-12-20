@@ -30,7 +30,7 @@ import {
 import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
 import { useFormatCents } from '@/lib/money';
-import { statusIcon } from '@/lib/status';
+import { statusIcon, statusVariant } from '@/lib/status';
 import type {
     Paginated,
     SaleFilterOption,
@@ -214,13 +214,7 @@ watch(storeId, () => {
                         <span class="font-medium break-all">{{
                             sale.receipt_number
                         }}</span>
-                        <Badge
-                            :variant="
-                                sale.status === 'cancelled'
-                                    ? 'destructive'
-                                    : 'secondary'
-                            "
-                        >
+                        <Badge :variant="statusVariant(sale.status)">
                             <component
                                 :is="statusIcon(sale.status)"
                                 v-if="statusIcon(sale.status)"
@@ -283,13 +277,7 @@ watch(storeId, () => {
                             format(sale.total_cents)
                         }}</TableCell>
                         <TableCell>
-                            <Badge
-                                :variant="
-                                    sale.status === 'cancelled'
-                                        ? 'destructive'
-                                        : 'secondary'
-                                "
-                            >
+                            <Badge :variant="statusVariant(sale.status)">
                                 <component
                                     :is="statusIcon(sale.status)"
                                     v-if="statusIcon(sale.status)"

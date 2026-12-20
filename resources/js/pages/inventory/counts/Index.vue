@@ -37,7 +37,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
-import { statusIcon } from '@/lib/status';
+import { statusIcon, statusVariant } from '@/lib/status';
 import type {
     InventoryCategory,
     InventoryCountRow,
@@ -80,13 +80,6 @@ watch(storeFilter, (value) =>
 const formatAt = useFormatDate();
 
 const formatDate = (value: string | null) => (value ? formatAt(value) : '');
-
-const statusVariant = (status: InventoryCountRow['status']) =>
-    status === 'open'
-        ? 'default'
-        : status === 'applied'
-          ? 'secondary'
-          : 'outline';
 
 const startOpen = ref(false);
 const storeId = ref(props.stores[0]?.id ?? '');

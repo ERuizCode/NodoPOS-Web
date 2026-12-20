@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/table';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { formatQuantity, isWholeUnit, toThousandths } from '@/lib/quantity';
-import { statusIcon } from '@/lib/status';
+import { statusIcon, statusVariant } from '@/lib/status';
 import type { TransferDetail, TransferItem } from '@/types';
 
 defineOptions({
@@ -116,7 +116,7 @@ const cancel = () =>
         <div class="flex flex-wrap items-start justify-between gap-2">
             <Heading :title="`${transfer.from} → ${transfer.to}`" />
             <div class="flex items-center gap-2">
-                <Badge>
+                <Badge :variant="statusVariant(transfer.status)">
                     <component
                         :is="statusIcon(transfer.status)"
                         v-if="statusIcon(transfer.status)"

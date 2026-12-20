@@ -30,7 +30,7 @@ import {
 import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
 import { useFormatCents } from '@/lib/money';
-import { statusIcon } from '@/lib/status';
+import { statusIcon, statusVariant } from '@/lib/status';
 import type {
     Paginated,
     PurchaseFilters,
@@ -214,13 +214,7 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
                         <span class="font-medium break-words">{{
                             purchase.supplier ?? $t('purchases.no_supplier')
                         }}</span>
-                        <Badge
-                            :variant="
-                                purchase.status === 'cancelled'
-                                    ? 'destructive'
-                                    : 'secondary'
-                            "
-                        >
+                        <Badge :variant="statusVariant(purchase.status)">
                             <component
                                 :is="statusIcon(purchase.status)"
                                 v-if="statusIcon(purchase.status)"
@@ -295,13 +289,7 @@ watch([storeId, supplierId, status, dateFrom, dateTo, search], () => visit());
                             format(purchase.total_cents)
                         }}</TableCell>
                         <TableCell>
-                            <Badge
-                                :variant="
-                                    purchase.status === 'cancelled'
-                                        ? 'destructive'
-                                        : 'secondary'
-                                "
-                            >
+                            <Badge :variant="statusVariant(purchase.status)">
                                 <component
                                     :is="statusIcon(purchase.status)"
                                     v-if="statusIcon(purchase.status)"

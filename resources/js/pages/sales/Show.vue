@@ -26,7 +26,7 @@ import QuantityInput from '@/components/QuantityInput.vue';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity, toThousandths } from '@/lib/quantity';
-import { statusIcon } from '@/lib/status';
+import { statusIcon, statusVariant } from '@/lib/status';
 import type { SaleDetail, SaleReturn } from '@/types';
 
 const props = defineProps<{
@@ -147,13 +147,7 @@ const returnSale = () => {
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
                 <Heading :title="sale.receipt_number" />
-                <Badge
-                    :variant="
-                        sale.status === 'cancelled'
-                            ? 'destructive'
-                            : 'secondary'
-                    "
-                >
+                <Badge :variant="statusVariant(sale.status)">
                     <component
                         :is="statusIcon(sale.status)"
                         v-if="statusIcon(sale.status)"
@@ -317,6 +311,42 @@ const returnSale = () => {
             </div>
         </div>
 
+        <Card
+            v-if="sale.status === 'cancelled'"
+            class="border-destructive bg-destructive/5"
+        >
+            <CardContent class="pt-6">
+                <dl class="grid gap-3 text-sm sm:grid-cols-3">
+                    <div>
+                        <dt class="text-muted-foreground">
+                            {{ $t('sales.cancelled_by') }}
+                        </dt>
+                        <dd class="font-medium">{{ sale.cancelled_by }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-muted-foreground">
+                            {{ $t('sales.cancelled_at') }}
+                        </dt>
+                        <dd class="font-medium">
+                            {{
+                                sale.cancelled_at
+                                    ? formatDate(sale.cancelled_at)
+                                    : ''
+                            }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-muted-foreground">
+                            {{ $t('sales.cancel_reason') }}
+                        </dt>
+                        <dd class="font-medium break-words">
+                            {{ sale.cancellation_reason }}
+                        </dd>
+                    </div>
+                </dl>
+            </CardContent>
+        </Card>
+
         <Card>
             <CardHeader>
                 <CardTitle class="text-sm font-medium">
@@ -371,39 +401,6 @@ const returnSale = () => {
                         </dt>
                         <dd class="font-medium break-words">
                             {{ sale.discount_authorized_by }}
-                        </dd>
-                    </div>
-                </dl>
-            </CardContent>
-        </Card>
-
-        <Card v-if="sale.status === 'cancelled'" class="border-destructive">
-            <CardContent class="pt-6">
-                <dl class="grid gap-3 text-sm sm:grid-cols-3">
-                    <div>
-                        <dt class="text-muted-foreground">
-                            {{ $t('sales.cancelled_by') }}
-                        </dt>
-                        <dd class="font-medium">{{ sale.cancelled_by }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-muted-foreground">
-                            {{ $t('sales.cancelled_at') }}
-                        </dt>
-                        <dd class="font-medium">
-                            {{
-                                sale.cancelled_at
-                                    ? formatDate(sale.cancelled_at)
-                                    : ''
-                            }}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt class="text-muted-foreground">
-                            {{ $t('sales.cancel_reason') }}
-                        </dt>
-                        <dd class="font-medium break-words">
-                            {{ sale.cancellation_reason }}
                         </dd>
                     </div>
                 </dl>

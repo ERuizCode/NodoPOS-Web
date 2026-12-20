@@ -155,7 +155,16 @@ const search = useSearchVisit(props.filters.search, (search) =>
                                     customer.credit_balance_cents !== 0
                                 "
                             >
-                                {{ format(customer.credit_balance_cents) }}
+                                <span
+                                    :class="
+                                        customer.credit_balance_cents > 0
+                                            ? 'font-medium text-red-600 dark:text-red-400'
+                                            : ''
+                                    "
+                                    >{{
+                                        format(customer.credit_balance_cents)
+                                    }}</span
+                                >
                                 <div class="text-xs text-muted-foreground">
                                     {{ $t('credit.limit') }}:
                                     {{ format(customer.credit_limit_cents) }}

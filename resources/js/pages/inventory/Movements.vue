@@ -147,7 +147,9 @@ const target = () => ({
                         <span
                             class="font-semibold"
                             :class="
-                                movement.quantity < 0 ? 'text-destructive' : ''
+                                movement.quantity < 0
+                                    ? 'text-destructive'
+                                    : 'text-green-700 dark:text-green-400'
                             "
                         >
                             {{ signed(movement.quantity) }}
@@ -216,7 +218,9 @@ const target = () => ({
                         <TableCell
                             class="text-right font-medium"
                             :class="
-                                movement.quantity < 0 ? 'text-destructive' : ''
+                                movement.quantity < 0
+                                    ? 'text-destructive'
+                                    : 'text-green-700 dark:text-green-400'
                             "
                         >
                             {{ signed(movement.quantity) }}

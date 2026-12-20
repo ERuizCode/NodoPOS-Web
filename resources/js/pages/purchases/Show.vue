@@ -23,7 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { useFormatCents } from '@/lib/money';
 import { formatQuantity } from '@/lib/quantity';
-import { statusIcon } from '@/lib/status';
+import { statusIcon, statusVariant } from '@/lib/status';
 import type { PurchaseDetail } from '@/types';
 
 const props = defineProps<{
@@ -75,13 +75,7 @@ const cancelPurchase = () => {
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
                 <Heading :title="$t('purchases.detail')" />
-                <Badge
-                    :variant="
-                        purchase.status === 'cancelled'
-                            ? 'destructive'
-                            : 'secondary'
-                    "
-                >
+                <Badge :variant="statusVariant(purchase.status)">
                     <component
                         :is="statusIcon(purchase.status)"
                         v-if="statusIcon(purchase.status)"
@@ -144,6 +138,44 @@ const cancelPurchase = () => {
             </div>
         </div>
 
+        <Card
+            v-if="purchase.status === 'cancelled'"
+            class="border-destructive bg-destructive/5"
+        >
+            <CardContent class="pt-6">
+                <dl class="grid gap-3 text-sm sm:grid-cols-3">
+                    <div>
+                        <dt class="text-muted-foreground">
+                            {{ $t('purchases.cancelled_by') }}
+                        </dt>
+                        <dd class="font-medium break-words">
+                            {{ purchase.cancelled_by }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-muted-foreground">
+                            {{ $t('purchases.cancelled_at') }}
+                        </dt>
+                        <dd class="font-medium">
+                            {{
+                                purchase.cancelled_at
+                                    ? formatDate(purchase.cancelled_at)
+                                    : ''
+                            }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-muted-foreground">
+                            {{ $t('purchases.cancel_reason') }}
+                        </dt>
+                        <dd class="font-medium break-words">
+                            {{ purchase.cancellation_reason }}
+                        </dd>
+                    </div>
+                </dl>
+            </CardContent>
+        </Card>
+
         <Card>
             <CardContent class="pt-6">
                 <dl class="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -195,41 +227,6 @@ const cancelPurchase = () => {
                         </dt>
                         <dd class="font-medium break-words whitespace-pre-line">
                             {{ purchase.notes }}
-                        </dd>
-                    </div>
-                </dl>
-            </CardContent>
-        </Card>
-
-        <Card v-if="purchase.status === 'cancelled'" class="border-destructive">
-            <CardContent class="pt-6">
-                <dl class="grid gap-3 text-sm sm:grid-cols-3">
-                    <div>
-                        <dt class="text-muted-foreground">
-                            {{ $t('purchases.cancelled_by') }}
-                        </dt>
-                        <dd class="font-medium break-words">
-                            {{ purchase.cancelled_by }}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt class="text-muted-foreground">
-                            {{ $t('purchases.cancelled_at') }}
-                        </dt>
-                        <dd class="font-medium">
-                            {{
-                                purchase.cancelled_at
-                                    ? formatDate(purchase.cancelled_at)
-                                    : ''
-                            }}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt class="text-muted-foreground">
-                            {{ $t('purchases.cancel_reason') }}
-                        </dt>
-                        <dd class="font-medium break-words">
-                            {{ purchase.cancellation_reason }}
                         </dd>
                     </div>
                 </dl>

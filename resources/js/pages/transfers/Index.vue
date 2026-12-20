@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/table';
 import { useFormatDate } from '@/composables/useFormatDate';
 import { ALL, fromSelect } from '@/lib/filters';
-import { statusIcon } from '@/lib/status';
+import { statusIcon, statusVariant } from '@/lib/status';
 import type { Paginated, TransferRow, TransferStatus } from '@/types';
 
 defineOptions({
@@ -140,13 +140,7 @@ const formatDate = (value: string | null) => (value ? formatAt(value) : '');
                             transfer.items_count
                         }}</TableCell>
                         <TableCell>
-                            <Badge
-                                :variant="
-                                    transfer.status === 'sent'
-                                        ? 'default'
-                                        : 'secondary'
-                                "
-                            >
+                            <Badge :variant="statusVariant(transfer.status)">
                                 <component
                                     :is="statusIcon(transfer.status)"
                                     v-if="statusIcon(transfer.status)"

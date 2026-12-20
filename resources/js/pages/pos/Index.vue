@@ -2061,7 +2061,13 @@ const confirmSale = () => {
                     <dl class="grid gap-1 text-sm">
                         <div class="flex justify-between">
                             <dt>{{ $t('pos.remaining') }}</dt>
-                            <dd :class="remaining !== 0 ? 'text-red-600' : ''">
+                            <dd
+                                :class="
+                                    remaining !== 0
+                                        ? 'text-red-600'
+                                        : 'text-green-700 dark:text-green-400'
+                                "
+                            >
                                 {{ format(remaining) }}
                             </dd>
                         </div>

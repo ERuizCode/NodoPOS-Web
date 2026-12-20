@@ -178,7 +178,7 @@ Eager loading, pagination, indexes, cache for almost-fixed data (including trans
 - Reports need `view reports`; exporting also needs `export reports`. Four reports: sales by day, by store and cashier (amount per payment method), by product, and register closings. They cover only the user's stores; a foreign `store_id` is ignored.
 - Only completed sales count in totals; cancelled sales are shown apart. Days are days in `APP_DISPLAY_TIMEZONE`, bucketed in PHP so the queries stay portable to SQLite; the range defaults to the current month and is capped at 366 days. The daily report page and exports list only days with activity.
 - Excel exports have numeric money and quantity cells and a totals row; every text cell is written as a string so names never become formulas. PDFs are letter size in the user's language.
-- The dashboard shows numbers only to users with `view reports` (low stock also needs `view inventory`); others get shortcuts to the screens they can open. The chart is plain CSS, with no chart library.
+- The dashboard shows numbers only to users with `view reports`; each alert also needs its own permission (low stock `view inventory`, transfers `transfer stock`, customer credit `manage credit`; closing a register follows its policy). Others get shortcuts to the screens they can open. Estimated profit uses the last purchase cost of each product; products never purchased are left out and counted. The charts are plain CSS, with no chart library.
 - About page (version in `config('app.version')`) and a "Powered by NodoPOS" credit in the sidebar and on the login screen replace the starter kit's links.
 - Linked devices move to phase 5 together with the sync API.
 

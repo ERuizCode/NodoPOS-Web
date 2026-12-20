@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\RegisterOpening;
 use App\Models\Store;
 use App\Models\User;
-use App\Services\InventoryService;
+use App\Services\DashboardService;
 use App\Services\ReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -15,9 +15,7 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    private const DAYS = 30;
-
-    public function __construct(private ReportService $reports, private InventoryService $inventory) {}
+    public function __construct(private ReportService $reports, private DashboardService $dashboard) {}
 
     public function index(Request $request): Response
     {
@@ -35,37 +33,75 @@ class DashboardController extends Controller
         $storeId = is_string($requested) && $stores->contains('id', $requested) ? $requested : '';
         $storeIds = $storeId !== '' ? [$storeId] : $stores->pluck('id')->all();
 
+        $requestedPeriod = $request->query('period');
+        $period = is_string($requestedPeriod) && in_array($requestedPeriod, ['today', '7d', '30d', 'month'], true)
+            ? $requestedPeriod
+            : 'today';
+
         $today = Carbon::now((string) config('app.display_timezone'))->startOfDay();
-        [$fromUtc, $toUtc] = $this->reports->rangeFromInput($today->copy()->subDays(self::DAYS - 1)->toDateString(), $today->toDateString());
+        $fromDay = match ($period) {
+            '7d' => $today->copy()->subDays(6),
+            '30d' => $today->copy()->subDays(29),
+            'month' => $today->copy()->startOfMonth(),
+            default => $today->copy(),
+        };
+        $previousDays = match ($period) {
+            '7d' => [$today->copy()->subDays(13), $today->copy()->subDays(7)],
+            '30d' => [$today->copy()->subDays(59), $today->copy()->subDays(30)],
+            'month' => [$today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()],
+            default => [$today->copy()->subDay(), $today->copy()->subDay()],
+        };
 
-        $days = $this->reports->salesByDay($storeIds, $fromUtc, $toUtc)['rows'];
-        $last = end($days);
-        assert(is_array($last)); // the range always holds at least today
-        $tickets = (int) $last['tickets'];
+        [$fromUtc, $toUtc] = $this->reports->rangeFromInput($fromDay->toDateString(), $today->toDateString());
+        [$previousFromUtc, $previousToUtc] = $this->reports->rangeFromInput($previousDays[0]->toDateString(), $previousDays[1]->toDateString());
 
-        $lowStock = $user->can('view inventory')
-            ? $this->inventory->lowStockCount($stores->whereIn('id', $storeIds)->where('active', true)->pluck('id')->all())
-            : null;
+        $sales = $this->reports->salesByDay($storeIds, $fromUtc, $toUtc);
+        $totals = $sales['totals'];
+        $previousTotals = $this->reports->salesByDay($storeIds, $previousFromUtc, $previousToUtc)['totals'];
+
+        $profit = $this->reports->estimatedProfit($storeIds, $fromUtc, $toUtc);
+        $previousProfit = $this->reports->estimatedProfit($storeIds, $previousFromUtc, $previousToUtc);
+
+        $average = fn (int $total, int $tickets): int => $tickets > 0 ? (int) round($total / $tickets) : 0;
+
+        $chart = $period === 'today'
+            ? ['mode' => 'hour', 'points' => $this->reports->salesByHour($storeIds, $fromUtc, $toUtc)]
+            : [
+                'mode' => 'day',
+                'points' => array_map(
+                    fn (array $day) => ['date' => $day['date'], 'total_cents' => (int) $day['total_cents'], 'tickets' => (int) $day['tickets']],
+                    $sales['rows'],
+                ),
+            ];
 
         return Inertia::render('Dashboard', [
             'stats' => [
-                'today' => [
-                    'total_cents' => (int) $last['total_cents'],
-                    'tickets' => $tickets,
-                    'average_cents' => $tickets > 0 ? (int) round((int) $last['total_cents'] / $tickets) : 0,
-                    'cancelled_count' => (int) $last['cancelled_count'],
-                    'cancelled_cents' => (int) $last['cancelled_cents'],
+                'kpis' => [
+                    'total_cents' => (int) $totals['total_cents'],
+                    'tickets' => (int) $totals['tickets'],
+                    'average_cents' => $average((int) $totals['total_cents'], (int) $totals['tickets']),
+                    'profit_cents' => $profit['profit_cents'],
+                    'missing_cost_products' => $profit['missing_cost_products'],
+                    'cancelled_count' => (int) $totals['cancelled_count'],
+                    'cancelled_cents' => (int) $totals['cancelled_cents'],
                 ],
-                'open_registers' => RegisterOpening::query()->open()->whereIn('store_id', $storeIds)->count(),
-                'low_stock' => $lowStock,
-                'chart' => array_map(fn (array $day) => ['date' => $day['date'], 'total_cents' => (int) $day['total_cents'], 'tickets' => (int) $day['tickets']], $days),
+                'previous' => [
+                    'total_cents' => (int) $previousTotals['total_cents'],
+                    'tickets' => (int) $previousTotals['tickets'],
+                    'average_cents' => $average((int) $previousTotals['total_cents'], (int) $previousTotals['tickets']),
+                    'profit_cents' => $previousProfit['profit_cents'],
+                ],
+                'chart' => $chart,
+                'payment_methods' => $this->reports->salesByPaymentMethod($storeIds, $fromUtc, $toUtc),
+                'categories' => array_slice($this->reports->salesByCategory($storeIds, $fromUtc, $toUtc), 0, 6),
                 'top_products' => array_map(
                     fn (array $row) => ['name' => $row['name'], 'quantity' => $row['quantity'], 'unit' => $row['unit'], 'amount_cents' => $row['amount_cents']],
                     array_slice($this->reports->salesByProduct($storeIds, $fromUtc, $toUtc)['rows'], 0, 5),
                 ),
+                'alerts' => $this->dashboard->alerts($user, $stores, $storeIds),
             ],
             'stores' => $stores->map(fn (Store $store) => ['id' => $store->id, 'code' => $store->code, 'name' => $store->name])->all(),
-            'filters' => ['store_id' => $storeId],
+            'filters' => ['store_id' => $storeId, 'period' => $period],
             'shortcuts' => [],
         ]);
     }

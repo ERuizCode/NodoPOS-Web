@@ -325,6 +325,122 @@ class ReportService
 
     /**
      * @param  Collection<int, string>|array<int, string>  $storeIds
+     * @return array<int, array{hour: int, total_cents: int, tickets: int}>
+     */
+    public function salesByHour(Collection|array $storeIds, CarbonInterface $fromUtc, CarbonInterface $toUtc): array
+    {
+        $timezone = (string) config('app.display_timezone');
+        $totals = array_fill(0, 24, 0);
+        $tickets = array_fill(0, 24, 0);
+
+        $sales = DB::table('sales')
+            ->whereIn('store_id', $this->ids($storeIds))
+            ->whereBetween('sold_at', [$fromUtc, $toUtc])
+            ->where('status', 'completed')
+            ->get(['sold_at', 'total_cents']);
+
+        foreach ($sales as $sale) {
+            $hour = (int) Carbon::parse($sale->sold_at, 'UTC')->timezone($timezone)->format('G');
+            $totals[$hour] += (int) $sale->total_cents;
+            $tickets[$hour]++;
+        }
+
+        $rows = [];
+
+        for ($hour = 0; $hour < 24; $hour++) {
+            $rows[] = ['hour' => $hour, 'total_cents' => $totals[$hour], 'tickets' => $tickets[$hour]];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  Collection<int, string>|array<int, string>  $storeIds
+     * @return array<int, array{method: string, amount_cents: int}>
+     */
+    public function salesByPaymentMethod(Collection|array $storeIds, CarbonInterface $fromUtc, CarbonInterface $toUtc): array
+    {
+        return DB::table('sale_payments')
+            ->join('sales', 'sales.id', '=', 'sale_payments.sale_id')
+            ->whereIn('sales.store_id', $this->ids($storeIds))
+            ->where('sales.status', 'completed')
+            ->whereBetween('sales.sold_at', [$fromUtc, $toUtc])
+            ->groupBy('sale_payments.method')
+            ->havingRaw('SUM(sale_payments.amount_cents) > 0')
+            ->orderByDesc('amount_cents')
+            ->get(['sale_payments.method', DB::raw('SUM(sale_payments.amount_cents) as amount_cents')])
+            ->map(fn ($row) => ['method' => $row->method, 'amount_cents' => (int) $row->amount_cents])
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, string>|array<int, string>  $storeIds
+     * @return array<int, array{name: string|null, amount_cents: int}>
+     */
+    public function salesByCategory(Collection|array $storeIds, CarbonInterface $fromUtc, CarbonInterface $toUtc): array
+    {
+        return DB::table('sale_items')
+            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+            ->join('products', 'products.id', '=', 'sale_items.product_id')
+            ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
+            ->whereIn('sales.store_id', $this->ids($storeIds))
+            ->where('sales.status', 'completed')
+            ->whereBetween('sales.sold_at', [$fromUtc, $toUtc])
+            ->groupBy('categories.id', 'categories.name')
+            ->orderByDesc('amount_cents')
+            ->get(['categories.name', DB::raw('SUM(sale_items.line_total_cents) as amount_cents')])
+            ->map(fn ($row) => ['name' => $row->name, 'amount_cents' => (int) $row->amount_cents])
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, string>|array<int, string>  $storeIds
+     * @return array{profit_cents: int, missing_cost_products: int}
+     */
+    public function estimatedProfit(Collection|array $storeIds, CarbonInterface $fromUtc, CarbonInterface $toUtc): array
+    {
+        $lines = DB::table('sale_items')
+            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+            ->whereIn('sales.store_id', $this->ids($storeIds))
+            ->where('sales.status', 'completed')
+            ->whereBetween('sales.sold_at', [$fromUtc, $toUtc])
+            ->get(['sale_items.product_id', 'sale_items.quantity', 'sale_items.line_total_cents']);
+
+        $productIds = $lines->pluck('product_id')->unique()->values();
+        $costs = [];
+
+        // shortcut: uses the last purchase cost and ignores returns, tax-included on both sides; move to a stored cost per sale line if margins must be exact
+        if ($productIds->isNotEmpty()) {
+            $purchases = DB::table('purchase_items')
+                ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+                ->where('purchases.status', 'recorded')
+                ->whereIn('purchase_items.product_id', $productIds->all())
+                ->orderBy('purchases.purchased_at')
+                ->get(['purchase_items.product_id', 'purchase_items.unit_cost_cents']);
+
+            foreach ($purchases as $purchase) {
+                $costs[$purchase->product_id] = (int) $purchase->unit_cost_cents;
+            }
+        }
+
+        $profit = 0;
+        $missing = [];
+
+        foreach ($lines as $line) {
+            if (! isset($costs[$line->product_id])) {
+                $missing[$line->product_id] = true;
+
+                continue;
+            }
+
+            $profit += (int) $line->line_total_cents - (int) round((int) $line->quantity * $costs[$line->product_id] / 1000);
+        }
+
+        return ['profit_cents' => $profit, 'missing_cost_products' => count($missing)];
+    }
+
+    /**
+     * @param  Collection<int, string>|array<int, string>  $storeIds
      * @return array<int, string>
      */
     private function ids(Collection|array $storeIds): array

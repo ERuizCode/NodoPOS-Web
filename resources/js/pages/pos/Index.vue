@@ -122,6 +122,20 @@ const lastAddedId = ref<string | null>(null);
 // Grid or list of products, remembered per device.
 const productView = useStorage<'grid' | 'list'>('pos.product_view', 'grid');
 const shortcutsOpen = ref(false);
+const taxBreakdownOpen = ref(false);
+// Basis points to a label: 1600 -> "16 %".
+const taxRateLabel = (rate: number) => `${rate / 100} %`;
+// What the line would cost at the list price, before wholesale and its discount.
+const listTotal = (item: CartItem) =>
+    Math.round(
+        (item.product.price_cents * (toThousandths(item.quantity) || 0)) / 1000,
+    );
+// Whole pieces in the cart (thousandths, like every quantity), for counting bags; bulk lines are left out.
+const pieces = computed(() =>
+    cart.value
+        .filter((item) => isWholeUnit(item.product.unit))
+        .reduce((sum, item) => sum + (toThousandths(item.quantity) || 0), 0),
+);
 // The sale discount stays folded until asked for, used or rejected, like a line's.
 const saleDiscountOpen = ref(false);
 const showSaleDiscount = computed(
@@ -566,6 +580,20 @@ const discardParked = async (sale: ParkedSale) => {
 };
 
 // Drops the resumed sale in the cart, as discarding it from the row would.
+const clearCart = async () => {
+    if (
+        await confirmDelete(
+            trans('pos.clear_cart'),
+            trans('pos.clear_cart_confirm'),
+            trans('pos.clear_cart'),
+        )
+    ) {
+        cart.value = [];
+        errors.value = {};
+        focusSearch();
+    }
+};
+
 const discardCurrent = async () => {
     if (await confirmDiscard()) {
         cart.value = [];
@@ -1479,8 +1507,36 @@ const confirmSale = () => {
                     {{ $t('pos.empty_cart') }}
                 </p>
 
+                <div
+                    v-if="cart.length > 0"
+                    class="flex items-center justify-between gap-2 text-sm"
+                >
+                    <span class="text-muted-foreground">
+                        {{
+                            $t('pos.cart_lines', {
+                                count: String(cart.length),
+                            })
+                        }}<template v-if="pieces > 0">
+                            ·
+                            {{
+                                $t('pos.cart_pieces', {
+                                    count: formatQuantity(pieces),
+                                })
+                            }}</template
+                        >
+                    </span>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        class="h-7"
+                        @click="clearCart"
+                    >
+                        {{ $t('pos.clear_cart') }}
+                    </Button>
+                </div>
                 <ul
-                    v-else
+                    v-if="cart.length > 0"
                     class="divide-y overflow-x-hidden rounded-md border lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
                 >
                     <li
@@ -1519,8 +1575,31 @@ const confirmSale = () => {
                                             ),
                                         )
                                     }}
+                                    <s v-if="isWholesale(item)">{{
+                                        format(item.product.price_cents)
+                                    }}</s>
                                     <span v-if="isWholesale(item)"
                                         >· {{ $t('pos.wholesale') }}</span
+                                    >
+                                    <span v-if="lineTotals(item).discount > 0"
+                                        >·
+                                        {{
+                                            $t('pos.line_discount_amount', {
+                                                amount: format(
+                                                    lineTotals(item).discount,
+                                                ),
+                                            })
+                                        }}</span
+                                    >
+                                    <span
+                                        >·
+                                        {{
+                                            $t('pos.line_tax', {
+                                                rate: taxRateLabel(
+                                                    item.product.tax_rate,
+                                                ),
+                                            })
+                                        }}</span
                                     >
                                     <span
                                         v-if="isLowStock(item)"
@@ -1529,10 +1608,18 @@ const confirmSale = () => {
                                     >
                                 </div>
                             </div>
-                            <span
-                                class="shrink-0 text-right font-semibold tabular-nums"
-                                >{{ format(lineTotals(item).total) }}</span
-                            >
+                            <span class="shrink-0 text-right tabular-nums">
+                                <s
+                                    v-if="
+                                        listTotal(item) > lineTotals(item).total
+                                    "
+                                    class="block text-xs text-muted-foreground"
+                                    >{{ format(listTotal(item)) }}</s
+                                >
+                                <span class="font-semibold">{{
+                                    format(lineTotals(item).total)
+                                }}</span>
+                            </span>
                             <DropdownMenu>
                                 <DropdownMenuTrigger as-child>
                                     <Button
@@ -1643,25 +1730,66 @@ const confirmSale = () => {
 
                 <Card class="py-3">
                     <CardContent class="space-y-2 px-3">
-                        <dl class="grid gap-1 text-sm">
+                        <dl class="grid gap-0.5 text-sm">
                             <div
-                                class="flex flex-wrap justify-between gap-x-3 text-muted-foreground"
+                                v-if="totals.savings > 0"
+                                class="flex justify-between text-green-700 dark:text-green-400"
                             >
-                                <div class="flex gap-1 whitespace-nowrap">
-                                    <dt>{{ $t('pos.subtotal') }}</dt>
-                                    <dd>{{ format(totals.gross) }}</dd>
-                                </div>
-                                <div class="flex gap-1 whitespace-nowrap">
-                                    <dt>{{ $t('pos.tax') }}</dt>
-                                    <dd>{{ format(totals.tax) }}</dd>
-                                </div>
+                                <dt>{{ $t('pos.savings') }}</dt>
+                                <dd>-{{ format(totals.savings) }}</dd>
                             </div>
                             <div
-                                v-if="totals.discount > 0"
-                                class="flex justify-between"
+                                class="flex justify-between text-muted-foreground"
                             >
-                                <dt>{{ $t('pos.discount') }}</dt>
-                                <dd>-{{ format(totals.discount) }}</dd>
+                                <dt>{{ $t('pos.subtotal_before_tax') }}</dt>
+                                <dd>{{ format(totals.total - totals.tax) }}</dd>
+                            </div>
+                            <div
+                                class="flex justify-between text-muted-foreground"
+                            >
+                                <dt class="flex items-center gap-2">
+                                    {{ $t('pos.tax_total') }}
+                                    <Button
+                                        v-if="totals.taxes.length > 0"
+                                        type="button"
+                                        variant="link"
+                                        size="sm"
+                                        class="h-auto p-0 text-xs"
+                                        :aria-expanded="taxBreakdownOpen"
+                                        aria-controls="pos-tax-breakdown"
+                                        @click="
+                                            taxBreakdownOpen = !taxBreakdownOpen
+                                        "
+                                    >
+                                        {{
+                                            taxBreakdownOpen
+                                                ? $t('pos.tax_breakdown_hide')
+                                                : $t('pos.tax_breakdown_show')
+                                        }}
+                                    </Button>
+                                </dt>
+                                <dd>{{ format(totals.tax) }}</dd>
+                            </div>
+                            <div
+                                v-show="taxBreakdownOpen"
+                                id="pos-tax-breakdown"
+                                class="grid gap-0.5 pl-3 text-xs text-muted-foreground"
+                            >
+                                <div
+                                    v-for="row in totals.taxes"
+                                    :key="row.rate"
+                                    class="flex justify-between"
+                                >
+                                    <dt>
+                                        {{
+                                            $t('pos.tax_base', {
+                                                rate: taxRateLabel(row.rate),
+                                                amount: format(row.base),
+                                            })
+                                        }}
+                                    </dt>
+                                    <dd>{{ format(row.tax) }}</dd>
+                                </div>
                             </div>
                             <div
                                 class="flex justify-between text-2xl font-semibold"
@@ -1780,6 +1908,7 @@ const confirmSale = () => {
                                 @click="openCharge"
                             >
                                 {{ $t('pos.charge') }}
+                                {{ format(totals.total) }}
                             </Button>
                         </div>
                     </CardContent>
@@ -1819,7 +1948,7 @@ const confirmSale = () => {
                 :disabled="!canCharge"
                 @click="openCharge"
             >
-                {{ $t('pos.charge') }}
+                {{ $t('pos.charge') }} {{ format(totals.total) }}
             </Button>
         </div>
 

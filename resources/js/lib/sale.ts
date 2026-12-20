@@ -9,6 +9,12 @@ export type LineTotals = {
     total: number;
 };
 
+/** Tax per rate (basis points) and what the customer saves (wholesale and discounts). */
+export type SaleSummary = LineTotals & {
+    taxes: { rate: number; base: number; tax: number }[];
+    savings: number;
+};
+
 export type SaleDiscount = {
     type: DiscountType;
     value: string;
@@ -68,24 +74,51 @@ export function spreadDiscount(
 export function saleTotals(
     items: CartItem[],
     discount: SaleDiscount | null = null,
-): LineTotals {
+): SaleSummary {
     const lines = items.map(lineTotals);
     const shares = spreadDiscount(
         lines.map((line) => line.total),
         discount,
     );
+    const taxes = new Map<
+        number,
+        { rate: number; base: number; tax: number }
+    >();
+    const sum: SaleSummary = {
+        gross: 0,
+        discount: 0,
+        tax: 0,
+        total: 0,
+        taxes: [],
+        savings: 0,
+    };
 
-    return lines.reduce(
-        (sum, line, index) => {
-            const total = line.total - shares[index];
+    lines.forEach((line, index) => {
+        const product = items[index].product;
+        const total = line.total - shares[index];
+        const tax = taxOf(total, product.tax_rate);
+        const listGross = Math.round(
+            (product.price_cents *
+                (toThousandths(items[index].quantity) || 0)) /
+                1000,
+        );
+        const byRate = taxes.get(product.tax_rate) ?? {
+            rate: product.tax_rate,
+            base: 0,
+            tax: 0,
+        };
 
-            return {
-                gross: sum.gross + line.gross,
-                discount: sum.discount + line.discount + shares[index],
-                tax: sum.tax + taxOf(total, items[index].product.tax_rate),
-                total: sum.total + total,
-            };
-        },
-        { gross: 0, discount: 0, tax: 0, total: 0 },
-    );
+        byRate.base += total - tax;
+        byRate.tax += tax;
+        taxes.set(product.tax_rate, byRate);
+        sum.gross += line.gross;
+        sum.discount += line.discount + shares[index];
+        sum.tax += tax;
+        sum.total += total;
+        sum.savings += listGross - line.gross + line.discount + shares[index];
+    });
+
+    sum.taxes = [...taxes.values()].sort((a, b) => b.rate - a.rate);
+
+    return sum;
 }

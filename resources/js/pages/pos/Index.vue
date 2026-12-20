@@ -681,10 +681,19 @@ const BILLS = [2000, 5000, 10000, 20000, 50000];
 const quickCash = (row: PaymentRow) =>
     BILLS.filter((bill) => bill > toCents(row.amount)).slice(0, 4);
 
+// One cash payment at most: the cash received box belongs to it.
+const cashIndex = computed(() =>
+    payments.value.findIndex((row) => row.method === 'cash'),
+);
+const cashRow = computed(() => payments.value[cashIndex.value]);
+const addableMethods = computed(() =>
+    methods.value.filter((method) => method !== 'cash' || !cashRow.value),
+);
+
 const focusTendered = (event: Event) => {
-    if (payments.value[0]?.method === 'cash') {
+    if (cashRow.value) {
         event.preventDefault();
-        document.getElementById('payment-tendered-0')?.focus();
+        document.getElementById('payment-tendered')?.focus();
     }
 };
 
@@ -827,16 +836,14 @@ const balanceFirst = () => {
     }
 };
 
-const addPayment = () => {
+const addPayment = (method: PaymentMethod) => {
     // Cash handed short of its amount: the cash covers what was received and the new payment the rest.
     payments.value
         .filter((row) => tenderedTooLow(row))
         .forEach((row) => (row.amount = centsToInput(toCents(row.tendered))));
 
     payments.value.push({
-        method: payments.value.some((row) => row.method === 'cash')
-            ? 'card'
-            : 'cash',
+        method,
         // Nothing left: start empty so the cashier types the split instead of sending 0.
         amount: remaining.value > 0 ? centsToInput(remaining.value) : '',
         tendered: '',
@@ -1915,150 +1922,141 @@ const confirmSale = () => {
 
                 <!-- Enter in any field confirms the sale once it adds up. -->
                 <form class="grid gap-4" @submit.prevent="submitPayment">
-                    <div
-                        v-for="(row, index) in payments"
-                        :key="index"
-                        class="grid gap-2 rounded-md border p-3"
-                    >
-                        <div
-                            v-if="payments.length > 1"
-                            class="-mb-2 flex justify-end"
+                    <ul class="grid gap-2" :aria-label="$t('pos.payments')">
+                        <li
+                            v-for="(row, index) in payments"
+                            :key="index"
+                            class="grid gap-2 rounded-md border p-2"
                         >
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                @click="removePayment(index)"
-                            >
-                                <X aria-hidden="true" />
-                                {{ $t('pos.remove') }}
-                            </Button>
-                        </div>
-                        <div class="grid gap-2 sm:grid-cols-2">
-                            <div class="grid gap-1 sm:col-span-2">
+                            <div class="flex items-center gap-2">
                                 <span
-                                    :id="`payment-method-${index}`"
-                                    class="text-sm font-medium"
+                                    class="inline-flex min-w-0 items-center gap-1.5 text-sm font-medium"
                                 >
-                                    {{ $t('pos.method') }}
+                                    <component
+                                        :is="METHOD_ICONS[row.method]"
+                                        class="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    {{ $t(`payment_methods.${row.method}`) }}
                                 </span>
-                                <div
-                                    role="group"
-                                    :aria-labelledby="`payment-method-${index}`"
-                                    class="flex flex-wrap gap-2"
-                                >
-                                    <Button
-                                        v-for="method in methods"
-                                        :key="method"
-                                        type="button"
-                                        size="sm"
-                                        :variant="
-                                            row.method === method
-                                                ? 'default'
-                                                : 'outline'
-                                        "
-                                        :aria-pressed="row.method === method"
-                                        @click="row.method = method"
-                                    >
-                                        <component
-                                            :is="METHOD_ICONS[method]"
-                                            aria-hidden="true"
-                                        />
-                                        {{ $t(`payment_methods.${method}`) }}
-                                    </Button>
-                                </div>
-                            </div>
-                            <div class="grid gap-1">
-                                <Label :for="`payment-amount-${index}`">{{
-                                    $t('pos.amount')
-                                }}</Label>
                                 <Input
                                     :id="`payment-amount-${index}`"
                                     v-model="row.amount"
                                     type="number"
                                     min="0"
                                     step="0.01"
+                                    class="ml-auto w-32 text-right"
+                                    :aria-label="`${$t('pos.amount')}: ${$t(`payment_methods.${row.method}`)}`"
                                     @input="index > 0 && balanceFirst()"
                                 />
-                            </div>
-                        </div>
-                        <div v-if="row.method === 'cash'" class="grid gap-1">
-                            <Label :for="`payment-tendered-${index}`">{{
-                                $t('pos.tendered')
-                            }}</Label>
-                            <Input
-                                :id="`payment-tendered-${index}`"
-                                v-model="row.tendered"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                :placeholder="row.amount"
-                            />
-                            <p
-                                v-if="tenderedTooLow(row)"
-                                class="text-sm text-red-600"
-                            >
-                                {{ $t('pos.tendered_too_low') }}
-                            </p>
-                            <div class="flex flex-wrap gap-2">
                                 <Button
                                     type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    @click="row.tendered = row.amount"
+                                    variant="ghost"
+                                    size="icon"
+                                    :aria-label="`${$t('pos.remove')}: ${$t(`payment_methods.${row.method}`)}`"
+                                    @click="removePayment(index)"
                                 >
-                                    {{ $t('pos.exact') }}
-                                </Button>
-                                <Button
-                                    v-for="bill in quickCash(row)"
-                                    :key="bill"
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    :aria-label="`${$t('pos.tendered')}: ${format(bill)}`"
-                                    @click="row.tendered = centsToInput(bill)"
-                                >
-                                    {{ format(bill) }}
+                                    <X aria-hidden="true" />
                                 </Button>
                             </div>
-                        </div>
-                        <div
-                            v-else-if="row.method !== 'credit'"
-                            class="grid gap-1"
-                        >
-                            <Label :for="`payment-reference-${index}`">{{
-                                $t('pos.reference')
-                            }}</Label>
                             <Input
+                                v-if="
+                                    row.method === 'card' ||
+                                    row.method === 'transfer'
+                                "
                                 :id="`payment-reference-${index}`"
                                 v-model="row.reference"
                                 maxlength="100"
+                                :aria-label="$t('pos.reference')"
+                                :placeholder="$t('pos.reference')"
                             />
-                        </div>
-                        <p
-                            v-for="key in [
-                                `payments.${index}.amount`,
-                                `payments.${index}.tendered`,
-                                `payments.${index}.reference`,
-                                `payments.${index}.method`,
-                            ]"
-                            v-show="errors[key]"
-                            :key="key"
-                            class="text-sm text-red-600"
+                            <p
+                                v-for="key in [
+                                    `payments.${index}.amount`,
+                                    `payments.${index}.reference`,
+                                    `payments.${index}.method`,
+                                ]"
+                                v-show="errors[key]"
+                                :key="key"
+                                class="text-sm text-red-600"
+                            >
+                                {{ errors[key] }}
+                            </p>
+                        </li>
+                    </ul>
+
+                    <div
+                        v-if="payments.length < 3 && totals.total > 0"
+                        class="flex flex-wrap gap-2"
+                    >
+                        <Button
+                            v-for="method in addableMethods"
+                            :key="method"
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            :aria-label="`${$t('pos.add_payment')}: ${$t(`payment_methods.${method}`)}`"
+                            @click="addPayment(method)"
                         >
-                            {{ errors[key] }}
-                        </p>
+                            <Plus aria-hidden="true" />
+                            <component
+                                :is="METHOD_ICONS[method]"
+                                aria-hidden="true"
+                            />
+                            {{ $t(`payment_methods.${method}`) }}
+                        </Button>
                     </div>
 
-                    <Button
-                        v-if="payments.length > 0 && payments.length < 3"
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        @click="addPayment"
+                    <div
+                        v-if="cashRow"
+                        class="grid gap-2 rounded-md bg-muted p-3"
                     >
-                        {{ $t('pos.add_payment') }}
-                    </Button>
+                        <Label for="payment-tendered">{{
+                            $t('pos.tendered')
+                        }}</Label>
+                        <Input
+                            id="payment-tendered"
+                            v-model="cashRow.tendered"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            class="h-11 text-xl"
+                            :placeholder="cashRow.amount"
+                        />
+                        <p
+                            v-if="tenderedTooLow(cashRow)"
+                            class="text-sm text-red-600"
+                        >
+                            {{ $t('pos.tendered_too_low') }}
+                        </p>
+                        <p
+                            v-else-if="errors[`payments.${cashIndex}.tendered`]"
+                            class="text-sm text-red-600"
+                        >
+                            {{ errors[`payments.${cashIndex}.tendered`] }}
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                @click="cashRow.tendered = cashRow.amount"
+                            >
+                                {{ $t('pos.exact') }}
+                            </Button>
+                            <Button
+                                v-for="bill in quickCash(cashRow)"
+                                :key="bill"
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                :aria-label="`${$t('pos.tendered')}: ${format(bill)}`"
+                                @click="cashRow.tendered = centsToInput(bill)"
+                            >
+                                {{ format(bill) }}
+                            </Button>
+                        </div>
+                    </div>
 
                     <dl class="grid gap-1 text-sm">
                         <div class="flex justify-between">

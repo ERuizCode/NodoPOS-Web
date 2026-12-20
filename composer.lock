@@ -1184,16 +1184,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "8.8.0",
+            "version": "8.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "e36dbec8b6ba03509000a76fbc4752a6a06feb19"
+                "reference": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/e36dbec8b6ba03509000a76fbc4752a6a06feb19",
-                "reference": "e36dbec8b6ba03509000a76fbc4752a6a06feb19",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+                "reference": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
                 "shasum": ""
             },
             "require": {
@@ -1291,7 +1291,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/8.8.0"
+                "source": "https://github.com/guzzle/guzzle/tree/8.8.1"
             },
             "funding": [
                 {
@@ -1307,7 +1307,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:26:41+00:00"
+            "time": "2026-12-17T00:46:46+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -1395,16 +1395,16 @@
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "3.6.2",
+            "version": "3.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "508025c8526a1b38b6a00e2323e574aeab168e48"
+                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/508025c8526a1b38b6a00e2323e574aeab168e48",
-                "reference": "508025c8526a1b38b6a00e2323e574aeab168e48",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/97cc897a292daba6e5d89d864d9012edb8d2d2f4",
+                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4",
                 "shasum": ""
             },
             "require": {
@@ -1496,7 +1496,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/3.6.2"
+                "source": "https://github.com/guzzle/psr7/tree/3.7.0"
             },
             "funding": [
                 {
@@ -1512,7 +1512,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:17:36+00:00"
+            "time": "2026-12-17T02:59:12+00:00"
         },
         {
             "name": "guzzlehttp/uri-template",
@@ -1791,16 +1791,16 @@
         },
         {
             "name": "laravel/framework",
-            "version": "v13.47.0",
+            "version": "v13.48.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/framework.git",
-                "reference": "bc2c3c7b9b24767c9b70616a4071e4f007288797"
+                "reference": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/framework/zipball/bc2c3c7b9b24767c9b70616a4071e4f007288797",
-                "reference": "bc2c3c7b9b24767c9b70616a4071e4f007288797",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
+                "reference": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
                 "shasum": ""
             },
             "require": {
@@ -2020,7 +2020,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-15T13:58:42+00:00"
+            "time": "2026-12-16T15:02:24+00:00"
         },
         {
             "name": "laravel/passkeys",
@@ -2409,16 +2409,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.13",
+            "version": "2.10.15",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "3c3d4c57b257654f0d582cc06585717b8bd1dd99"
+                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/3c3d4c57b257654f0d582cc06585717b8bd1dd99",
-                "reference": "3c3d4c57b257654f0d582cc06585717b8bd1dd99",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/6834fd5fd833f721fdfe2786b91a06516a47acd9",
+                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9",
                 "shasum": ""
             },
             "require": {
@@ -2508,7 +2508,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-16T03:04:03+00:00"
+            "time": "2026-12-18T04:09:16+00:00"
         },
         {
             "name": "league/config",
@@ -2965,16 +2965,16 @@
         },
         {
             "name": "maatwebsite/excel",
-            "version": "4.0.7",
+            "version": "4.0.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SpartnerNL/Laravel-Excel.git",
-                "reference": "ba07e2d82e380d333acaa44cc4c3504d3486795d"
+                "reference": "24810ee03933eecc200900d35d89a9871ffc3030"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SpartnerNL/Laravel-Excel/zipball/ba07e2d82e380d333acaa44cc4c3504d3486795d",
-                "reference": "ba07e2d82e380d333acaa44cc4c3504d3486795d",
+                "url": "https://api.github.com/repos/SpartnerNL/Laravel-Excel/zipball/24810ee03933eecc200900d35d89a9871ffc3030",
+                "reference": "24810ee03933eecc200900d35d89a9871ffc3030",
                 "shasum": ""
             },
             "require": {
@@ -2988,15 +2988,15 @@
                 "brianium/paratest": "^7.20",
                 "driftingly/rector-laravel": "^2.5",
                 "ext-sqlite3": "*",
-                "larastan/larastan": "^3.10",
-                "laravel/pint": "^1.29",
-                "laravel/scout": "^10.25 || ^11.2",
-                "orchestra/testbench": "^10.11 || ^11.1",
-                "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan-mockery": "^2.0",
-                "phpunit/phpunit": "^12.5 || ^13.1.14",
-                "predis/predis": "^2.3 || ^3.0",
-                "rector/rector": "^2.4.2"
+                "larastan/larastan": "^3.16",
+                "laravel/pint": "^1.33",
+                "laravel/scout": "^10.25 || ^11.11",
+                "orchestra/testbench": "^10.11 || ^11.4",
+                "phpstan/extension-installer": "^1.4.4",
+                "phpstan/phpstan-mockery": "^2.0.1",
+                "phpunit/phpunit": "^12.5 || ^13.4.8",
+                "predis/predis": "^2.3 || ^3.8.1",
+                "rector/rector": "^2.9.4"
             },
             "type": "library",
             "extra": {
@@ -3038,7 +3038,7 @@
             ],
             "support": {
                 "issues": "https://github.com/SpartnerNL/Laravel-Excel/issues",
-                "source": "https://github.com/SpartnerNL/Laravel-Excel/tree/4.0.7"
+                "source": "https://github.com/SpartnerNL/Laravel-Excel/tree/4.0.8"
             },
             "funding": [
                 {
@@ -3050,7 +3050,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-17T12:49:09+00:00"
+            "time": "2026-12-17T14:53:25+00:00"
         },
         {
             "name": "maennchen/zipstream-php",
@@ -3412,16 +3412,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "3.15.2",
+            "version": "3.16.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "43b160763c066ffa86450b215fde6253e5c866b1"
+                "reference": "17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/43b160763c066ffa86450b215fde6253e5c866b1",
-                "reference": "43b160763c066ffa86450b215fde6253e5c866b1",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c",
+                "reference": "17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c",
                 "shasum": ""
             },
             "require": {
@@ -3508,13 +3508,9 @@
                 {
                     "url": "https://opencollective.com/Carbon#sponsor",
                     "type": "opencollective"
-                },
-                {
-                    "url": "https://tidelift.com/subscription/pkg/packagist-nesbot-carbon?utm_source=packagist-nesbot-carbon&utm_medium=referral&utm_campaign=readme",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-12-02T10:25:43+00:00"
+            "time": "2026-12-17T21:43:21+00:00"
         },
         {
             "name": "nette/schema",
@@ -4358,24 +4354,24 @@
         },
         {
             "name": "picqer/php-barcode-generator",
-            "version": "v3.4.0",
+            "version": "v3.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/picqer/php-barcode-generator.git",
-                "reference": "831e1e35552ad031dd1ff3bb778729956a234e95"
+                "reference": "701b5f9069852af7c29b34038c93ee9b1212392c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/picqer/php-barcode-generator/zipball/831e1e35552ad031dd1ff3bb778729956a234e95",
-                "reference": "831e1e35552ad031dd1ff3bb778729956a234e95",
+                "url": "https://api.github.com/repos/picqer/php-barcode-generator/zipball/701b5f9069852af7c29b34038c93ee9b1212392c",
+                "reference": "701b5f9069852af7c29b34038c93ee9b1212392c",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.2"
             },
             "require-dev": {
-                "phpstan/phpstan": "^1.10",
-                "phpunit/phpunit": "^9.5"
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^11.5 || ^12.5 || ^13.5"
             },
             "suggest": {
                 "ext-bcmath": "Barcode IMB (Intelligent Mail Barcode) needs bcmath extension",
@@ -4432,9 +4428,9 @@
             ],
             "support": {
                 "issues": "https://github.com/picqer/php-barcode-generator/issues",
-                "source": "https://github.com/picqer/php-barcode-generator/tree/v3.4.0"
+                "source": "https://github.com/picqer/php-barcode-generator/tree/v3.4.1"
             },
-            "time": "2026-12-13T09:00:48+00:00"
+            "time": "2026-12-17T11:13:40+00:00"
         },
         {
             "name": "pragmarx/google2fa",
@@ -5285,16 +5281,16 @@
         },
         {
             "name": "spatie/laravel-permission",
-            "version": "8.6.3",
+            "version": "8.6.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-permission.git",
-                "reference": "5a7b2da0dd9ff5d4ed04fe454f15c617747e0e08"
+                "reference": "53ee37cde6d0d47be2ea6f8554ba5f2c50fd6ab6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-permission/zipball/5a7b2da0dd9ff5d4ed04fe454f15c617747e0e08",
-                "reference": "5a7b2da0dd9ff5d4ed04fe454f15c617747e0e08",
+                "url": "https://api.github.com/repos/spatie/laravel-permission/zipball/53ee37cde6d0d47be2ea6f8554ba5f2c50fd6ab6",
+                "reference": "53ee37cde6d0d47be2ea6f8554ba5f2c50fd6ab6",
                 "shasum": ""
             },
             "require": {
@@ -5361,7 +5357,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-permission/issues",
-                "source": "https://github.com/spatie/laravel-permission/tree/8.6.3"
+                "source": "https://github.com/spatie/laravel-permission/tree/8.6.5"
             },
             "funding": [
                 {
@@ -5369,7 +5365,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T12:13:04+00:00"
+            "time": "2026-12-16T14:59:50+00:00"
         },
         {
             "name": "spomky-labs/aes-key-wrap",
@@ -9663,7 +9659,7 @@
         },
         {
             "name": "laravel-lang/actions",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/actions.git",
@@ -9712,7 +9708,7 @@
         },
         {
             "name": "laravel-lang/attributes",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/attributes.git",
@@ -9761,16 +9757,16 @@
         },
         {
             "name": "laravel-lang/common",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/common.git",
-                "reference": "21a547cf043d9945b68d27b5ab982ed3a4f8c12d"
+                "reference": "bf93c5f3bb57cbcc27050c29846416039d99523a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Laravel-Lang/common/zipball/21a547cf043d9945b68d27b5ab982ed3a4f8c12d",
-                "reference": "21a547cf043d9945b68d27b5ab982ed3a4f8c12d",
+                "url": "https://api.github.com/repos/Laravel-Lang/common/zipball/bf93c5f3bb57cbcc27050c29846416039d99523a",
+                "reference": "bf93c5f3bb57cbcc27050c29846416039d99523a",
                 "shasum": ""
             },
             "require": {
@@ -9787,6 +9783,7 @@
                 "laravel-lang/moonshine": "self.version",
                 "laravel-lang/routes": "self.version",
                 "laravel-lang/starter-kits": "self.version",
+                "laravel-lang/translator": "self.version",
                 "php": "^8.3"
             },
             "type": "library",
@@ -9821,20 +9818,20 @@
             "support": {
                 "source": "https://github.com/Laravel-Lang/mona"
             },
-            "time": "2026-12-02T03:47:25+00:00"
+            "time": "2026-12-11T17:54:32+00:00"
         },
         {
             "name": "laravel-lang/config",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/config.git",
-                "reference": "85b5c05c98119b139b8d3ad39490e54ef151ecc7"
+                "reference": "c026cd8d0552363bc40d43fc29323a309c99f1d1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Laravel-Lang/config/zipball/85b5c05c98119b139b8d3ad39490e54ef151ecc7",
-                "reference": "85b5c05c98119b139b8d3ad39490e54ef151ecc7",
+                "url": "https://api.github.com/repos/Laravel-Lang/config/zipball/c026cd8d0552363bc40d43fc29323a309c99f1d1",
+                "reference": "c026cd8d0552363bc40d43fc29323a309c99f1d1",
                 "shasum": ""
             },
             "require": {
@@ -9882,13 +9879,13 @@
                 "translations"
             ],
             "support": {
-                "source": "https://github.com/Laravel-Lang/config/tree/20.3.1"
+                "source": "https://github.com/Laravel-Lang/config/tree/20.5.0"
             },
-            "time": "2026-12-09T14:28:49+00:00"
+            "time": "2026-12-11T17:54:32+00:00"
         },
         {
             "name": "laravel-lang/country-names",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/country-names.git",
@@ -9951,7 +9948,7 @@
         },
         {
             "name": "laravel-lang/currency-names",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/currency-names.git",
@@ -10011,16 +10008,16 @@
         },
         {
             "name": "laravel-lang/exceptions",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/exceptions.git",
-                "reference": "9379442108e47be087598488700c34685af54974"
+                "reference": "21553c481621f11381a59161009795daaf067817"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Laravel-Lang/exceptions/zipball/9379442108e47be087598488700c34685af54974",
-                "reference": "9379442108e47be087598488700c34685af54974",
+                "url": "https://api.github.com/repos/Laravel-Lang/exceptions/zipball/21553c481621f11381a59161009795daaf067817",
+                "reference": "21553c481621f11381a59161009795daaf067817",
                 "shasum": ""
             },
             "require": {
@@ -10056,11 +10053,11 @@
             "support": {
                 "source": "https://github.com/Laravel-Lang/mona"
             },
-            "time": "2026-12-06T00:35:11+00:00"
+            "time": "2026-12-11T17:54:32+00:00"
         },
         {
             "name": "laravel-lang/filesystem",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/filesystem.git",
@@ -10116,7 +10113,7 @@
         },
         {
             "name": "laravel-lang/http-statuses",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/http-statuses.git",
@@ -10164,7 +10161,7 @@
         },
         {
             "name": "laravel-lang/json-fallback",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/json-fallback.git",
@@ -10211,13 +10208,13 @@
                 "localization"
             ],
             "support": {
-                "source": "https://github.com/Laravel-Lang/json-fallback/tree/20.3.1"
+                "source": "https://github.com/Laravel-Lang/json-fallback/tree/20.5.0"
             },
             "time": "2026-12-02T04:07:45+00:00"
         },
         {
             "name": "laravel-lang/lang",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/lang.git",
@@ -10264,7 +10261,7 @@
         },
         {
             "name": "laravel-lang/library",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/library.git",
@@ -10310,7 +10307,7 @@
         },
         {
             "name": "laravel-lang/locale-list",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/locale-list.git",
@@ -10362,7 +10359,7 @@
         },
         {
             "name": "laravel-lang/locale-names",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/locale-names.git",
@@ -10422,7 +10419,7 @@
         },
         {
             "name": "laravel-lang/locales",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/locales.git",
@@ -10479,16 +10476,16 @@
         },
         {
             "name": "laravel-lang/models",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/models.git",
-                "reference": "6d04d7a3d15b2c3fa92690f6a782f09f48d5a133"
+                "reference": "5d8e035f48b0eead2e3d13fd9c45e5cfff02556d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Laravel-Lang/models/zipball/6d04d7a3d15b2c3fa92690f6a782f09f48d5a133",
-                "reference": "6d04d7a3d15b2c3fa92690f6a782f09f48d5a133",
+                "url": "https://api.github.com/repos/Laravel-Lang/models/zipball/5d8e035f48b0eead2e3d13fd9c45e5cfff02556d",
+                "reference": "5d8e035f48b0eead2e3d13fd9c45e5cfff02556d",
                 "shasum": ""
             },
             "require": {
@@ -10504,6 +10501,7 @@
                 "laravel-lang/locale-list": "self.version",
                 "laravel-lang/locale-names": "self.version",
                 "laravel-lang/locales": "self.version",
+                "laravel-lang/translator": "self.version",
                 "php": "^8.3",
                 "symfony/polyfill-php86": "^1.43"
             },
@@ -10553,11 +10551,11 @@
             "support": {
                 "source": "https://github.com/Laravel-Lang/mona"
             },
-            "time": "2026-12-08T23:34:42+00:00"
+            "time": "2026-12-11T17:54:32+00:00"
         },
         {
             "name": "laravel-lang/moonshine",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/moonshine.git",
@@ -10605,7 +10603,7 @@
         },
         {
             "name": "laravel-lang/publisher",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/publisher.git",
@@ -10677,7 +10675,7 @@
         },
         {
             "name": "laravel-lang/routes",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/routes.git",
@@ -10746,7 +10744,7 @@
         },
         {
             "name": "laravel-lang/starter-kits",
-            "version": "20.3.1",
+            "version": "20.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/starter-kits.git",
@@ -10790,6 +10788,62 @@
                 "source": "https://github.com/Laravel-Lang/mona"
             },
             "time": "2026-12-06T02:33:15+00:00"
+        },
+        {
+            "name": "laravel-lang/translator",
+            "version": "20.5.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Laravel-Lang/translator.git",
+                "reference": "83a7244869c5c454a5ca69e015702e73d70c27c7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Laravel-Lang/translator/zipball/83a7244869c5c454a5ca69e015702e73d70c27c7",
+                "reference": "83a7244869c5c454a5ca69e015702e73d70c27c7",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/contracts": "^12.0 || ^13.0",
+                "laravel-lang/exceptions": "self.version",
+                "laravel-lang/locale-list": "self.version",
+                "laravel-lang/locale-names": "self.version",
+                "laravel/ai": "^1.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "LaravelLang\\Translator\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Andrey Helldar",
+                    "email": "helldar@dragon-code.pro",
+                    "homepage": "https://dragon-code.pro"
+                },
+                {
+                    "name": "Laravel Lang Team",
+                    "homepage": "https://github.com/Laravel-Lang"
+                }
+            ],
+            "description": "Translate text using the Laravel AI SDK",
+            "homepage": "https://laravel-lang.com",
+            "keywords": [
+                "Laravel-lang",
+                "ai",
+                "i18n",
+                "translation"
+            ],
+            "support": {
+                "source": "https://github.com/Laravel-Lang/mona"
+            },
+            "time": "2026-12-11T18:14:19+00:00"
         },
         {
             "name": "laravel/agent-detector",
@@ -10852,6 +10906,88 @@
                 "source": "https://github.com/laravel/agent-detector"
             },
             "time": "2026-10-20T16:40:29+00:00"
+        },
+        {
+            "name": "laravel/ai",
+            "version": "v1.6.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/ai.git",
+                "reference": "1cd801e39fb580684173cdfa10f76f86eba84f3d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/laravel/ai/zipball/1cd801e39fb580684173cdfa10f76f86eba84f3d",
+                "reference": "1cd801e39fb580684173cdfa10f76f86eba84f3d",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/container": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/filesystem": "^12.0|^13.0",
+                "illuminate/json-schema": "^12.62|^13.15",
+                "illuminate/support": "^12.0|^13.0",
+                "laravel/prompts": "^0.3.6",
+                "laravel/serializable-closure": "^2.0",
+                "php": "^8.3",
+                "symfony/yaml": "^7.2|^8.0"
+            },
+            "conflict": {
+                "aws/aws-sdk-php": "<3.369.1",
+                "laravel/mcp": "<1.0"
+            },
+            "require-dev": {
+                "aws/aws-sdk-php": "^3.369.1",
+                "driftingly/rector-laravel": "^2.5",
+                "jasonmccreary/double": "^1.0",
+                "laravel/mcp": "^1.0",
+                "laravel/pint": "^1.26",
+                "orchestra/testbench": "^10.6|^11.0",
+                "pestphp/pest": "^3.0|^4.0",
+                "pestphp/pest-plugin-laravel": "^3.0|^4.0",
+                "phpstan/phpstan": "^2.1",
+                "rector/rector": "^2.5"
+            },
+            "suggest": {
+                "aws/aws-sdk-php": "Required to use the Bedrock provider.",
+                "laravel/mcp": "Required to use MCP client tools or MCP server tools with Laravel AI agents."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Laravel\\Ai\\AiServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-master": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "functions.php"
+                ],
+                "psr-4": {
+                    "Laravel\\Ai\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "The official AI SDK for Laravel.",
+            "homepage": "https://github.com/laravel/ai",
+            "keywords": [
+                "ai",
+                "laravel"
+            ],
+            "support": {
+                "issues": "https://github.com/laravel/ai/issues",
+                "source": "https://github.com/laravel/ai"
+            },
+            "time": "2026-12-08T16:22:02+00:00"
         },
         {
             "name": "laravel/pail",

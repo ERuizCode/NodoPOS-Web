@@ -566,6 +566,7 @@
     "registers.store": "Store",
     "registers.code": "Code",
     "registers.code_help": "Shown on receipts. Best left automatic.",
+    "registers.name_help": "Filled in from the code. You can change it, for example, Front counter.",
     "registers.code_locked": "It can't be changed because the register already has sales.",
     "registers.name": "Name",
     "registers.default_name": "Register :number",

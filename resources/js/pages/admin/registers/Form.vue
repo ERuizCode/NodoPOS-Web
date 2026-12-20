@@ -169,8 +169,12 @@ defineOptions({
                     class="mt-1 block w-full"
                     required
                     autocomplete="off"
+                    aria-describedby="name-help"
                     @input="nameTouched = true"
                 />
+                <p id="name-help" class="text-sm text-muted-foreground">
+                    {{ $t('registers.name_help') }}
+                </p>
                 <InputError class="mt-2" :message="errors.name" />
             </div>
 

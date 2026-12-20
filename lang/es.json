@@ -566,6 +566,7 @@
     "registers.store": "Tienda",
     "registers.code": "Código",
     "registers.code_help": "Aparece en los tickets. Se sugiere dejarlo automático.",
+    "registers.name_help": "Se llena según el código. Puedes cambiarlo, por ejemplo, Caja de mostrador.",
     "registers.code_locked": "No se puede cambiar porque la caja ya tiene ventas.",
     "registers.name": "Nombre",
     "registers.default_name": "Caja :number",

@@ -2,7 +2,7 @@
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { Languages, Save } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import StoreController from '@/actions/App/Http/Controllers/Admin/StoreController';
 import Heading from '@/components/Heading.vue';
 import { codeFromName, nextCode } from '@/lib/code';
@@ -40,15 +40,10 @@ const form = computed(() =>
 
 const code = ref(props.store?.code ?? nextCode('T', props.takenCodes ?? []));
 const name = ref(props.store?.name ?? '');
-const codeTouched = ref(false);
-
-watch(name, (value) => {
-    if (!props.store && !codeTouched.value) {
-        code.value =
-            codeFromName(value, props.takenCodes ?? []) ??
-            nextCode('T', props.takenCodes ?? []);
-    }
-});
+// Only a hint: the code stays T01, T02… unless the user types the suggestion.
+const suggestion = computed(() =>
+    props.store ? null : codeFromName(name.value, props.takenCodes ?? []),
+);
 
 const locale = ref(props.store?.locale ?? props.defaultLocale ?? 'es');
 const active = ref(props.store?.active ?? true);
@@ -109,7 +104,6 @@ defineOptions({
                     :readonly="codeLocked"
                     required
                     autocomplete="off"
-                    @input="codeTouched = true"
                 />
                 <p id="code-help" class="text-sm text-muted-foreground">
                     {{
@@ -119,6 +113,13 @@ defineOptions({
                                 : 'stores.code_help',
                         )
                     }}
+                </p>
+                <p
+                    v-if="suggestion && suggestion !== code"
+                    class="text-sm text-muted-foreground"
+                    aria-live="polite"
+                >
+                    {{ $t('stores.code_suggestion', { code: suggestion }) }}
                 </p>
                 <InputError class="mt-2" :message="errors.code" />
             </div>

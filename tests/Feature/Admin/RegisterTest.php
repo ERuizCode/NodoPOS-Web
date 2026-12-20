@@ -354,4 +354,25 @@ class RegisterTest extends TestCase
 
         $this->assertSoftDeleted($register);
     }
+
+    public function test_register_with_an_open_session_cannot_be_deleted(): void
+    {
+        $user = $this->userWithPermission('manage registers');
+        $register = Register::factory()->create();
+        RegisterOpening::create([
+            'store_id' => $register->store_id,
+            'register_id' => $register->id,
+            'user_id' => $user->id,
+            'opening_float_cents' => 0,
+            'opened_at' => now(),
+            'status' => 'open',
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('admin.registers.index'))
+            ->delete(route('admin.registers.destroy', $register))
+            ->assertRedirect(route('admin.registers.index'));
+
+        $this->assertNotSoftDeleted($register);
+    }
 }

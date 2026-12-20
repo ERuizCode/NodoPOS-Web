@@ -581,6 +581,7 @@
     "registers.delete_confirm": "¿Seguro que quieres eliminar :name?",
     "registers.created": "Caja creada.",
     "registers.updated": "Caja actualizada.",
+    "registers.has_open_session": "La caja tiene un turno abierto. Ciérrala antes de eliminarla.",
     "registers.deleted": "Caja eliminada.",
     "nav.users": "Usuarios",
     "nav.user_menu": "Menú de usuario",

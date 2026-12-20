@@ -39,13 +39,13 @@ class CashMovement extends Model
     /** @return BelongsTo<Store, $this> */
     public function store(): BelongsTo
     {
-        return $this->belongsTo(Store::class);
+        return $this->belongsTo(Store::class)->withTrashed();
     }
 
     /** @return BelongsTo<Register, $this> */
     public function register(): BelongsTo
     {
-        return $this->belongsTo(Register::class);
+        return $this->belongsTo(Register::class)->withTrashed();
     }
 
     /** @return BelongsTo<RegisterOpening, $this> */

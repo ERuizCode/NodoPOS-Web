@@ -101,6 +101,19 @@ class PosTest extends TestCase
         $this->assertSame(0, Sale::count());
     }
 
+    public function test_session_on_a_deleted_register_and_store_still_opens_the_pos(): void
+    {
+        $user = $this->user();
+        $this->open($user);
+        $this->register->delete();
+        $this->store->delete();
+
+        $this->actingAs($user)
+            ->get(route('pos.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('session.register', 'C01 - '.$this->register->name));
+    }
+
     public function test_search_returns_store_price_and_stock(): void
     {
         $user = $this->user();

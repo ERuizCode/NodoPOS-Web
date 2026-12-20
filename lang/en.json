@@ -581,6 +581,7 @@
     "registers.delete_confirm": "Are you sure you want to delete :name?",
     "registers.created": "Register created.",
     "registers.updated": "Register updated.",
+    "registers.has_open_session": "The register has an open session. Close it before deleting it.",
     "registers.deleted": "Register deleted.",
     "nav.users": "Users",
     "nav.user_menu": "User menu",

@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\FiltersQueries;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RegisterRequest;
 use App\Models\Register;
+use App\Models\RegisterOpening;
 use App\Models\Sale;
 use App\Models\Store;
 use Illuminate\Http\RedirectResponse;
@@ -90,6 +91,13 @@ class RegisterController extends Controller
     public function destroy(Register $register): RedirectResponse
     {
         Gate::authorize('delete', $register);
+
+        // Its open session still needs a closing count, so the register stays until then.
+        if (RegisterOpening::query()->where('register_id', $register->id)->open()->exists()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('registers.has_open_session')]);
+
+            return back();
+        }
 
         $register->delete();
 

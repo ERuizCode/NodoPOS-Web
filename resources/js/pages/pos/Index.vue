@@ -397,6 +397,17 @@ const stepQuantity = (item: CartItem, direction: 1 | -1) => {
 
 // A line's discount stays folded until asked for, used or rejected.
 const openDiscounts = ref(new Set<string>());
+// A line that leaves the cart (removed, sold, parked) forgets it was opened.
+watch(
+    () => cart.value.map((item) => item.product.id),
+    (ids) => {
+        for (const id of openDiscounts.value) {
+            if (!ids.includes(id)) {
+                openDiscounts.value.delete(id);
+            }
+        }
+    },
+);
 const showDiscount = (item: CartItem, index: number) =>
     openDiscounts.value.has(item.product.id) ||
     item.discountValue !== '' ||
